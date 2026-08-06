@@ -15,3 +15,7 @@
 
 - Postgre SQL
 
+*eses proyecto
+es realizado
+por antonio, alba,
+luismi, marina y yo*
