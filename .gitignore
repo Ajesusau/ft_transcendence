@@ -1,0 +1,17 @@
+# Archivos de entorno
+secrets/
+srcs/.env
+
+# Archivos del sistema operativo (Mac/Windows)
+.DS_Store
+Thumbs.db
+
+# Configuraciones globales de tu editor
+.idea/
+.vscode/
+*.iml
+
+# Archivos temporales de terminal (Vim/Nano)
+*.swp
+*.swo
+*~
