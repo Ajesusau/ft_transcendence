@@ -1,26 +1,54 @@
 
 services:
-  backend:
-    # Ruta donde Docker buscará el Dockerfile de Java
-    build: ./requirements/backend/back-demo
-    container_name: java_backend
-    ports:
-      - "8080:8080" # Mapea el 8080 del contenedor al 8080 de tu PC
+  database:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    restart: always
     networks:
       - transcendence-net
+    env_file:
+      - .env
+    volumes:
+      - data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend/back-demo
+    container_name: backend_sp_java
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      - database
 
   frontend:
-    # Ruta donde Docker buscará el Dockerfile de React
-    build: ./requirements/frontend/front-demo
-    container_name: react_frontend
-    ports:
-      - "5173:5173" # Mapea el puerto de Vite a tu PC
-    depends_on:
-      - backend     # Le dice a Docker que arranque primero Java
+    build: ./frontend/front-demo
+    container_name: front_react_jscript
+    restart: always
     networks:
       - transcendence-net
+    env_file:
+      - .env
+    depends_on:
+      - backend
 
-# Creamos una red interna para que las cajas puedan hablar si lo necesitan
+  nginx:
+    build: ./nginx
+    container_name: nginx_id
+    restart: always
+    ports:
+      - "443:443"
+    networks:
+      - transcendence-net
+    env_file:
+      - .env
+    depends_on:
+      - frontend
+      - backend
+
 networks:
   transcendence-net:
     driver: bridge
+
+volumes:
+  data:
+    name: DataBase

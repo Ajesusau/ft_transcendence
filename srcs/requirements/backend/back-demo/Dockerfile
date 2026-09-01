@@ -1,17 +1,23 @@
 # Usamos una imagen ligera de Alpine con Maven y Java 21
-FROM maven:3.9-eclipse-temurin-21-alpine
+FROM maven:3.9-eclipse-temurin-21-alpine AS builder
 
-# Carpeta de trabajo dentro del contenedor
 WORKDIR /app
 
-# Copiamos todos los archivos de tu proyecto al contenedor
-COPY .. .
+COPY pom.xml .
+COPY .mvn .mvn
+COPY mvnw .
+COPY "mvnw.cmd" .
 
-# Descargamos las librerías y compilamos el proyecto ignorando los tests
-RUN mvn clean install -DskipTests
+COPY src ./src
 
-# Exponemos el puerto
+RUN mvn clean package -DskipTests
+
+FROM eclipse-temurin:21-jre-alpine
+
+WORKDIR /app
+
+COPY --from=builder /app/target/*.jar app.jar
+
 EXPOSE 8080
 
-# Comando para arrancar el servidor
-CMD ["mvn", "spring-boot:run"]
+CMD ["java", "-jar", "app.jar"]

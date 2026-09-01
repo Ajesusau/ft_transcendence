@@ -3,7 +3,6 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Copiamos primero los archivos de dependencias (buena práctica en Docker)
 COPY package*.json ./
 
 # Instalamos las dependencias
