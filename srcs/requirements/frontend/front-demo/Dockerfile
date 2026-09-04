@@ -9,7 +9,7 @@ COPY package*.json ./
 RUN npm install
 
 # Copiamos el resto de tu código
-COPY .. .
+COPY . .
 
 # Exponemos el puerto de Vite
 EXPOSE 5173
