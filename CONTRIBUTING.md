@@ -20,6 +20,23 @@ Al crear una nueva rama desde `develop`, es obligatorio utilizar uno de los sigu
 *   **`fix/*` (Corrección de Errores):** Se usa para solucionar fallos detectados. Para evitar crear una rama por cada "typo" o error visual menor, puedes crear ramas que agrupen varios arreglos (ej. `fix/ajustes-menores-ui`) y luego fusionar el paquete completo.
 *   **`chore/*` (Mantenimiento):** Se usa para tareas rutinarias que no son funcionalidades nuevas ni correcciones de errores, como refactorización de código o actualización de dependencias (ej. `chore/refactor-backend`).
 *   **`config/*` (Infraestructura):** Exclusiva para modificar archivos base como `docker-compose.yml`, configuraciones de Nginx o variables de entorno (ej. `config/nginx-rutas`). Dado que estos cambios pueden romper los entornos locales del resto del equipo, es vital probarlos de forma aislada antes de enviarlos a `develop`.
+
+### 3.1. Reglas de Formato para Ramas
+
+Para evitar errores de sintaxis en Git y mantener el árbol del proyecto fácil de leer, todos los nombres de las ramas deben cumplir estas dos reglas:
+
+*   **Prohibido usar espacios:** Utiliza siempre el guion medio (`-`) para separar las palabras (formato *kebab-case*).
+*   **Concisión extrema (2 a 3 palabras):** El nombre debe ser un resumen muy directo de la tarea, no una oración completa.
+
+**Ejemplos correctos:**
+*   `feature/login-google`
+*   `fix/menu-ui`
+*   `config/rutas-nginx`
+
+**Ejemplos incorrectos:**
+*   `feature/login con google` *(Contiene espacios)*
+*   `fix/arreglar-el-color-del-boton-principal` *(Demasiado largo)*
+
 ### 4. Estructura de los Commits
 
 Para mantener el historial de cambios limpio, rastreable y fácil de leer, todos los mensajes de commit deben seguir una estructura estandarizada:
