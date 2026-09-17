@@ -14,7 +14,7 @@ import java.util.ArrayList;
 public class Banco {
         private static ArrayList<Cuenta> cuentas = new ArrayList<>();
     public static void main(String[] args) {
-        Cuenta cuenta1 = new Cuenta(1, "Manolo", 50);
+        Cuenta cuenta1 = new Cuenta(1, "Paco", 50);
         Cuenta cuenta2 = new Cuenta(2, "Pepe", 50);
         cuentas.add(cuenta1);
         cuentas.add(cuenta2);
