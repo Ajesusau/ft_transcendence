@@ -1,36 +1,41 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react';
 
-function App() {
-  const [mensaje, setMensaje] = useState('Esperando al servidor...')
+export default function App() {
+  const [mensaje, setMensaje] = useState('Esperando...');
+  const [saldo1, setSaldo1] = useState('');
+  const [saldo2, setSaldo2] = useState('');
 
-  useEffect(() => {
-    fetch('/api/hola')
-        .then(respuesta => {
-          if (!respuesta.ok) {
-            throw new Error('Error en la respuesta del servidor');
-          }
-          return respuesta.text();
-        })
-        .then(texto => {
-          setMensaje(texto);
-        })
-        .catch(error => {
-          console.error('Fallo de conexión:', error);
-          setMensaje('Error: No se pudo conectar con el servidor Java');
-        });
-  }, []);
+  const enviar = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); 
+
+    const formulario = new FormData(e.currentTarget);
+    const d1 = formulario.get('origen') as string;
+    const d2 = formulario.get('destino') as string;
+    const d3 = formulario.get('cantidad') as string;
+
+    // 1. ESPERAMOS a que la transferencia se complete
+    const resTransferencia = await fetch(`/api/transferencia?cuentaDestino=${d2}&cuentaOrigen=${d1}&cantidad=${d3}`);
+    setMensaje(await resTransferencia.text());
+
+    // 2. AHORA SÍ, pedimos los saldos nuevos (el backend ya los actualizó)
+    const saldo1Response = await fetch(`/api/saldo?cuenta=1`);
+    setSaldo1(await saldo1Response.text());
+
+    const saldo2Response = await fetch(`/api/saldo?cuenta=2`);
+    setSaldo2(await saldo2Response.text());
+  };
 
   return (
-      <div style={{ padding: '40px', fontFamily: 'Arial, sans-serif' }}>
-        <h1>Culto del software libre</h1>
-        <div style={{ padding: '20px', border: '2px solid #ccc', borderRadius: '10px', backgroundColor: '#f9f9f9' }}>
-          <h2>El backend dice:</h2>
-          <p style={{ color: 'blue', fontSize: '24px', fontWeight: 'bold' }}>
-            {mensaje}
-          </p>
-        </div>
-      </div>
-  )
+    <div>
+      <form onSubmit={enviar}>
+        <input name="origen" placeholder="Origen" />
+        <input name="destino" placeholder="Destino" />
+        <input name="cantidad" placeholder="Cantidad" />
+        <button type="submit">Transferir</button>
+      </form>
+      <p>{mensaje}</p>
+      <p>Saldo cuenta 1: {saldo1}</p>
+      <p>Saldo cuenta 2: {saldo2}</p>
+    </div>
+  );
 }
-
-export default App
