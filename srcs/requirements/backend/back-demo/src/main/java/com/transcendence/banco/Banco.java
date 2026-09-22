@@ -21,7 +21,7 @@ public class Banco {
 
         SpringApplication.run(Banco.class, args);
     }
-    @GetMapping("/api/transferencia")
+    @GetMapping("/bank/transferencia")
     public String realizarTransferencia(@RequestParam int cuentaDestino, @RequestParam  int cuentaOrigen, @RequestParam int cantidad){
         Cuenta cuentaOrig = null;
         Cuenta cuentaDest = null;
@@ -45,7 +45,7 @@ public class Banco {
         }
         return "Transferencia realizada";
     }
-    @GetMapping("/api/saldo")
+    @GetMapping("/bank/saldo")
     public String getSaldoCuenta(@RequestParam  int cuenta){
         for(Cuenta c : cuentas){
             if(c.getNumeroCuenta() == cuenta){
@@ -56,7 +56,7 @@ public class Banco {
     }
 
 
-    @GetMapping("/api/saldo/cuenta1")
+    @GetMapping("/bank/saldo/cuenta1")
     public String getSaldoCuenta1(){
         for(Cuenta c : cuentas){
             if(c.getNumeroCuenta() == 1){

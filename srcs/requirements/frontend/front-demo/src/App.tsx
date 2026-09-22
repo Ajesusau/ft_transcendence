@@ -14,14 +14,14 @@ export default function App() {
     const d3 = formulario.get('cantidad') as string;
 
     // 1. ESPERAMOS a que la transferencia se complete
-    const resTransferencia = await fetch(`/api/transferencia?cuentaDestino=${d2}&cuentaOrigen=${d1}&cantidad=${d3}`);
+    const resTransferencia = await fetch(`/bank/transferencia?cuentaDestino=${d2}&cuentaOrigen=${d1}&cantidad=${d3}`);
     setMensaje(await resTransferencia.text());
 
     // 2. AHORA SÍ, pedimos los saldos nuevos (el backend ya los actualizó)
-    const saldo1Response = await fetch(`/api/saldo?cuenta=1`);
+    const saldo1Response = await fetch(`/bank/saldo?cuenta=1`);
     setSaldo1(await saldo1Response.text());
 
-    const saldo2Response = await fetch(`/api/saldo?cuenta=2`);
+    const saldo2Response = await fetch(`/bank/saldo?cuenta=2`);
     setSaldo2(await saldo2Response.text());
   };
 
