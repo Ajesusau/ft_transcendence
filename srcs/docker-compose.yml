@@ -19,6 +19,8 @@ services:
     restart: always
     depends_on:
       - database
+    env_file:
+      - .env
 
   backend-demo:
     build: ./requirements/backend/back-demo
