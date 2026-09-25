@@ -27,4 +27,8 @@ build-parallel:
 
 re: fclean all
 
-.PHONY: all down new clean fclean re
+debug:
+	@mkdir -p /home/${USER}/data/mariadb
+	@docker compose -f $(SRCS) --env-file $(ENV_FILE) up --build
+
+.PHONY: all down new clean fclean re debug logs error-logs
