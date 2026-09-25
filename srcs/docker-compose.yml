@@ -12,7 +12,7 @@ services:
       - data:/var/lib/postgresql/data
 
   user-service:
-    build: ./requirements/backend/user-service
+    build: ./backend/user-service
     container_name: backend_user_service
     networks:
       - transcendence-net
@@ -23,7 +23,7 @@ services:
       - .env
 
   backend-demo:
-    build: ./requirements/backend/back-demo
+    build: ./backend/back-demo
     container_name: backend_demo_java
     networks:
       - transcendence-net
@@ -32,7 +32,7 @@ services:
       - database
 
   frontend:
-    build: ./requirements/frontend/front-demo
+    build: ./frontend/front-demo
     container_name: front_react_jscript
     restart: always
     networks:
@@ -44,7 +44,7 @@ services:
       - backend-demo
 
   nginx:
-    build: ./requirements/nginx
+    build: ./nginx
     container_name: nginx_id
     restart: always
     ports:
