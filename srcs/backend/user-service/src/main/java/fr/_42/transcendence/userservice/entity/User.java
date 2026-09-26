@@ -11,25 +11,20 @@ public class User {
     private String  name;
     @Column(unique = true)
     private String  email;
-    private String  nikname;
+    private String  nickname;
     @Column(nullable = false)
     private String  password;
 
     public User() {}
 
-    public User(long id, String name, String nikname, String password) {
-        this.id = id;
+    public User(String name, String nickname, String password) {
         this.name = name;
-        this.nikname = nikname;
+        this.nickname = nickname;
         this.password = password;
     }
 
     public long getId() {
         return id;
-    }
-
-    public void setId(long id) {
-        this.id = id;
     }
 
     public String getPassword() {
@@ -40,12 +35,12 @@ public class User {
         this.password = password;
     }
 
-    public String getNikname() {
-        return nikname;
+    public String getNickname() {
+        return nickname;
     }
 
-    public void setNikname(String nikname) {
-        this.nikname = nikname;
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
     }
 
     public String getName() {
@@ -54,5 +49,13 @@ public class User {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
