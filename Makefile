@@ -21,8 +21,9 @@ fclean:
 
 re: fclean all
 
-build-parallel:
+fast:
 	@docker compose -f $(SRCS) --env-file $(ENV_FILE) build --parallel
+	@docker compose -f $(SRCS) --env-file $(ENV_FILE) up -d
 
 debug:
 	@docker compose -f $(SRCS) --env-file $(ENV_FILE) up --build
