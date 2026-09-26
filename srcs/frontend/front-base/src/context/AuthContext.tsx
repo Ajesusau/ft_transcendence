@@ -1,0 +1,1 @@
+// Guarda el token, los datos del usuario y la función de logout

@@ -30,7 +30,7 @@ services:
       - database
 
   frontend:
-    build: ./frontend/front-demo
+    build: ./frontend/front-base
     container_name: front_react_jscript
     restart: always
     networks:
