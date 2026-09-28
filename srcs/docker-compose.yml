@@ -12,6 +12,8 @@ services:
 
   user-service:
     build: ./backend/user-service
+    environment:
+      - VAULT_TOKEN=${VAULT_TOKEN}
     container_name: backend_user_service
     networks:
       - transcendence-net
@@ -19,11 +21,11 @@ services:
     depends_on:
       - database
       - vault
-    env_file:
-      - .env
 
   backend-demo:
     build: ./backend/back-demo
+    environment:
+      - VAULT_TOKEN=${VAULT_TOKEN}
     container_name: backend_demo_java
     networks:
       - transcendence-net
@@ -32,8 +34,6 @@ services:
     depends_on:
       - database
       - vault
-    env_file:
-      - .env
 
   frontend:
     build: ./frontend/front-demo
@@ -41,8 +41,6 @@ services:
     restart: always
     networks:
       - transcendence-net
-    env_file:
-      - .env
     depends_on:
       - user-service
       - backend-demo
@@ -55,8 +53,6 @@ services:
       - "443:443"
     networks:
       - transcendence-net
-    env_file:
-      - .env
     depends_on:
       - frontend
       - user-service
