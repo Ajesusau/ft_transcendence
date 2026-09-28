@@ -1,41 +1,71 @@
-import { useState } from 'react';
+import { useState } from 'react'
 
-export default function App() {
-  const [mensaje, setMensaje] = useState('Esperando...');
-  const [saldo1, setSaldo1] = useState('');
-  const [saldo2, setSaldo2] = useState('');
+function App() {
+  // 1. Estado para guardar lo que escribe el usuario en la caja de texto
+  const [nombre, setNombre] = useState('')
+  const [mensajeRespuesta, setMensajeRespuesta] = useState('')
 
-  const enviar = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); 
+  // 2. Función que se ejecuta al pulsar el botón "Guardar Usuario"
+  const enviarUsuario = async () => {
+    if (!nombre.trim()) {
+      alert('Por favor escribe un nombre primero.')
+      return
+    }
 
-    const formulario = new FormData(e.currentTarget);
-    const d1 = formulario.get('origen') as string;
-    const d2 = formulario.get('destino') as string;
-    const d3 = formulario.get('cantidad') as string;
+    try {
+      // Petición HTTP POST enviando el nombre al Backend
+      const respuesta = await fetch('/api/usuarios', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ nombre: nombre }),
+      })
 
-    // 1. ESPERAMOS a que la transferencia se complete
-    const resTransferencia = await fetch(`/bank/transferencia?cuentaDestino=${d2}&cuentaOrigen=${d1}&cantidad=${d3}`);
-    setMensaje(await resTransferencia.text());
-
-    // 2. AHORA SÍ, pedimos los saldos nuevos (el backend ya los actualizó)
-    const saldo1Response = await fetch(`/bank/saldo?cuenta=1`);
-    setSaldo1(await saldo1Response.text());
-
-    const saldo2Response = await fetch(`/bank/saldo?cuenta=2`);
-    setSaldo2(await saldo2Response.text());
-  };
+      const texto = await respuesta.text()
+      setMensajeRespuesta(texto) // Mostrar respuesta del servidor
+      setNombre('') // Limpiar la caja de texto
+    } catch (error) {
+      console.error('Error:', error)
+      setMensajeRespuesta('Error al conectar con el servidor')
+    }
+  }
 
   return (
-    <div>
-      <form onSubmit={enviar}>
-        <input name="origen" placeholder="Origen" />
-        <input name="destino" placeholder="Destino" />
-        <input name="cantidad" placeholder="Cantidad" />
-        <button type="submit">Transferir</button>
-      </form>
-      <p>{mensaje}</p>
-      <p>Saldo cuenta 1: {saldo1}</p>
-      <p>Saldo cuenta 2: {saldo2}</p>
+    <div style={{ padding: '40px', fontFamily: 'Arial, sans-serif' }}>
+      <h1>Registro de Usuarios - Transcendence</h1>
+
+      <div style={{ padding: '20px', border: '1px solid #ccc', borderRadius: '8px', maxWidth: '400px' }}>
+        <h3>Añadir nuevo usuario</h3>
+
+        {/* CAJA DE TEXTO (INPUT) */}
+        <input
+          type="text"
+          placeholder="Escribe un nombre..."
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          style={{ padding: '10px', width: '80%', marginBottom: '10px', fontSize: '16px' }}
+        />
+
+        <br />
+
+        {/* BOTÓN */}
+        <button
+          onClick={enviarUsuario}
+          style={{ padding: '10px 20px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '16px' }}
+        >
+          Guardar Usuario
+        </button>
+
+        {/* MENSAJE DE RESPUESTA */}
+        {mensajeRespuesta && (
+          <p style={{ marginTop: '15px', color: 'green', fontWeight: 'bold' }}>
+            {mensajeRespuesta}
+          </p>
+        )}
+      </div>
     </div>
-  );
+  )
 }
+
+export default App
