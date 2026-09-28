@@ -49,6 +49,8 @@ services:
     build: ./nginx
     container_name: nginx_id
     restart: always
+    environment:
+      - MODSECURITY_RULE_ENGINE=On
     ports:
       - "443:443"
     networks:
@@ -73,6 +75,7 @@ services:
     volumes:
       - vault_data:/vault/file
       - vault_logs:/vault/logs
+      - vault_keys:/vault/keys
 
 
 networks:
@@ -86,3 +89,5 @@ volumes:
     name: VaultData
   vault_logs:
     name: VaultLogs
+  vault_keys:
+    name: VaultKeys

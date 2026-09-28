@@ -1,9 +1,9 @@
 #!/bin/sh
 set -e
 
-#Rutet where we save unseal keys
+# Unseal keys stored in a SEPARATE volume (isolated from vault data)
 
-KEY_FILE="/vault/file/keys.json"
+KEY_FILE="/vault/keys/keys.json"
 
 
 #init vault and disown
