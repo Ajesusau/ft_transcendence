@@ -25,9 +25,11 @@ services:
     container_name: backend_demo_java
     networks:
       - transcendence-net
-    restart: always
+    restart:
+      always
     depends_on:
       - database
+      - vault
 
   frontend:
     build: ./frontend/front-demo
@@ -56,6 +58,23 @@ services:
       - user-service
       - backend-demo
 
+  vault:
+    build: ./requirements/vault
+    container_name: vault_service
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - VAULT_ADDR=http://127.0.0.1:8200
+    cap_add:
+      - IPC_LOCK
+    networks:
+      - transcendence-net
+    volumes:
+      - vault_data:/vault/file
+      - vault_logs:/vault/logs
+
+
 networks:
   transcendence-net:
     driver: bridge
@@ -63,3 +82,7 @@ networks:
 volumes:
   data:
     name: DataBase
+  vault_data:
+    name: VaultData
+  vault_logs:
+    name: VaultLogs
