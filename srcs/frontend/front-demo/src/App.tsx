@@ -14,7 +14,7 @@ function App() {
 
     try {
       // Petición HTTP POST enviando el nombre al Backend
-      const respuesta = await fetch('/api/usuarios', {
+      const respuesta = await fetch('/bank/usuarios', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
