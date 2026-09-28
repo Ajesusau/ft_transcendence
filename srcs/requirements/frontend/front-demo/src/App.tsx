@@ -1,35 +1,70 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 function App() {
-  const [mensaje, setMensaje] = useState('Esperando al servidor...')
+  // 1. Estado para guardar lo que escribe el usuario en la caja de texto
+  const [nombre, setNombre] = useState('')
+  const [mensajeRespuesta, setMensajeRespuesta] = useState('')
 
-  useEffect(() => {
-    fetch('/api/hola')
-        .then(respuesta => {
-          if (!respuesta.ok) {
-            throw new Error('Error en la respuesta del servidor');
-          }
-          return respuesta.text();
-        })
-        .then(texto => {
-          setMensaje(texto);
-        })
-        .catch(error => {
-          console.error('Fallo de conexión:', error);
-          setMensaje('Error: No se pudo conectar con el servidor Java');
-        });
-  }, []);
+  // 2. Función que se ejecuta al pulsar el botón "Guardar Usuario"
+  const enviarUsuario = async () => {
+    if (!nombre.trim()) {
+      alert('Por favor escribe un nombre primero.')
+      return
+    }
+
+    try {
+      // Petición HTTP POST enviando el nombre al Backend
+      const respuesta = await fetch('/api/usuarios', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ nombre: nombre }),
+      })
+
+      const texto = await respuesta.text()
+      setMensajeRespuesta(texto) // Mostrar respuesta del servidor
+      setNombre('') // Limpiar la caja de texto
+    } catch (error) {
+      console.error('Error:', error)
+      setMensajeRespuesta('Error al conectar con el servidor')
+    }
+  }
 
   return (
-      <div style={{ padding: '40px', fontFamily: 'Arial, sans-serif' }}>
-        <h1>Culto del software libre</h1>
-        <div style={{ padding: '20px', border: '2px solid #ccc', borderRadius: '10px', backgroundColor: '#f9f9f9' }}>
-          <h2>El backend dice:</h2>
-          <p style={{ color: 'blue', fontSize: '24px', fontWeight: 'bold' }}>
-            {mensaje}
+    <div style={{ padding: '40px', fontFamily: 'Arial, sans-serif' }}>
+      <h1>Registro de Usuarios - Transcendence</h1>
+
+      <div style={{ padding: '20px', border: '1px solid #ccc', borderRadius: '8px', maxWidth: '400px' }}>
+        <h3>Añadir nuevo usuario</h3>
+
+        {/* CAJA DE TEXTO (INPUT) */}
+        <input
+          type="text"
+          placeholder="Escribe un nombre..."
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          style={{ padding: '10px', width: '80%', marginBottom: '10px', fontSize: '16px' }}
+        />
+
+        <br />
+
+        {/* BOTÓN */}
+        <button
+          onClick={enviarUsuario}
+          style={{ padding: '10px 20px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '16px' }}
+        >
+          Guardar Usuario
+        </button>
+
+        {/* MENSAJE DE RESPUESTA */}
+        {mensajeRespuesta && (
+          <p style={{ marginTop: '15px', color: 'green', fontWeight: 'bold' }}>
+            {mensajeRespuesta}
           </p>
-        </div>
+        )}
       </div>
+    </div>
   )
 }
 

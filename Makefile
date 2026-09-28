@@ -4,7 +4,7 @@ SRCS		= ./srcs/docker-compose.yml
 
 
 all:
-	@mkdir -p /home/${USER}/data/mariadb
+	@mkdir -p /home/${USER}/data/postgressql
 	#@docker compose -f $(SRCS) --env-file $(ENV_FILE) up -d --build
 	@docker compose -f $(SRCS)  up -d --build
 
