@@ -59,7 +59,7 @@ services:
       - backend-demo
 
   vault:
-    build: ./requirements/vault
+    build: ./vault
     container_name: vault_service
     restart: always
     env_file:
