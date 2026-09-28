@@ -1,12 +1,11 @@
 NAME		= transcendence
 SRCS		= ./srcs/docker-compose.yml
-#ENV_FILE	= ./srcs/.env
+ENV_FILE	= ./srcs/.env
 
 
 all:
-	@mkdir -p /home/${USER}/data/postgressql
-	#@docker compose -f $(SRCS) --env-file $(ENV_FILE) up -d --build
-	@docker compose -f $(SRCS)  up -d --build
+	@mkdir -p /home/${USER}/data/mariadb
+	@docker compose -f $(SRCS) --env-file $(ENV_FILE) up -d --build
 
 down:
 	@docker compose -f $(SRCS) down
@@ -21,6 +20,10 @@ fclean:
 	@docker system prune --all --force --volumes
 	@docker network prune --force
 	@docker volume prune --force
+
+build-parallel:
+	@docker compose -f $(SRCS) --env-file $(ENV_FILE) build --parallel
+
 
 re: fclean all
 

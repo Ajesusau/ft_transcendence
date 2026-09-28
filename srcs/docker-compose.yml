@@ -11,11 +11,18 @@ services:
     volumes:
       - data:/var/lib/postgresql/data
 
-  backend:
-    build: ./requirements/backend/back-demo
-    container_name: backend_sp_java
-    env_file:
-      - .env
+  user-service:
+    build: ./backend/user-service
+    container_name: backend_user_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      - database
+
+  backend-demo:
+    build: ./backend/back-demo
+    container_name: backend_demo_java
     networks:
       - transcendence-net
     restart:
@@ -25,7 +32,7 @@ services:
       - vault
 
   frontend:
-    build: ./requirements/frontend/front-demo
+    build: ./frontend/front-demo
     container_name: front_react_jscript
     restart: always
     networks:
@@ -33,10 +40,11 @@ services:
     env_file:
       - .env
     depends_on:
-      - backend
+      - user-service
+      - backend-demo
 
   nginx:
-    build: ./requirements/nginx
+    build: ./nginx
     container_name: nginx_id
     restart: always
     ports:
@@ -47,7 +55,8 @@ services:
       - .env
     depends_on:
       - frontend
-      - backend
+      - user-service
+      - backend-demo
 
   vault:
     build: ./requirements/vault
