@@ -1,1 +1,1 @@
-// Diseño que incluye las pestañas/menú superior o lateral
+// Diseno que incluye las pestanas/menu superior o lateral
