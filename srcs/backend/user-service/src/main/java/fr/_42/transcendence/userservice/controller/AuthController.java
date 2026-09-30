@@ -2,10 +2,7 @@ package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.LoginRequest;
 import fr._42.transcendence.userservice.service.AuthService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -24,4 +21,10 @@ class AuthController {
         return "No logueado";
     }
 
+    @PostMapping ("/logout/{id}")
+    public String userLogout(@PathVariable Long id){
+        if (authService.logoutUser(id))
+            return "adios";
+        return "usuario no encontrado";
+    }
 }
