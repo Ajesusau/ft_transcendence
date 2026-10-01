@@ -1,48 +1,108 @@
-// La principal diferencia es que el margin (margen) controla el espacio externo alrededor de un elemento, mientras que el padding (relleno) controla el espacio interno entre el contenido y el borde de ese mismo elemento.
+import React,{ useState } from 'react'
 
-export default function App() {
-    const login = () => {
-        console.log("Acción ejecutada");
+export default function LoginForm() {
+
+    const [email, setEmail] = useState<string>('');
+    const [password, setPassword] = useState<string>('');
+    console.log("Email: ", email); // BORRAR
+    console.log("Password: ", password); // BORRAR
+
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [errorMessage, setErrorMessage] = useState<string>('');
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setIsLoading(true);
+        setErrorMessage('');
+
+        try {
+            const response = await fetch('https://tu-backend.com/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email, password }),
+            });
+            if (!response.ok) {
+                throw new Error('Incorrect email or password');
+            }
+            const data = await response.json();
+            console.log('Login success:', data);
+        }
+        catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : 'Connexion error');
+        }
     }
 
     return (
-        <div className="bg-black text-white flex items-center justify-center min-h-screen">
+        <div className="bg-[url(../public/pelotas-login.jpg)] bg-cover flex items-center justify-center min-h-screen font-mono text-black">
 
-            <div className="p-4 bg-neutral-800 border-none rounded-xl text-center">
-                <h1 className="m-2 text-2xl font-bold">Welcome to Transcenditos</h1>
-
-                <div className="grid grid-cols-3 gap-4">
-                    <div className="m-2 text-sm font-medium text-white text-right">Username</div>
-                    <div className="m-2 col-span-2 border-black">
-                        <input
-                            type="text"
-                            placeholder=""
-                            className="w-full bg-white border border-gray-300 rounded-lg text-black"
-                        />
-                    </div>
-                    <div className="m-2 text-sm font-medium text-white text-right">Password</div>
-                    <div className="m-2 col-span-2 border-black">
-                        <input
-                            type="text"
-                            placeholder="········"
-                            className="w-full bg-white border border-gray-300 rounded-lg text-black"
-                        />
-                    </div>
+            <div className="grid">
+                <div className="m-2 text-white text-5xl font-bold text-shadow-lg text-shadow-black">
+                    TRANSCENDENCITOS
                 </div>
 
-                <button
-                    onClick={login}
-                    className="m-2 rounded-xl border-black bg-blue-500 hover:bg-blue-400 text-black">
-                    LOG IN
-                </button>
-                <button
-                    // onClick={login}
-                    className="m-2 rounded-xl border-black bg-blue-500 hover:bg-blue-400 text-black">
-                    OAUTH
-                </button>
+                <form
+                    onSubmit={handleSubmit}
+                    className="p-4 m-2 bg-neutral-800/70 border-none rounded-lg items-center justify-center text-center"
+                >
+                    <div>
+                        <h1 className="m-2 text-2xl text-white font-bold">Welcome back</h1>
+                        <p className="m-2 text-white italic">Please enter your details</p>
+                    </div>
 
+                    {errorMessage && (
+                        <p className="text-sm text-red-500 text-center">{errorMessage}</p>
+                    )}
+
+                    <div className="m-2">
+                        <label htmlFor="email" className="text-sm font-medium text-white text-left">
+                            Email address
+                        </label>
+                        <input
+                            id="email"
+                            type="email"
+                            value={email}
+                            placeholder="Email address"
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                            className="p-2 w-full text-center bg-white border-none rounded-sm text-black"
+                            required
+                        />
+                    </div>
+
+                    <div className="m-2">
+                        <label htmlFor="password" className="text-sm font-medium text-white text-left">
+                            Password
+                        </label>
+                        <input
+                            id="password"
+                            type="password"
+                            value={password}
+                            placeholder="Password"
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                            className="p-2 w-full text-center bg-white border-none rounded-sm text-black"
+                            required
+                        />
+                    </div>
+
+                    <div className="m-2">
+                        <button
+                            type="submit"
+                            disabled={isLoading}
+                            className="p-2 h- w-full rounded-sm border-black bg-lime-600 hover:bg-gray-300 text-gray-200  font-semibold">
+                            {isLoading ? 'Loading...' : 'SIGN IN'}
+                        </button>
+                    </div>
+
+                    <div className="m-2">
+                        <button
+                            className="p-2 w-full rounded-sm border-black bg-lime-600/30 hover:bg-gray-300 text-gray-400 font-semibold">
+                            Sign in with OAuth
+                        </button>
+                    </div>
+
+                </form>
             </div>
-
         </div>
     );
 }
