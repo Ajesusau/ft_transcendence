@@ -4,7 +4,7 @@ USER root
 
 RUN apk add --no-cache jq bash
 
-RUN mkdir -p /vault/file /vault/config /vault/logs /vault/scripts /vault/keys && \
+RUN mkdir -p /vault/file /vault/config /vault/logs /vault/scripts /vault/keys /vault/approle && \
 	chown -R vault:vault /vault
 
 COPY config/conf.hcl /vault/config/vault.hcl

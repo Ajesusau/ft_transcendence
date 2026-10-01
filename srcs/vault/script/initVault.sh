@@ -31,13 +31,9 @@ if [ "$SEALED" = "true" ]; then
 	vault operator unseal "$UNSEAL_KEY" > /dev/null
 fi
 
-APP_TOKEN="${VAULT_TOKEN}"
 ROOT_TOKEN=$(jq -r '.root_token' "$KEY_FILE")
 export VAULT_TOKEN="$ROOT_TOKEN"
 
-if [ -n "$APP_TOKEN" ]; then
-    vault token create -id="${APP_TOKEN}" > /dev/null 2>&1 || true
-fi
 
 if ! vault secrets list -format=json | jq -e '."secret/"' > /dev/null 2>&1; then
 	vault secrets enable -path=secret kv-v2
@@ -47,6 +43,29 @@ vault kv put secret/db \
 username="${POSTGRES_USER:-postgres}" \
 password="${POSTGRES_PASSWORD:-postgres_pass}" \
 database="${POSTGRES_DB:-transcendence_db}"
+
+vault policy write app-read-policy - <<EOF
+path "secret/data/db" {
+  capabilities = ["read"]
+}
+EOF
+
+vault auth enable approle 2>/dev/null || true
+
+vault write auth/approle/role/backend-role \
+    token_policies="app-read-policy" \
+    token_ttl=1h \
+    token_max_ttl=4h \
+    secret_id_ttl=24h \
+    secret_id_num_uses=0
+
+ROLE_ID=$(vault read -field=role_id auth/approle/role/backend-role/role-id)
+SECRET_ID=$(vault write -field=secret_id -f auth/approle/role/backend-role/secret-id)
+
+mkdir -p /vault/approle
+echo "$ROLE_ID" > /vault/approle/role_id
+echo "$SECRET_ID" > /vault/approle/secret_id
+chmod 600 /vault/approle/*
 
 wait $VAULT_PID
 
