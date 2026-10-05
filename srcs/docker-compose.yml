@@ -1,4 +1,3 @@
-
 services:
   database:
     image: postgres:15-alpine
@@ -12,22 +11,36 @@ services:
       - data:/var/lib/postgresql/data
 
   user-service:
-    build: ./backend/user-service
+    #build: ./backend/user-service
+    environment:
+      - VAULT_TOKEN=${VAULT_TOKEN}
     container_name: backend_user_service
     networks:
       - transcendence-net
     restart: always
     depends_on:
       - database
+      - vault
+    # --- AÑADIDO PARA MODO DESARROLLO ---
+    build:
+      context: ./backend/user-service
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend/user-service/src:/app/src
+      - ./backend/user-service/pom.xml:/app/pom.xml
 
   backend-demo:
     build: ./backend/back-demo
+    environment:
+      - VAULT_TOKEN=${VAULT_TOKEN}
     container_name: backend_demo_java
     networks:
       - transcendence-net
-    restart: always
+    restart:
+      always
     depends_on:
       - database
+      - vault
 
   frontend:
     build: ./frontend/front-base
@@ -35,26 +48,46 @@ services:
     restart: always
     networks:
       - transcendence-net
-    env_file:
-      - .env
     depends_on:
       - user-service
       - backend-demo
+    # --- AÑADIDO PARA MODO DESARROLLO ---
+    volumes:
+      - ./frontend/front-demo/src:/app/src:ro
+      - ./frontend/front-demo/public:/app/public:ro
 
   nginx:
     build: ./nginx
     container_name: nginx_id
     restart: always
+    environment:
+      - MODSECURITY_RULE_ENGINE=On
     ports:
       - "443:443"
     networks:
       - transcendence-net
-    env_file:
-      - .env
     depends_on:
       - frontend
       - user-service
       - backend-demo
+
+  vault:
+    build: ./vault
+    container_name: vault_service
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - VAULT_ADDR=http://127.0.0.1:8200
+    cap_add:
+      - IPC_LOCK
+    networks:
+      - transcendence-net
+    volumes:
+      - vault_data:/vault/file
+      - vault_logs:/vault/logs
+      - vault_keys:/vault/keys
+
 
 networks:
   transcendence-net:
@@ -63,3 +96,9 @@ networks:
 volumes:
   data:
     name: DataBase
+  vault_data:
+    name: VaultData
+  vault_logs:
+    name: VaultLogs
+  vault_keys:
+    name: VaultKeys
