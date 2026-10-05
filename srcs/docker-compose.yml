@@ -11,7 +11,7 @@ services:
       - data:/var/lib/postgresql/data
 
   user-service:
-    build: ./backend/user-service
+    #build: ./backend/user-service
     environment:
       - VAULT_TOKEN=${VAULT_TOKEN}
     container_name: backend_user_service
@@ -22,10 +22,12 @@ services:
       - database
       - vault
     # --- AÑADIDO PARA MODO DESARROLLO ---
+    build:
+      context: ./backend/user-service
+      dockerfile: Dockerfile.dev
     volumes:
       - ./backend/user-service/src:/app/src
       - ./backend/user-service/pom.xml:/app/pom.xml
-    command: mvn spring-boot:run
 
   backend-demo:
     build: ./backend/back-demo
