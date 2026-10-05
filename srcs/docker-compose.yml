@@ -21,6 +21,11 @@ services:
     depends_on:
       - database
       - vault
+    # --- AÑADIDO PARA MODO DESARROLLO ---
+    volumes:
+      - ./backend/user-service/src:/app/src
+      - ./backend/user-service/pom.xml:/app/pom.xml
+    command: mvn spring-boot:run
 
   backend-demo:
     build: ./backend/back-demo
@@ -44,6 +49,10 @@ services:
     depends_on:
       - user-service
       - backend-demo
+    # --- AÑADIDO PARA MODO DESARROLLO ---
+    volumes:
+      - ./frontend/front-demo/src:/app/src:ro
+      - ./frontend/front-demo/public:/app/public:ro
 
   nginx:
     build: ./nginx
