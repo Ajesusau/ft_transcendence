@@ -1,5 +1,6 @@
 package fr._42.transcendence.userservice.controller;
 
+import fr._42.transcendence.userservice.config.JwtUtils;
 import fr._42.transcendence.userservice.dto.LoginRequest;
 import fr._42.transcendence.userservice.dto.LoginResponse;
 import fr._42.transcendence.userservice.service.AuthService;
@@ -14,18 +15,23 @@ import java.util.Map;
 class AuthController {
 
     private final AuthService authService;
+    private final JwtUtils jwtUtils;
 
-    public AuthController(AuthService authService){
+    public AuthController(AuthService authService, JwtUtils jwtUtils){
         this.authService = authService;
+        this.jwtUtils = jwtUtils;
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> userLogin(@RequestBody LoginRequest loginRequest){
-        String jwToken = "test";
-        LoginResponse loguinResponse = new LoginResponse("Logueado", jwToken);
+        String jwToken;
+        LoginResponse loguinResponse;
 
-        if (authService.checkLoginData(loginRequest.email(), loginRequest.password()))
+        if (authService.checkLoginData(loginRequest.email(), loginRequest.password())){
+            jwToken = jwtUtils.generateJwtToken(loginRequest.email());
+            loguinResponse = new LoginResponse("Logueado", jwToken);
             return ResponseEntity.ok(loguinResponse);
+        }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                 "error", "Credenciales incorrectas",
                 "message", "El email o la contraseña no coinciden"
