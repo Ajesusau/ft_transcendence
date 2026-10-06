@@ -55,7 +55,10 @@ services:
     restart: always
     environment:
       - MODSECURITY_RULE_ENGINE=On
+      - SECREQUESTBODYLIMIT=52428800
+      - CLIENT_MAX_BODY_SIZE=20m
     ports:
+      - "80:80"
       - "443:443"
     networks:
       - transcendence-net
