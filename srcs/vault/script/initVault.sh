@@ -44,9 +44,10 @@ if ! vault secrets list -format=json | jq -e '."secret/"' > /dev/null 2>&1; then
 fi
 
 vault kv put secret/db \
-username="${POSTGRES_USER:-postgres}" \
-password="${POSTGRES_PASSWORD:-postgres_pass}" \
-database="${POSTGRES_DB:-transcendence_db}"
+db_username="${POSTGRES_USER:-postgres}" \
+db_password="${POSTGRES_PASSWORD:-postgres_pass}" \
+database="${POSTGRES_DB:-transcendence_db}" \
+jwt_password="${JWT_PASSWORD:-jwt_passssssssssssssssssssssssss}"
 
 wait $VAULT_PID
 

@@ -1,6 +1,8 @@
 package fr._42.transcendence.userservice.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "users")
@@ -8,11 +10,14 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long     id;
+    @NotBlank
     private String  name;
     @Column(unique = true)
+    @Email
     private String  email;
+    @NotBlank
     private String  nickname;
-    @Column(nullable = false)
+    @NotBlank
     private String  password;
 
     public User() {}
