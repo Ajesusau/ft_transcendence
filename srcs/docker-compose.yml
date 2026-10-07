@@ -53,8 +53,8 @@ services:
       - backend-demo
     # --- AÑADIDO PARA MODO DESARROLLO ---
     volumes:
-      - ./frontend/front-demo/src:/app/src:ro
-      - ./frontend/front-demo/public:/app/public:ro
+      - ./frontend/front-base/src:/app/src:ro
+      - ./frontend/front-base/public:/app/public:ro
 
   nginx:
     build: ./nginx
