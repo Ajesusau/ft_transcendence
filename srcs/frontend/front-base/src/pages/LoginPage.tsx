@@ -1,8 +1,10 @@
 import React,{ useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth';
 
 export default function LoginForm() {
 
+    const { login } = useAuth();
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -27,10 +29,10 @@ export default function LoginForm() {
             }
             const data = await response.json();
             console.log('Login success:', data);
-            setEmail('');
+            {/*setEmail('');
             setPassword('');
-            setIsLoading(false);
-            //localStorage.setItem('token', ); // ESTO PARA CUANDO ANTONIO ME PASE EL TOKEN
+            setIsLoading(false);*/}
+            login(data.token);
             navigate('/home');
         }
         catch (error) {
@@ -45,7 +47,7 @@ export default function LoginForm() {
         <div className="bg-[url(../public/pelotas-login.jpg)] bg-cover flex items-center justify-center min-h-screen font-mono">
 
             <div className="grid">
-                <div className="m-2 text-white text-5xl font-bold text-shadow-lg text-shadow-black">
+                <div className="m-2 text-white text-5xl font-bold text-shadow-lg text-shadow-black hover:zoom-100 hover:scale-110 transition-transform duration-300">
                     TRANSCENDENCITOS
                 </div>
 
