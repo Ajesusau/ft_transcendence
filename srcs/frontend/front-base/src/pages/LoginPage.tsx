@@ -18,7 +18,7 @@ export default function LoginForm() {
         setErrorMessage('');
 
         try {
-            const response = await fetch('/auth/login', {
+            const response = await fetch('/user/auth/login', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ email, password }),
@@ -56,7 +56,7 @@ export default function LoginForm() {
                     className="p-4 m-2 bg-neutral-800/70 border-none rounded-lg items-center justify-center"
                 >
                     <div>
-                        <h1 className="m-2 text-2xl text-center text-white font-bold">Welcome back</h1>
+                        <h1 className="m-2 text-2xl text-center text-white font-bold">My account</h1>
                         <p className="m-2 text-center text-white italic">Please enter your details</p>
                     </div>
 
