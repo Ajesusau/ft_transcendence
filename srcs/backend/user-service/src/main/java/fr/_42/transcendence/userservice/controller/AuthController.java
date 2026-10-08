@@ -3,6 +3,8 @@ package fr._42.transcendence.userservice.controller;
 import fr._42.transcendence.userservice.config.JwtUtils;
 import fr._42.transcendence.userservice.dto.LoginRequest;
 import fr._42.transcendence.userservice.dto.LoginResponse;
+import fr._42.transcendence.userservice.dto.RegisterRequest;
+import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/user/auth")
 class AuthController {
 
     private final AuthService authService;
@@ -22,12 +24,18 @@ class AuthController {
         this.jwtUtils = jwtUtils;
     }
 
+    @PostMapping("/register")
+    public String registerUser(@RequestBody RegisterRequest registerRequest){
+        authService.registerUser(registerRequest);
+        return "Añadido correctamente";
+    }
+
     @PostMapping("/login")
     public ResponseEntity<?> userLogin(@RequestBody LoginRequest loginRequest){
         String jwToken;
         LoginResponse loguinResponse;
 
-        if (authService.checkLoginData(loginRequest.email(), loginRequest.password())){
+        if (authService.loginUser(loginRequest.email(), loginRequest.password())){
             jwToken = jwtUtils.generateJwtToken(loginRequest.email());
             loguinResponse = new LoginResponse("Logueado", jwToken);
             return ResponseEntity.ok(loguinResponse);
