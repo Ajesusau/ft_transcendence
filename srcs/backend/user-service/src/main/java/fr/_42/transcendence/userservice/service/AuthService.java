@@ -49,7 +49,7 @@ public class AuthService {
         User user = new User();
         user.setName(registerRequest.name());
         user.setEmail(registerRequest.email());
-        user.setNickname(registerRequest.nickname());
+        user.setUsername(registerRequest.username());
         user.setPassword(passEncripted);
         userRepository.save(user);
     }
