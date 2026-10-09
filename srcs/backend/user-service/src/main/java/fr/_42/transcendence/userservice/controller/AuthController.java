@@ -25,9 +25,11 @@ class AuthController {
     }
 
     @PostMapping("/register")
-    public String registerUser(@RequestBody RegisterRequest registerRequest){
+    public ResponseEntity<?> registerUser(@RequestBody RegisterRequest registerRequest){
         authService.registerUser(registerRequest);
-        return "Añadido correctamente";
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "mensaje", "Registrado correctamente"
+        ));
     }
 
     @PostMapping("/login")
