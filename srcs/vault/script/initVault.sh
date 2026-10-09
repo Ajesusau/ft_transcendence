@@ -2,17 +2,14 @@
 set -e
 
 # Unseal keys stored in a SEPARATE volume (isolated from vault data)
-
 KEY_FILE="/vault/keys/keys.json"
 
 
 #init vault and disown
-
 vault server -config=/vault/config/vault.hcl &
 VAULT_PID=$!
 
 # wait vault port
-
 until vault status > /dev/null 2>&1 || [ $? -eq 2 ]; do
 	sleep 1
 done
