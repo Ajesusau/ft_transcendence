@@ -1,24 +1,56 @@
 package fr._42.transcendence.userservice.service;
 
+import fr._42.transcendence.userservice.dto.RegisterRequest;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private Map<Long, User> logedUsers;
 
-    public AuthService(UserRepository userRepository){
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder){
         this.userRepository = userRepository;
+        this. passwordEncoder = passwordEncoder;
+        this.logedUsers = new HashMap<>();
     }
 
-    public boolean checkLoginData(String email, String password){
+    public boolean loginUser(String email, String password){
         User user = this.userRepository.findByEmail(email);
         if (user == null)
             return false;
+        else if(passwordEncoder.matches(password, user.getPassword())) {
+            if (logedUsers.containsKey(user.getId()))
+                return false;
+            logedUsers.put(user.getId(), user);
+            return true;
+        }
         else
-            return user.getPassword().equals(password);
+            return false;
     }
 
+    public boolean  logoutUser (Long id){
+        if(logedUsers.containsKey(id)){
+            logedUsers.remove(id);
+            return true;
+        }
+        return false;
+    }
+
+    public void registerUser(RegisterRequest registerRequest){
+        String passEncripted = passwordEncoder.encode(registerRequest.password());
+        User user = new User();
+        user.setName(registerRequest.name());
+        user.setEmail(registerRequest.email());
+        user.setUsername(registerRequest.username());
+        user.setPassword(passEncripted);
+        userRepository.save(user);
+    }
 }

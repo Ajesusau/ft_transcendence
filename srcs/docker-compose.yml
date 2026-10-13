@@ -11,7 +11,9 @@ services:
       - data:/var/lib/postgresql/data
 
   user-service:
-    build: ./backend/user-service
+    #build: ./backend/user-service
+    environment:
+      - VAULT_TOKEN=${VAULT_TOKEN}
     container_name: backend_user_service
     networks:
       - transcendence-net
@@ -21,8 +23,13 @@ services:
           condition: service_started
       vault:
           condition: service_healthy
+    build:
+      context: ./backend/user-service
+      dockerfile: Dockerfile.dev
     volumes:
       - vault_approle:/vault/approle:ro
+      - ./backend/user-service/src:/app/src
+      - ./backend/user-service/pom.xml:/app/pom.xml
 
   backend-demo:
     build: ./backend/back-demo
@@ -48,6 +55,10 @@ services:
     depends_on:
       - user-service
       - backend-demo
+    # --- AÑADIDO PARA MODO DESARROLLO ---
+    volumes:
+      - ./frontend/front-demo/src:/app/src:ro
+      - ./frontend/front-demo/public:/app/public:ro
 
   nginx:
     build: ./nginx

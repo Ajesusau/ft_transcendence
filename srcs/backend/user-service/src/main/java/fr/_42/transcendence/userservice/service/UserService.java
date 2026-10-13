@@ -16,10 +16,6 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public void addUserDb(User user){
-        userRepository.save(user);
-    }
-
     public List<User> findAllUser(){
         return userRepository.findAll();
     }

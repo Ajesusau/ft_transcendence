@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/user")
 class UserController {
 
     
@@ -20,11 +20,5 @@ class UserController {
     @GetMapping("/getUsers")
     public List<User> findAllUser() {
         return userService.findAllUser();
-    }
-
-    @PostMapping("/addUser")
-    public String   addUser(@RequestBody User user){
-        userService.addUserDb(user);
-        return "Añadido correctamente";
     }
 }
