@@ -4,7 +4,6 @@ import fr._42.transcendence.userservice.config.JwtUtils;
 import fr._42.transcendence.userservice.dto.LoginRequest;
 import fr._42.transcendence.userservice.dto.LoginResponse;
 import fr._42.transcendence.userservice.dto.RegisterRequest;
-import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,22 +35,16 @@ class AuthController {
     public ResponseEntity<?> userLogin(@RequestBody LoginRequest loginRequest){
         String jwToken;
         LoginResponse loguinResponse;
-
-        if (authService.loginUser(loginRequest.email(), loginRequest.password())){
-            jwToken = jwtUtils.generateJwtToken(loginRequest.email());
-            loguinResponse = new LoginResponse("Logueado", jwToken);
-            return ResponseEntity.ok(loguinResponse);
-        }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
-                "error", "Credenciales incorrectas",
-                "message", "El email o la contraseña no coinciden"
-        ));
+        jwToken = jwtUtils.generateJwtToken(loginRequest.email());
+        loguinResponse = new LoginResponse("Logueado", jwToken);
+        return ResponseEntity.ok(loguinResponse);
     }
 
     @PostMapping ("/logout/{id}")
-    public String userLogout(@PathVariable Long id){
-        if (authService.logoutUser(id))
-            return "adios";
-        return "usuario no encontrado";
+    public ResponseEntity<?> userLogout(@PathVariable Long id){
+        authService.logoutUser(id);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "mensaje", "adios"
+        ));
     }
 }

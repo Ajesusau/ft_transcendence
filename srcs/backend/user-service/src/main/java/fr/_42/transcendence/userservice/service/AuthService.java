@@ -2,6 +2,7 @@ package fr._42.transcendence.userservice.service;
 
 import fr._42.transcendence.userservice.dto.RegisterRequest;
 import fr._42.transcendence.userservice.entity.User;
+import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -45,6 +46,8 @@ public class AuthService {
     }
 
     public void registerUser(RegisterRequest registerRequest){
+        if(userRepository.existsByEmail(registerRequest.email()))
+            throw new UserAlreadyExistsException("El correo ya está registrado en el sistema.");
         String passEncripted = passwordEncoder.encode(registerRequest.password());
         User user = new User();
         user.setName(registerRequest.name());
