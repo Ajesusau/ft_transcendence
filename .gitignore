@@ -18,3 +18,7 @@ Thumbs.db
 
 # Otros
 peticiones.http
+
+# Node
+node_modules/
+package-lock.json
