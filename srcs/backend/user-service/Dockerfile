@@ -18,4 +18,5 @@ WORKDIR /app
 COPY --from=builder /app/target/*.jar app.jar
 
 EXPOSE 8080
+
 CMD ["sh", "-c", "export VAULT_ROLE_ID=$(cat /vault/approle/role_id) && export VAULT_SECRET_ID=$(cat /vault/approle/secret_id) && java -jar app.jar"]

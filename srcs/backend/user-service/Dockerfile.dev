@@ -9,4 +9,4 @@ RUN mvn dependency:go-offline -B
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "mvn spring-boot:run & app=$!; while inotifywait -r -e modify,create,delete /app/src; do mvn compile -B; done; kill $app"]
+CMD ["sh", "-c", "export VAULT_ROLE_ID=$(cat /vault/approle/role_id) && export VAULT_SECRET_ID=$(cat /vault/approle/secret_id) && mvn spring-boot:run & app=$!; while inotifywait -r -e modify,create,delete /app/src; do mvn compile -B; done; kill $app"]

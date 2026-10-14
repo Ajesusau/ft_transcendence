@@ -12,24 +12,25 @@ services:
 
   user-service:
     #build: ./backend/user-service
-    environment:
-      - VAULT_TOKEN=${VAULT_TOKEN}
     container_name: backend_user_service
     networks:
       - transcendence-net
     restart: always
     depends_on:
       database:
-          condition: service_started
+        condition: service_started
       vault:
-          condition: service_healthy
+        condition: service_healthy
+    #  volumes:
+    #    - vault_approle:/vault/approle:ro
+    # --- AÑADIDO PARA MODO DESARROLLO ---
     build:
       context: ./backend/user-service
       dockerfile: Dockerfile.dev
     volumes:
-      - vault_approle:/vault/approle:ro
       - ./backend/user-service/src:/app/src
       - ./backend/user-service/pom.xml:/app/pom.xml
+      - vault_approle:/vault/approle:ro
 
   backend-demo:
     build: ./backend/back-demo
@@ -39,12 +40,8 @@ services:
     restart:
       always
     depends_on:
-      database:
-          condition: service_started
-      vault:
-          condition: service_healthy
-    volumes:
-      - vault_approle:/vault/approle:ro
+      - database
+      - vault
 
   frontend:
     build: ./frontend/front-base
@@ -66,10 +63,7 @@ services:
     restart: always
     environment:
       - MODSECURITY_RULE_ENGINE=On
-      - SECREQUESTBODYLIMIT=52428800
-      - CLIENT_MAX_BODY_SIZE=20m
     ports:
-      - "80:80"
       - "443:443"
     networks:
       - transcendence-net
@@ -91,15 +85,16 @@ services:
     networks:
       - transcendence-net
     healthcheck:
-      test: ["CMD", "test", "-f", "/vault/approle/role_id"]
-      interval: 5s
-      timeout: 3s
-      retries: 15
+        test: [ "CMD", "test", "-f", "/vault/approle/role_id" ]
+        interval: 5s
+        timeout: 3s
+        retries: 15
     volumes:
       - vault_data:/vault/file
       - vault_logs:/vault/logs
       - vault_keys:/vault/keys
       - vault_approle:/vault/approle
+
 
 networks:
   transcendence-net:
