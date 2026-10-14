@@ -47,7 +47,7 @@ services:
       - vault_approle:/vault/approle:ro
 
   frontend:
-    build: ./frontend/front-demo
+    build: ./frontend/front-base
     container_name: front_react_jscript
     restart: always
     networks:
@@ -57,8 +57,8 @@ services:
       - backend-demo
     # --- AÑADIDO PARA MODO DESARROLLO ---
     volumes:
-      - ./frontend/front-demo/src:/app/src:ro
-      - ./frontend/front-demo/public:/app/public:ro
+      - ./frontend/front-base/src:/app/src:ro
+      - ./frontend/front-base/public:/app/public:ro
 
   nginx:
     build: ./nginx

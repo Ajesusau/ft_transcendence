@@ -19,3 +19,7 @@ Thumbs.db
 # Otros
 peticiones.http
 Cybersecurity.md
+
+# Node
+node_modules/
+package-lock.json
