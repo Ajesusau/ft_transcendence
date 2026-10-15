@@ -24,18 +24,23 @@ public class UserService {
         return userRepository.findAll();
     }
 
-	public String saveImgAvatar(String email, MultipartFile file) throw IOException
-	{
+	public String saveImgAvatar(String email, MultipartFile file) throws IOException{
 		User	user = userRepository.findByEmail(email);
 		Path	route = Path.of("/uploads/avatarImg");
-		string	fileName= user.getId() + "_" + file.getOriginalFilename();
-		Path	solveRoute =  route.resolve(filename);
+		String	fileName= user.getId() + "_" + file.getOriginalFilename();
+		Path	solveRoute =  route.resolve(fileName);
 
-		file.createDirectories(route);
+		Files.createDirectories(route);
 		file.transferTo(solveRoute);
 		user.setAvatarRoute(solveRoute.toString());
 		userRepository.save(user);
 
 		return solveRoute.toString();
+	}
+	
+	public byte[] getImgAvatar(String email) throws IOException {
+		User user = userRepository.findByEmail(email);
+		Path rutaArchivo = Path.of(user.getAvatarRoute());
+			return Files.readAllBytes(rutaArchivo);
 	}
 }
