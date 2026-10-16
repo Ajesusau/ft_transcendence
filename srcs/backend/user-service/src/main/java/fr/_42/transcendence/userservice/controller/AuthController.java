@@ -36,6 +36,7 @@ class AuthController {
         String jwToken;
         LoginResponse loguinResponse;
         jwToken = jwtUtils.generateJwtToken(loginRequest.email());
+        authService.loginUser(loginRequest.email(), loginRequest.password());
         loguinResponse = new LoginResponse("Logueado", jwToken);
         return ResponseEntity.ok(loguinResponse);
     }

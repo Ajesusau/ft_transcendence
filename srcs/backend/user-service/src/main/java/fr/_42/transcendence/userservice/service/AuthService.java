@@ -2,6 +2,7 @@ package fr._42.transcendence.userservice.service;
 
 import fr._42.transcendence.userservice.dto.RegisterRequest;
 import fr._42.transcendence.userservice.entity.User;
+import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
 import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,28 +24,6 @@ public class AuthService {
         this.logedUsers = new HashMap<>();
     }
 
-    public boolean loginUser(String email, String password){
-        User user = this.userRepository.findByEmail(email);
-        if (user == null)
-            return false;
-        else if(passwordEncoder.matches(password, user.getPassword())) {
-            if (logedUsers.containsKey(user.getId()))
-                return false;
-            logedUsers.put(user.getId(), user);
-            return true;
-        }
-        else
-            return false;
-    }
-
-    public boolean  logoutUser (Long id){
-        if(logedUsers.containsKey(id)){
-            logedUsers.remove(id);
-            return true;
-        }
-        return false;
-    }
-
     public void registerUser(RegisterRequest registerRequest){
         if(userRepository.existsByEmail(registerRequest.email()))
             throw new UserAlreadyExistsException("El correo ya está registrado en el sistema.");
@@ -56,4 +35,22 @@ public class AuthService {
         user.setPassword(passEncripted);
         userRepository.save(user);
     }
+
+    public void loginUser(String email, String password){
+        User user = this.userRepository.findByEmail(email);
+        if (user == null || !passwordEncoder.matches(password, user.getPassword()))
+            throw new InvalidCredentialsException("Credenciales invalidas");
+        if (logedUsers.containsKey(user.getId()))
+            throw new InvalidCredentialsException("Token caducado");
+    }
+
+    public boolean  logoutUser (Long id){
+        if(logedUsers.containsKey(id)){
+            logedUsers.remove(id);
+            return true;
+        }
+        return false;
+    }
+
+
 }
