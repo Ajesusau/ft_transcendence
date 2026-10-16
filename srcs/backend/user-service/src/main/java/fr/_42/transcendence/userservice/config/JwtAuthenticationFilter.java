@@ -1,5 +1,6 @@
 package fr._42.transcendence.userservice.config;
 
+import fr._42.transcendence.userservice.service.TokenBlacklistService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,10 +18,12 @@ import java.io.IOException;
 class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtils jwtUtils;
     private final UserDetailsService userDetailsService;
+    private final TokenBlacklistService blacklistService;
 
-    public JwtAuthenticationFilter(JwtUtils jwtUtils, UserDetailsService userDetailsService){
+    public JwtAuthenticationFilter(JwtUtils jwtUtils, UserDetailsService userDetailsService, TokenBlacklistService blacklistService){
         this.jwtUtils = jwtUtils;
         this.userDetailsService = userDetailsService;
+        this.blacklistService = blacklistService;
     }
 
 
@@ -31,6 +34,9 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = extraerToken(request);
 
             if (token != null) {
+                if (blacklistService.isBlacklisted(token)) {
+                    throw new Exception("Token in blacklist");
+                }
                 jwtUtils.validateJwtToken(token);
                 String email = jwtUtils.getEmailFromJwtToken(token);
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
@@ -41,6 +47,7 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
 
         } catch (Exception ex) {
+            ex.printStackTrace();
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");

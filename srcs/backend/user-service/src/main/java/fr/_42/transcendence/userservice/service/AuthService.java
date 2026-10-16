@@ -1,5 +1,6 @@
 package fr._42.transcendence.userservice.service;
 
+import fr._42.transcendence.userservice.config.JwtUtils;
 import fr._42.transcendence.userservice.dto.RegisterRequest;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
@@ -16,12 +17,14 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private Map<Long, User> logedUsers;
+    private final TokenBlacklistService blacklistService;
+    private final JwtUtils jwtUtils;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder){
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, TokenBlacklistService blacklistService, JwtUtils jwtUtils){
         this.userRepository = userRepository;
         this. passwordEncoder = passwordEncoder;
-        this.logedUsers = new HashMap<>();
+        this.blacklistService = blacklistService;
+        this.jwtUtils = jwtUtils;
     }
 
     public void registerUser(RegisterRequest registerRequest){
@@ -36,21 +39,15 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    public void loginUser(String email, String password){
+    public String loginUser(String email, String password){
         User user = this.userRepository.findByEmail(email);
         if (user == null || !passwordEncoder.matches(password, user.getPassword()))
             throw new InvalidCredentialsException("Credenciales invalidas");
-        if (logedUsers.containsKey(user.getId()))
-            throw new InvalidCredentialsException("Token caducado");
+        return jwtUtils.generateJwtToken(email);
     }
 
-    public boolean  logoutUser (Long id){
-        if(logedUsers.containsKey(id)){
-            logedUsers.remove(id);
-            return true;
-        }
-        return false;
+    public void  logoutUser (String token){
+        long remainingTime = jwtUtils.getRemainingTime(token);
+        blacklistService.blacklistToken(token, remainingTime);
     }
-
-
 }

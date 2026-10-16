@@ -46,4 +46,18 @@ public class JwtUtils {
                     .build()
                     .parseClaimsJws(authToken);
     }
+
+    public long getRemainingTime(String token) {
+        Date expiration = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .getExpiration();
+
+        long remainingTime = expiration.getTime() - System.currentTimeMillis();
+        if (remainingTime < 0)
+            return 0;
+        return remainingTime;
+    }
 }
