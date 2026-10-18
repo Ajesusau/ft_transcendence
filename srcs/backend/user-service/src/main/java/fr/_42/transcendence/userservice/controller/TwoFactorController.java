@@ -21,8 +21,8 @@ class TwoFactorController {
 
     @GetMapping ("/generate")
     public ResponseEntity<?> fac2Generator (Principal principal){
-        String qrSecretUrl = twoFactorService.fac2Generator(principal.getName());
-        return ResponseEntity.ok(Map.of("QrUrl", qrSecretUrl));
+        String qrImageUri = twoFactorService.fac2Generator(principal.getName());
+        return ResponseEntity.ok(Map.of("QrUri", qrImageUri));
     }
 
 }
