@@ -28,4 +28,10 @@ public class User {
 
     @NotBlank
     private String password;
+
+    @Column(nullable = false)
+    private boolean twoFactorEnabled = false;
+
+    @Column
+    private String twoFactorSecret;
 }
