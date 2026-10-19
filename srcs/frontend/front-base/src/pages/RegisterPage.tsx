@@ -41,22 +41,23 @@ export default function RegisterForm() {
     }
 
     return (
-        <div className="bg-[url(../public/pelotas-login.jpg)] bg-cover flex items-center justify-center min-h-screen font-mono">
+        <div className="bg-custom">
 
-            <div className="grid">
-                <div className="m-2 text-white text-5xl font-bold text-shadow-lg text-shadow-black hover:zoom-100 hover:scale-110 transition-transform duration-300">
-                    TRANSCENDENCITOS
+            <div className="m-2 text-white text-5xl font-bold text-shadow-lg text-shadow-black hover:zoom-100 hover:scale-110 transition-transform duration-300">
+                TRANSCENDENCITOS
+            </div>
+
+            <form
+                onSubmit={handleSubmit}
+                className="login-box"
+            >
+
+                <div>
+                    <h1 className="m-2 text-2xl text-center text-white font-bold">Create Account</h1>
                 </div>
 
-                <form
-                    onSubmit={handleSubmit}
-                    className="p-4 m-2 bg-neutral-800/70 border-none rounded-lg items-center justify-center"
-                >
-                    <div>
-                        <h1 className="m-2 text-2xl text-center text-white font-bold">Create Account</h1>
-                    </div>
-
-					<div className="m-2 grid grid-cols-3">
+                <div grid auto-cols-max grid-flow-col>
+                    <div className="m-2 w-full">
                         <label htmlFor="name" className="p-2 text-base font-medium text-white text-right">
                             Name
                         </label>
@@ -66,12 +67,12 @@ export default function RegisterForm() {
                             value={name}
                             placeholder="Enter your name"
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-                            className="col-span-2 p-2 w-full text-center bg-white border-none rounded-sm text-black"
+                            className="p-2 text-center bg-white border-none rounded-sm text-black"
                             required
                         />
                     </div>
 
-					<div className="m-2 grid grid-cols-3">
+                    <div className="m-2">
                         <label htmlFor="username" className="p-2 text-base font-medium text-white text-right">
                             Username
                         </label>
@@ -81,12 +82,12 @@ export default function RegisterForm() {
                             value={username}
                             placeholder="Choose your username"
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
-                            className="col-span-2 p-2 w-full text-center bg-white border-none rounded-sm text-black"
+                            className="p-2 text-center bg-white border-none rounded-sm text-black"
                             required
                         />
                     </div>
 
-                    <div className="m-2 grid grid-cols-3">
+                    <div className="m-2">
                         <label htmlFor="email" className="p-2 text-base font-medium text-white text-right">
                             Email
                         </label>
@@ -96,12 +97,12 @@ export default function RegisterForm() {
                             value={email}
                             placeholder="Enter your email address"
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-                            className="col-span-2 p-2 w-full text-center bg-white border-none rounded-sm text-black"
+                            className="p-2 text-center bg-white border-none rounded-sm text-black"
                             required
                         />
                     </div>
 
-                    <div className="m-2 grid grid-cols-3">
+                    <div className="m-2 ">
                         <label htmlFor="password" className="p-2 text-base font-medium text-white text-right">
                             Password
                         </label>
@@ -111,33 +112,33 @@ export default function RegisterForm() {
                             value={password}
                             placeholder="********"
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-                            className="col-span-2 p-2 w-full text-center bg-white border-none rounded-sm text-black"
+                            className="p-2 text-center bg-white border-none rounded-sm text-black"
                             required
                         />
                     </div>
+                </div>
 
-                    {errorMessage && (
-                        <p className="text-sm text-red-500 text-center">{errorMessage}</p>
-                    )}
+                {errorMessage && (
+                    <p className="text-sm text-red-500 text-center">{errorMessage}</p>
+                )}
 
-                    <div className="m-2">
-                        <button
-                            type="submit"
-                            disabled={isLoading}
-                            className="p-2 h- w-full rounded-sm border-black bg-lime-600 hover:bg-gray-300 text-gray-200  font-semibold">
-                            {isLoading ? 'Loading...' : 'SIGN UP'}
-                        </button>
-                    </div>
+                <div className="m-2">
+                    <button
+                        type="submit"
+                        disabled={isLoading}
+                        className="button-custom">
+                        {isLoading ? 'Loading...' : 'SIGN UP'}
+                    </button>
+                </div>
 
-                    <div className="m-2">
-                        <button
-                            className="p-2 w-full rounded-sm border-black bg-lime-600/30 hover:bg-gray-300 text-gray-400 font-semibold">
-                            Register with OAuth
-                        </button>
-                    </div>
+                <div className="m-2">
+                    <button
+                        className="button-custom">
+                        Register with OAuth
+                    </button>
+                </div>
 
-                </form>
-            </div>
+            </form>
         </div>
     );
 }
