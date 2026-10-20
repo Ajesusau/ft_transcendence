@@ -38,7 +38,7 @@ class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/user/auth/login", "/user/auth/register").permitAll()
-                        .requestMatchers("user/auth/verify-2fa").hasRole("2FA")
+                        .requestMatchers("/user/auth/verify-2fa").hasRole("2FA")
                         .anyRequest().hasRole("USER")
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

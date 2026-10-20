@@ -38,9 +38,9 @@ public class TwoFactorService {
         return qrImageUri(email, secret);
     }
 
-    public boolean fac2Verify (String email, int code){
+    public boolean fac2Verify (String twoFactorSecret, int code){
         try {
-            return TimeBasedOneTimePasswordUtil.validateCurrentNumber(email, code, 10000);
+            return TimeBasedOneTimePasswordUtil.validateCurrentNumber(twoFactorSecret, code, 10000);
         } catch (GeneralSecurityException e){
             throw new InvalidCredentialsException("2fa no valido");
         }
@@ -49,7 +49,7 @@ public class TwoFactorService {
     public void  fac2Enable (String email, int code){
         User user = userRepository.findByEmail(email);
 
-            boolean isValid = fac2Verify(user.getEmail(), code);
+            boolean isValid = fac2Verify(user.getTwoFactorSecret(), code);
             if(!isValid)
                 throw new InvalidCredentialsException("2fa no valido");
             else {
@@ -61,7 +61,7 @@ public class TwoFactorService {
     public void  fac2Disable (String email, int code) {
         User user = userRepository.findByEmail(email);
 
-        boolean isValid = fac2Verify(user.getEmail(), code);
+        boolean isValid = fac2Verify(user.getTwoFactorSecret(), code);
         if (!isValid)
             throw new InvalidCredentialsException("2fa no valido");
         else {
