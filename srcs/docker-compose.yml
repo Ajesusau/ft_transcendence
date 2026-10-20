@@ -32,7 +32,6 @@ services:
     volumes:
       - ./backend/user-service/src:/app/src
       - ./backend/user-service/pom.xml:/app/pom.xml
-      - ./backend/user-service/target/classes:/app/target/classes
       - vault_approle:/vault/approle:ro
 
   #backend-demo:
