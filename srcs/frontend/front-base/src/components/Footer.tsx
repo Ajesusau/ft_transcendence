@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
 import { PiAvocadoFill } from "react-icons/pi";
-import { CiStar } from "react-icons/ci";
 
 function Footer() {
 
@@ -18,15 +17,15 @@ function Footer() {
             <div className="flex items-center">
                 <button
                     type="button"
-                    onClick={() => navigate('/')}
+                    onClick={() => navigate('/terms')}
                     className="m-2 text-lime-600 hover:underline font-semibold"
                 >
-                    Terms and Conditions
+                    Terms of Service
                 </button>
-                <CiStar />
+                <PiAvocadoFill />
                 <button
                     type="button"
-                    onClick={() => navigate('/')}
+                    onClick={() => navigate('/policy')}
                     className="m-2 text-lime-600 hover:underline font-semibold"
                 >
                     Privacy Policy
@@ -39,14 +38,3 @@ function Footer() {
 }
 
 export default Footer;
-
-{/*
-    <footer className="w-full bg-neutral-900 text-gray-400 text-xs font-mono py-4 px-6 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-            <PiAvocadoFill className="text-lime-500 text-lg" />
-            <span className="text-white font-semibold">Transcendencitos</span>
-        </div>
-        <span>  ft_transcendence — 42 School</span>
-        <span className="text-lime-600 italic">made with <PiAvocadoFill className="text-lime-500 text-lg" /> </span>
-    </footer>
-*/}

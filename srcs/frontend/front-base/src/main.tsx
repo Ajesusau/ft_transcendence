@@ -8,6 +8,8 @@ import InitPage from "./pages/InitPage.tsx"
 import LoginForm from "./pages/LoginPage.tsx"
 import RegisterForm from "./pages/RegisterPage.tsx"
 import HomePage from "./pages/HomePage.tsx"
+import TermsPage from "./pages/TermsPage.tsx";
+import PrivacyPage from "./pages/PrivacyPage.tsx";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -18,6 +20,8 @@ createRoot(document.getElementById('root')!).render(
                   {/* <Route path="/" element={<InitPage />} /> */}
                   <Route path="/" element={<LoginForm />} />
 				  <Route path="/register" element={<RegisterForm />} />
+                  <Route path="/terms" element={<TermsPage />} />
+                  <Route path="/policy" element={<PrivacyPage />} />
                   {/* Protected with login */}
                   <Route element={<ProtectedRoute />}>
                       <Route path="/home" element={<HomePage />} />
