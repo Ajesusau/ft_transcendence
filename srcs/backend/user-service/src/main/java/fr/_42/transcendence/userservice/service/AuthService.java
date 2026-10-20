@@ -1,7 +1,10 @@
 package fr._42.transcendence.userservice.service;
 
+import fr._42.transcendence.userservice.config.JwtUtils;
 import fr._42.transcendence.userservice.dto.RegisterRequest;
 import fr._42.transcendence.userservice.entity.User;
+import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
+import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,37 +17,19 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private Map<Long, User> logedUsers;
+    private final TokenBlacklistService blacklistService;
+    private final JwtUtils jwtUtils;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder){
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, TokenBlacklistService blacklistService, JwtUtils jwtUtils){
         this.userRepository = userRepository;
         this. passwordEncoder = passwordEncoder;
-        this.logedUsers = new HashMap<>();
-    }
-
-    public boolean loginUser(String email, String password){
-        User user = this.userRepository.findByEmail(email);
-        if (user == null)
-            return false;
-        else if(passwordEncoder.matches(password, user.getPassword())) {
-            if (logedUsers.containsKey(user.getId()))
-                return false;
-            logedUsers.put(user.getId(), user);
-            return true;
-        }
-        else
-            return false;
-    }
-
-    public boolean  logoutUser (Long id){
-        if(logedUsers.containsKey(id)){
-            logedUsers.remove(id);
-            return true;
-        }
-        return false;
+        this.blacklistService = blacklistService;
+        this.jwtUtils = jwtUtils;
     }
 
     public void registerUser(RegisterRequest registerRequest){
+        if(userRepository.existsByEmail(registerRequest.email()))
+            throw new UserAlreadyExistsException("El correo ya está registrado en el sistema.");
         String passEncripted = passwordEncoder.encode(registerRequest.password());
         User user = new User();
         user.setName(registerRequest.name());
@@ -52,5 +37,17 @@ public class AuthService {
         user.setUsername(registerRequest.username());
         user.setPassword(passEncripted);
         userRepository.save(user);
+    }
+
+    public String loginUser(String email, String password){
+        User user = this.userRepository.findByEmail(email);
+        if (user == null || !passwordEncoder.matches(password, user.getPassword()))
+            throw new InvalidCredentialsException("Credenciales invalidas");
+        return jwtUtils.generateJwtToken(email);
+    }
+
+    public void  logoutUser (String token){
+        long remainingTime = jwtUtils.getRemainingTime(token);
+        blacklistService.blacklistToken(token, remainingTime);
     }
 }

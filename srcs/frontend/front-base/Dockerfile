@@ -1,5 +1,5 @@
 # Usamos una imagen de Node.js versión 20 basada en Alpine
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 

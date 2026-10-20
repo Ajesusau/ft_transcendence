@@ -21,6 +21,8 @@ services:
         condition: service_started
       vault:
         condition: service_healthy
+      redis:
+        condition: service_started
     #  volumes:
     #    - vault_approle:/vault/approle:ro
     # --- AÑADIDO PARA MODO DESARROLLO ---
@@ -93,6 +95,17 @@ services:
       - vault_keys:/vault/keys
       - vault_approle:/vault/approle
 
+  redis:
+    image: redis:alpine
+    container_name: cache_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - transcendence-net
+    command: redis-server --appendonly yes
 
 networks:
   transcendence-net:
@@ -109,3 +122,4 @@ volumes:
     name: VaultKeys
   vault_approle:
     name: Vault_approle
+  redis_data:

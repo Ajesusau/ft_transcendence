@@ -1,10 +1,8 @@
 package fr._42.transcendence.userservice.controller;
 
-import fr._42.transcendence.userservice.config.JwtUtils;
 import fr._42.transcendence.userservice.dto.LoginRequest;
 import fr._42.transcendence.userservice.dto.LoginResponse;
 import fr._42.transcendence.userservice.dto.RegisterRequest;
-import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,11 +15,9 @@ import java.util.Map;
 class AuthController {
 
     private final AuthService authService;
-    private final JwtUtils jwtUtils;
 
-    public AuthController(AuthService authService, JwtUtils jwtUtils){
+    public AuthController(AuthService authService){
         this.authService = authService;
-        this.jwtUtils = jwtUtils;
     }
 
     @PostMapping("/register")
@@ -34,24 +30,17 @@ class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> userLogin(@RequestBody LoginRequest loginRequest){
-        String jwToken;
-        LoginResponse loguinResponse;
-
-        if (authService.loginUser(loginRequest.email(), loginRequest.password())){
-            jwToken = jwtUtils.generateJwtToken(loginRequest.email());
-            loguinResponse = new LoginResponse("Logueado", jwToken);
-            return ResponseEntity.ok(loguinResponse);
-        }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
-                "error", "Credenciales incorrectas",
-                "message", "El email o la contraseña no coinciden"
-        ));
+        String jwToken = authService.loginUser(loginRequest.email(), loginRequest.password());
+        LoginResponse loguinResponse = new LoginResponse("Logueado", jwToken);
+        return ResponseEntity.ok(loguinResponse);
     }
 
-    @PostMapping ("/logout/{id}")
-    public String userLogout(@PathVariable Long id){
-        if (authService.logoutUser(id))
-            return "adios";
-        return "usuario no encontrado";
+    @PostMapping ("/logout")
+    public ResponseEntity<?> userLogout(@RequestHeader(value = "Authorization", required = false) String authHeader){
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            authService.logoutUser(token);
+        }
+        return ResponseEntity.ok(Map.of("mensaje", "Sesión cerrada correctamente"));
     }
 }
