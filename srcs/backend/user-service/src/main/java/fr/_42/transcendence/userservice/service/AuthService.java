@@ -55,8 +55,10 @@ public class AuthService {
     public LoginResponse loginVerify2fa(String email, int code){
         User user = this.userRepository.findByEmail(email);
 
-        if (user == null || !twoFactorService.fac2Verify(user.getTwoFactorSecret(), code))
+        if (user == null)
             throw new InvalidCredentialsException("Credenciales invalidas");
+        if (!twoFactorService.fac2Verify(user.getTwoFactorSecret(), code))
+            throw new InvalidCredentialsException("2fa no valido");
         String token = jwtUtils.generateJwToken(user.getEmail(), "USER");
         return new LoginResponse("COMPLETADO", token, "Logueado correctamente");
     }
