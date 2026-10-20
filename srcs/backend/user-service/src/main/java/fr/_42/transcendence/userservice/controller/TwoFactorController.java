@@ -1,10 +1,9 @@
 package fr._42.transcendence.userservice.controller;
 
+import fr._42.transcendence.userservice.dto.TwoFactorRequest;
 import fr._42.transcendence.userservice.service.TwoFactorService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.Map;
@@ -23,6 +22,18 @@ class TwoFactorController {
     public ResponseEntity<?> fac2Generator (Principal principal){
         String qrImageUri = twoFactorService.fac2Generator(principal.getName());
         return ResponseEntity.ok(Map.of("QrUri", qrImageUri));
+    }
+
+    @PostMapping("/enable")
+    public ResponseEntity<?> fac2Enable (Principal principal, @RequestBody TwoFactorRequest twoFactorRequest){
+        twoFactorService.fac2Enable(principal.getName(), twoFactorRequest.code());
+        return ResponseEntity.ok(Map.of("mensaje", "2fa activado correctamente"));
+    }
+
+    @PostMapping("/disable")
+    public ResponseEntity<?> fac2Disable (Principal principal, @RequestBody TwoFactorRequest twoFactorRequest){
+        twoFactorService.fac2Disable(principal.getName(), twoFactorRequest.code());
+        return ResponseEntity.ok(Map.of("mensaje", "2fa desactivado correctamente"));
     }
 
 }
