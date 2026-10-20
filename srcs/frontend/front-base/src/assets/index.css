@@ -10,7 +10,6 @@
         bg-[url(../../public/pelotas-login.jpg)] bg-cover
         flex flex-col
         items-center justify-center
-        min-h-screen
         font-mono;
     }
 
@@ -25,7 +24,7 @@
 
     .button-custom {
         @apply
-        p-2 mt-2 rounded-sm
+        p-2 m-2 rounded-sm
         flex items-center justify-center
         w-full
 

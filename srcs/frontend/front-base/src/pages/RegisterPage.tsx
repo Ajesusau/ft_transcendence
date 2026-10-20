@@ -1,6 +1,9 @@
-import React,{ useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth';
+import React,{ useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Footer from '../components/Footer.tsx';
+import { PiAvocadoFill } from "react-icons/pi";
+import { FaGoogle } from "react-icons/fa";
+import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 export default function RegisterForm() {
 
@@ -25,11 +28,16 @@ export default function RegisterForm() {
                 body: JSON.stringify({ name, username, email, password }),
             });
             if (!response.ok) {
+                setName('');
+                setUsername('');
+                setEmail('');
+                setPassword('');
+                setIsLoading(false);
                 const errorData = await response.json();
                 throw new Error(errorData.message || 'Invalid data');
             }
             const data = await response.json();
-            console.log('Login success:', data);
+            console.log('Register success:', data);
             navigate('/login');
         }
         catch (error) {
@@ -41,104 +49,109 @@ export default function RegisterForm() {
     }
 
     return (
-        <div className="bg-custom">
-
-            <div className="m-2 text-white text-5xl font-bold text-shadow-lg text-shadow-black hover:zoom-100 hover:scale-110 transition-transform duration-300">
-                TRANSCENDENCITOS
-            </div>
+    <div className="flex flex-col min-h-screen">
+        <div className="bg-custom flex-1">
 
             <form
                 onSubmit={handleSubmit}
                 className="login-box"
             >
 
-                <div>
-                    <h1 className="m-2 text-2xl text-center text-white font-bold">Create Account</h1>
+                <div className="m-2 flex items-center text-black text-l font-bold text-shadow-lime-600 text-shadow-lg">
+                    <PiAvocadoFill className="mr-2"/>
+                    Transcendencitos
                 </div>
 
-                <div grid auto-cols-max grid-flow-col>
-                    <div className="m-2 w-full">
-                        <label htmlFor="name" className="p-2 text-base font-medium text-white text-right">
-                            Name
-                        </label>
-                        <input
-                            id="name"
-                            type="text"
-                            value={name}
-                            placeholder="Enter your name"
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-                            className="p-2 text-center bg-white border-none rounded-sm text-black"
-                            required
-                        />
-                    </div>
+                <div>
+                    <h1 className="m-2 text-2xl text-center text-white font-bold">
+                        Create Account
+                    </h1>
+                </div>
 
-                    <div className="m-2">
-                        <label htmlFor="username" className="p-2 text-base font-medium text-white text-right">
-                            Username
-                        </label>
-                        <input
-                            id="username"
-                            type="username"
-                            value={username}
-                            placeholder="Choose your username"
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
-                            className="p-2 text-center bg-white border-none rounded-sm text-black"
-                            required
-                        />
-                    </div>
+                <div className="mb-2 w-full">
+                    <label htmlFor="name" className="text-sm font-medium text-white text-left">
+                        Name
+                    </label>
+                    <input
+                        id="name"
+                        type="text"
+                        value={name}
+                        placeholder="Enter your name"
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+                        className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                        required
+                    />
+                </div>
 
-                    <div className="m-2">
-                        <label htmlFor="email" className="p-2 text-base font-medium text-white text-right">
-                            Email
-                        </label>
-                        <input
-                            id="email"
-                            type="email"
-                            value={email}
-                            placeholder="Enter your email address"
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-                            className="p-2 text-center bg-white border-none rounded-sm text-black"
-                            required
-                        />
-                    </div>
+                <div className="mb-2 w-full">
+                    <label htmlFor="username" className="text-sm font-medium text-white text-left">
+                        Username
+                    </label>
+                    <input
+                        id="username"
+                        type="username"
+                        value={username}
+                        placeholder="Choose your username"
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
+                        className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                        required
+                    />
+                </div>
 
-                    <div className="m-2 ">
-                        <label htmlFor="password" className="p-2 text-base font-medium text-white text-right">
-                            Password
-                        </label>
-                        <input
-                            id="password"
-                            type="password"
-                            value={password}
-                            placeholder="********"
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-                            className="p-2 text-center bg-white border-none rounded-sm text-black"
-                            required
-                        />
-                    </div>
+                <div className="mb-2 w-full">
+                    <label htmlFor="email" className="text-sm font-medium text-white text-left">
+                        Email
+                    </label>
+                    <input
+                        id="email"
+                        type="email"
+                        value={email}
+                        placeholder="Enter your email address"
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                        className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                        required
+                    />
+                </div>
+
+                <div className="mb-2 w-full">
+                    <label htmlFor="password" className="text-sm font-medium text-white text-left">
+                        Password
+                    </label>
+                    <input
+                        id="password"
+                        type="password"
+                        value={password}
+                        placeholder="********"
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                        className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                        required
+                    />
                 </div>
 
                 {errorMessage && (
                     <p className="text-sm text-red-500 text-center">{errorMessage}</p>
                 )}
 
-                <div className="m-2">
-                    <button
-                        type="submit"
-                        disabled={isLoading}
-                        className="button-custom">
-                        {isLoading ? 'Loading...' : 'SIGN UP'}
-                    </button>
+                <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600">
+                    {isLoading ? 'Loading...' : 'Sign up'}
+                </button>
+
+                <div className="flex flex-cols text-center text-gray-300 text-xs">
+                    <TfiLayoutLineSolid className="mr-2"/> or <TfiLayoutLineSolid className="ml-2"/>
                 </div>
 
-                <div className="m-2">
-                    <button
-                        className="button-custom">
-                        Register with OAuth
-                    </button>
-                </div>
+                <button
+                    className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
+                    <FaGoogle className="mr-2"/> Sign up with Google
+                </button>
 
             </form>
         </div>
+
+        <Footer />
+    </div>
     );
 }

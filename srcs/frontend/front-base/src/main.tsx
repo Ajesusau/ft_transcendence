@@ -15,8 +15,8 @@ createRoot(document.getElementById('root')!).render(
           <AuthProvider>
               <Routes>
                   {/* Public */}
-                  <Route path="/" element={<InitPage />} />
-                  <Route path="/login" element={<LoginForm />} />
+                  {/* <Route path="/" element={<InitPage />} /> */}
+                  <Route path="/" element={<LoginForm />} />
 				  <Route path="/register" element={<RegisterForm />} />
                   {/* Protected with login */}
                   <Route element={<ProtectedRoute />}>

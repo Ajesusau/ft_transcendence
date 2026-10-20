@@ -1,8 +1,10 @@
 import React,{ useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import Footer from '../components/Footer.tsx';
 import { PiAvocadoFill } from "react-icons/pi";
 import { FaGoogle } from "react-icons/fa";
+import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 export default function LoginForm() {
 
@@ -26,15 +28,14 @@ export default function LoginForm() {
                 body: JSON.stringify({ email, password }),
             });
             if (!response.ok) {
+                setEmail('');
+                setPassword('');
+                setIsLoading(false);
                 const errorData = await response.json();
                 throw new Error(errorData.message || 'Incorrect email or password');
             }
             const data = await response.json();
             console.log('Login success:', data);
-            {/*setEmail('');
-            setPassword('');
-            setIsLoading(false);*/}
-            setMensaje(`¡Bienvenido! Has iniciado sesión con: ${email}`);
             login(data.token);
             navigate('/home');
         }
@@ -47,7 +48,8 @@ export default function LoginForm() {
     }
 
     return (
-        <div className="bg-custom">
+    <div className="flex flex-col min-h-screen">
+        <div className="bg-custom flex-1">
 
             <form
                 onSubmit={handleSubmit}
@@ -60,41 +62,43 @@ export default function LoginForm() {
                 </div>
 
                 <div>
-                    <h1 className="m-2 text-2xl text-center text-white font-bold">Welcome back</h1>
-                    <p className="m-2 text-center text-white text-xs italic">Please enter your details</p>
+                    <h1 className="m-2 text-2xl text-center text-white font-bold">
+                        Welcome back
+                    </h1>
+                    <p className="m-2 text-center text-white text-xs italic">
+                        Please enter your details
+                    </p>
                 </div>
 
+                <div className="mb-2 w-full">
+                    <label htmlFor="email" className="text-sm font-medium text-white text-left">
+                        Email
+                    </label>
+                    <input
+                        id="email"
+                        type="email"
+                        value={email}
+                        placeholder="Enter your email address"
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                        className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                        required
+                    />
+                </div>
 
-                    <div className="mb-2 w-full">
-                        <label htmlFor="email" className="text-sm font-medium text-white text-left">
-                            Email
-                        </label>
-                        <input
-                            id="email"
-                            type="email"
-                            value={email}
-                            placeholder="Enter your email address"
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-                            className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-black"
-                            required
-                        />
-                    </div>
-
-                    <div className="mb-2 w-full">
-                        <label htmlFor="password" className="text-sm font-medium text-white text-left">
-                            Password
-                        </label>
-                        <input
-                            id="password"
-                            type="password"
-                            value={password}
-                            placeholder="********"
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-                            className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-black"
-                            required
-                        />
-                    </div>
-
+                <div className="mb-2 w-full">
+                    <label htmlFor="password" className="text-sm font-medium text-white text-left">
+                        Password
+                    </label>
+                    <input
+                        id="password"
+                        type="password"
+                        value={password}
+                        placeholder="********"
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                        className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                        required
+                    />
+                </div>
 
                 {errorMessage && (
                     <p className="text-sm text-red-500 text-center">{errorMessage}</p>
@@ -117,12 +121,16 @@ export default function LoginForm() {
                     {isLoading ? 'Loading...' : 'Sign in'}
                 </button>
 
+                <div className="flex flex-cols text-center text-gray-300 text-xs">
+                    <TfiLayoutLineSolid className="mr-2"/> or <TfiLayoutLineSolid className="ml-2"/>
+                </div>
+
                 <button
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
                     <FaGoogle className="mr-2"/> Sign in with Google
                 </button>
 
-                <div className="mt-4 text-center text-white text-sm">
+                <div className="mt-2 text-center text-white text-sm">
                     Don't have an account?
                     <button
                         type="button"
@@ -136,5 +144,8 @@ export default function LoginForm() {
             </form>
 
         </div>
+
+        <Footer />
+    </div>
     );
 }
