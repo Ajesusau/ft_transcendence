@@ -69,6 +69,7 @@ public class TwoFactorService {
             throw new InvalidCredentialsException("2fa no valido");
         else {
             user.setTwoFactorEnabled(false);
+            user.setTwoFactorSecret(null);
             userRepository.save(user);
         }
     }
