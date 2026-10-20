@@ -15,11 +15,13 @@ import java.security.GeneralSecurityException;
 public class TwoFactorService {
 
     private final UserRepository userRepository;
+    private final EncryptionService encryptionService;
     @Value("${app.appName}")
     private String appName;
 
-    public TwoFactorService(UserRepository userRepository) {
+    public TwoFactorService(UserRepository userRepository, EncryptionService encryptionService) {
         this.userRepository = userRepository;
+        this.encryptionService = encryptionService;
     }
 
     private String qrImageUri(String email, String secret) {
@@ -32,8 +34,9 @@ public class TwoFactorService {
 
     public String fac2Generator(String email) {
         String secret = TimeBasedOneTimePasswordUtil.generateBase32Secret();
+        String decryptedScret = encryptionService.textEncrypt(secret);
         User user = userRepository.findByEmail(email);
-        user.setTwoFactorSecret(secret);
+        user.setTwoFactorSecret(decryptedScret);
         userRepository.save(user);
         return qrImageUri(email, secret);
     }
@@ -48,8 +51,8 @@ public class TwoFactorService {
 
     public void  fac2Enable (String email, int code){
         User user = userRepository.findByEmail(email);
-
-            boolean isValid = fac2Verify(user.getTwoFactorSecret(), code);
+        String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
+            boolean isValid = fac2Verify(secret, code);
             if(!isValid)
                 throw new InvalidCredentialsException("2fa no valido");
             else {
@@ -60,8 +63,8 @@ public class TwoFactorService {
 
     public void  fac2Disable (String email, int code) {
         User user = userRepository.findByEmail(email);
-
-        boolean isValid = fac2Verify(user.getTwoFactorSecret(), code);
+        String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
+        boolean isValid = fac2Verify(secret, code);
         if (!isValid)
             throw new InvalidCredentialsException("2fa no valido");
         else {

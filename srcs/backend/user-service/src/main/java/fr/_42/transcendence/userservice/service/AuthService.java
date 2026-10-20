@@ -18,13 +18,15 @@ public class AuthService {
     private final TokenBlacklistService blacklistService;
     private final JwtUtils jwtUtils;
     private final TwoFactorService twoFactorService;
+    private final EncryptionService encryptionService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, TokenBlacklistService blacklistService, JwtUtils jwtUtils, TwoFactorService twoFactorService){
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, TokenBlacklistService blacklistService, JwtUtils jwtUtils, TwoFactorService twoFactorService, EncryptionService encryptionService){
         this.userRepository = userRepository;
         this. passwordEncoder = passwordEncoder;
         this.blacklistService = blacklistService;
         this.jwtUtils = jwtUtils;
         this.twoFactorService = twoFactorService;
+        this.encryptionService = encryptionService;
     }
 
     public void registerUser(RegisterRequest registerRequest){
@@ -57,7 +59,8 @@ public class AuthService {
 
         if (user == null)
             throw new InvalidCredentialsException("Credenciales invalidas");
-        if (!twoFactorService.fac2Verify(user.getTwoFactorSecret(), code))
+        String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
+        if (!twoFactorService.fac2Verify(secret, code))
             throw new InvalidCredentialsException("2fa no valido");
         String token = jwtUtils.generateJwToken(user.getEmail(), "USER");
         return new LoginResponse("COMPLETADO", token, "Logueado correctamente");

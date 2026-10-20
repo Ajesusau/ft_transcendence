@@ -40,7 +40,9 @@ vault kv put secret/db \
 db_username="${POSTGRES_USER:-postgres}" \
 db_password="${POSTGRES_PASSWORD:-postgres_pass}" \
 database="${POSTGRES_DB:-transcendence_db}" \
-jwt_password="${JWT_PASSWORD:-jwt_passssssssssssssssssssssssss}"
+jwt_password="${JWT_PASSWORD:-jwt_passssssssssssssssssssssssss}" \
+encrypter_password="${ENCRYPTER_PASSWORD:-encrypter_password}" \
+encrypter_salthex="${ENCRYPTER_SALTHEX:-5c0744940b5c369b}"
 
 vault policy write app-read-policy - <<EOF
 path "secret/data/db" {
