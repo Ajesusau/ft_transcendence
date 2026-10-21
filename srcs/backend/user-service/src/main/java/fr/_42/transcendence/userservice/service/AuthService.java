@@ -47,10 +47,10 @@ public class AuthService {
             throw new InvalidCredentialsException("Credenciales invalidas");
         if(user.isTwoFactorEnabled()){
             String token = jwtUtils.generateJwToken(user.getEmail(), "2FA");
-            return new LoginResponse("2FA_REQUERIDO", token, "Introduce tu código de 6 dígitos");
+            return new LoginResponse("2FA_REQUESTED", token, "Introduce tu código de 6 dígitos");
         } else {
             String token = jwtUtils.generateJwToken(user.getEmail(), "USER");
-            return new LoginResponse("COMPLETADO", token, "Logueado correctamente");
+            return new LoginResponse("COMPLETED", token, "Logueado correctamente");
         }
     }
 
@@ -63,7 +63,7 @@ public class AuthService {
         if (!twoFactorService.fac2Verify(secret, code))
             throw new InvalidCredentialsException("2fa no valido");
         String token = jwtUtils.generateJwToken(user.getEmail(), "USER");
-        return new LoginResponse("COMPLETADO", token, "Logueado correctamente");
+        return new LoginResponse("COMPLETED", token, "Logueado correctamente");
     }
 
     public void  logoutUser (String token){
