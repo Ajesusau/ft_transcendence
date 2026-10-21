@@ -3,11 +3,13 @@ package fr._42.transcendence.userservice.controller;
 import fr._42.transcendence.userservice.dto.LoginRequest;
 import fr._42.transcendence.userservice.dto.LoginResponse;
 import fr._42.transcendence.userservice.dto.RegisterRequest;
+import fr._42.transcendence.userservice.dto.TwoFactorRequest;
 import fr._42.transcendence.userservice.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.Map;
 
 @RestController
@@ -30,8 +32,13 @@ class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> userLogin(@RequestBody LoginRequest loginRequest){
-        String jwToken = authService.loginUser(loginRequest.email(), loginRequest.password());
-        LoginResponse loguinResponse = new LoginResponse("Logueado", jwToken);
+        LoginResponse loguinResponse = authService.loginUser(loginRequest.email(), loginRequest.password());
+        return ResponseEntity.ok(loguinResponse);
+    }
+
+    @PostMapping("/verify-2fa")
+    public ResponseEntity<?> userVerify2fa(Principal principal, @RequestBody TwoFactorRequest twoFactorRequest){
+        LoginResponse loguinResponse = authService.loginVerify2fa(principal.getName(), twoFactorRequest.code());
         return ResponseEntity.ok(loguinResponse);
     }
 
