@@ -34,16 +34,29 @@ services:
       - ./backend/user-service/pom.xml:/app/pom.xml
       - vault_approle:/vault/approle:ro
 
-  #backend-demo:
-  #  build: ./backend/back-demo
-  #  container_name: backend_demo_java
-  #  networks:
-  #    - transcendence-net
-  #  restart:
-  #    always
-  #  depends_on:
-  #    - database
-  #    - vault
+  social-service:
+    #build: ./backend/social-service
+    container_name: backend_social_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      database:
+        condition: service_started
+      vault:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    #  volumes:
+    #    - vault_approle:/vault/approle:ro
+    # --- AÑADIDO PARA MODO DESARROLLO ---
+    build:
+      context: ./backend/social-service
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend/social-service/src:/app/src
+      - ./backend/social-service/pom.xml:/app/pom.xml
+      - vault_approle:/vault/approle:ro
 
   frontend:
     build: ./frontend/front-base
@@ -53,6 +66,7 @@ services:
       - transcendence-net
     depends_on:
       - user-service
+      - social-service
     # --- AÑADIDO PARA MODO DESARROLLO ---
     volumes:
       - ./frontend/front-base/src:/app/src:ro
@@ -71,6 +85,7 @@ services:
     depends_on:
       - frontend
       - user-service
+      - social-service
 
   vault:
     build: ./vault
