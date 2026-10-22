@@ -1,6 +1,7 @@
 package fr._42.transcendence.userservice.service;
 
 import fr._42.transcendence.userservice.config.JwtUtils;
+import fr._42.transcendence.userservice.dto.LoginResponse;
 import fr._42.transcendence.userservice.dto.RegisterRequest;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
@@ -9,9 +10,6 @@ import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @Service
 public class AuthService {
 
@@ -19,12 +17,16 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final TokenBlacklistService blacklistService;
     private final JwtUtils jwtUtils;
+    private final TwoFactorService twoFactorService;
+    private final EncryptionService encryptionService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, TokenBlacklistService blacklistService, JwtUtils jwtUtils){
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, TokenBlacklistService blacklistService, JwtUtils jwtUtils, TwoFactorService twoFactorService, EncryptionService encryptionService){
         this.userRepository = userRepository;
         this. passwordEncoder = passwordEncoder;
         this.blacklistService = blacklistService;
         this.jwtUtils = jwtUtils;
+        this.twoFactorService = twoFactorService;
+        this.encryptionService = encryptionService;
     }
 
     public void registerUser(RegisterRequest registerRequest){
@@ -39,11 +41,29 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    public String loginUser(String email, String password){
+    public LoginResponse loginUser(String email, String password){
         User user = this.userRepository.findByEmail(email);
         if (user == null || !passwordEncoder.matches(password, user.getPassword()))
             throw new InvalidCredentialsException("Credenciales invalidas");
-        return jwtUtils.generateJwtToken(email);
+        if(user.isTwoFactorEnabled()){
+            String token = jwtUtils.generateJwToken(user.getEmail(), "2FA");
+            return new LoginResponse("2FA_REQUIRED", token, "Introduce tu código de 6 dígitos");
+        } else {
+            String token = jwtUtils.generateJwToken(user.getEmail(), "USER");
+            return new LoginResponse("COMPLETED", token, "Logueado correctamente");
+        }
+    }
+
+    public LoginResponse loginVerify2fa(String email, int code){
+        User user = this.userRepository.findByEmail(email);
+
+        if (user == null)
+            throw new InvalidCredentialsException("Credenciales invalidas");
+        String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
+        if (!twoFactorService.fac2Verify(secret, code))
+            throw new InvalidCredentialsException("2fa no valido");
+        String token = jwtUtils.generateJwToken(user.getEmail(), "USER");
+        return new LoginResponse("COMPLETED", token, "Logueado correctamente");
     }
 
     public void  logoutUser (String token){

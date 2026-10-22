@@ -1,4 +1,4 @@
-package fr._42.transcendence.userservice.config;
+package fr._42.transcendence.userservice.service;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;

@@ -30,4 +30,10 @@ public class User {
     private String password;
 
 	private String avatarRoute;
+   
+	@Column(nullable = false)
+    private boolean twoFactorEnabled = false;
+
+    @Column
+    private String twoFactorSecret;
 }

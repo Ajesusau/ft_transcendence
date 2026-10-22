@@ -1,10 +1,10 @@
-package fr._42.transcendence.userservice;
+package fr._42.transcendence.socialservice;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class UserServiceApplicationTests {
+class SocialServiceApplicationTests {
 
     @Test
     void contextLoads() {
