@@ -1,7 +1,9 @@
 package fr._42.transcendence.userservice.controller;
 
+import fr._42.transcendence.userservice.dto.UserDtoResponse;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.service.UserService;
+import fr._42.transcendence.userservice.exception.*;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,6 +15,7 @@ import org.springframework.http.MediaType;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -30,15 +33,25 @@ class UserController {
 	public List<User> findAllUser() {
 		return userService.findAllUser();
 	}
+	
+	@GetMapping("/data")
+	public ResponseEntity<UserDtoResponse>	getUserData(Principal principal)
+	{
+		String	email = principal.getName();
+		UserDtoResponse userData = userService.dataFile(email);
+		return ResponseEntity.ok(userData);
+	}
 
-	@PostMapping("/{email}/avatar")
-	public ResponseEntity<?>	saveImgAvatar(@PathVariable String email, @RequestParam("file") MultipartFile	file) throws IOException{
-		String route = userService.saveImgAvatar(email, file);
+	@PostMapping("/avatar")
+	public ResponseEntity<?>	saveImgAvatar(Principal principal, @RequestParam("file") MultipartFile	file) throws IOException{
+		String	email = principal.getName();
+		String	route = userService.saveImgAvatar(email, file);
 		return ResponseEntity.status(HttpStatus.CREATED).body(route);
 	}
 
-	@GetMapping("/{email}/avatar")
-	public ResponseEntity<byte[]> getImgAvatar(@PathVariable String email) throws IOException {
+	@GetMapping("/avatar")
+	public ResponseEntity<byte[]> getImgAvatar(Principal principal) throws IOException{
+		String email = principal.getName();
 		byte[] photo = userService.getImgAvatar(email);
 
 		return ResponseEntity.ok()
