@@ -1,58 +1,66 @@
 import React,{ useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Footer from '../components/Footer.tsx';
 import { PiAvocadoFill } from "react-icons/pi";
 import { MdArrowForward } from "react-icons/md";
 
-const handleCodeChange = (value: string, index: number) => {
-    if (!/^\d?$/.test(value)) return; // solo dígitos
-    const newCode = [...code];
-    newCode[index] = value;
-    setCode(newCode);
-    // avanzar al siguiente input automáticamente
-    if (value && index < 5) {
-        document.getElementById(`code-${index + 1}`)?.focus();
-    }
-};
-
-const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
-    if (e.key === 'Backspace' && !code[index] && index > 0) {
-        document.getElementById(`code-${index - 1}`)?.focus();
-    }
-};
-
 export default function TWOFAPage() {
 
     const { login } = useAuth();
     const [code, setCode] = useState<string[]>(Array(6).fill(''));
-    const [email, setEmail] = useState<string>('');
-    const [password, setPassword] = useState<string>('');
+    const location = useLocation();
+    const tempToken = location.state?.token as string;
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
 
     const navigate = useNavigate();
 
+    const handleCodeChange = (value: string, index: number) => {
+        if (!/^\d?$/.test(value)) return; // solo dígitos
+        const newCode = [...code];
+        newCode[index] = value;
+        setCode(newCode);
+        if (value && index < 5) {
+            document.getElementById(`code-${index + 1}`)?.focus();
+        }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
+        if (e.key === 'Backspace' && !code[index] && index > 0) {
+            document.getElementById(`code-${index - 1}`)?.focus();
+        }
+    };
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsLoading(true);
         setErrorMessage('');
+        const fullCode = code.join('');
 
         try {
-            const response = await fetch('/user/auth/login', {
+            const response = await fetch('/user/auth/verify-2fa', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ email, password }),
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${tempToken}`
+                },
+                body: JSON.stringify({ code: parseInt(fullCode,10) }),
             });
             if (!response.ok) {
-                setEmail('');
-                setPassword('');
+                setCode(Array(6).fill(''));
                 setIsLoading(false);
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Incorrect email or password');
+                //const errorData = await response.json();
+                //throw new Error(errorData.message);
+                if (response.status === 401){
+                    throw new Error('Invalid Credentials');
+                }
+                else{
+                    throw new Error('Unauthorized');
+                }
             }
             const data = await response.json();
-            console.log('Login success:', data);
+            //console.log('Auth success:', data);
             login(data.token);
             navigate('/home');
         }
@@ -103,7 +111,7 @@ export default function TWOFAPage() {
                                     onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) =>
                                         handleKeyDown(e, index)
                                     }
-                                    className="p-2 w-10 bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                                    className="p-2 w-8 bg-none border border-white/20 rounded-sm text-center text-xs text-gray-200"
                                     required
                                 />
                             ))}

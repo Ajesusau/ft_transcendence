@@ -34,11 +34,17 @@ export default function RegisterForm() {
                 setPassword('');
                 setIsLoading(false);
                 const errorData = await response.json();
-                throw new Error(errorData.message || 'Invalid data');
+                if (response.status == 409){
+                    throw new Error('This email already exists');
+                }
+                else{
+                    throw new Error(errorData.message);
+                    //throw new Error('Invalid data');
+                }
             }
             const data = await response.json();
-            console.log('Register success:', data);
-            navigate('/login');
+            //console.log('Register success:', data);
+            navigate('/');
         }
         catch (error) {
             setErrorMessage(error instanceof Error ? error.message : 'Connection error');

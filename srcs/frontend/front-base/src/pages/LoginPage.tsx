@@ -31,13 +31,21 @@ export default function LoginForm() {
                 setEmail('');
                 setPassword('');
                 setIsLoading(false);
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Incorrect email or password');
+                // const errorData = await response.json();
+                //if (response.status === 401) {
+                throw new Error('Incorrect email or password');
+                //}
             }
             const data = await response.json();
-            console.log('Login success:', data);
-            login(data.token);
-            navigate('/home');
+            //console.log('Login success:', data);
+            console.log(data);
+            if (data.status === 'COMPLETED') {
+                login(data.token);
+                navigate('/home');
+            }
+            else if (data.status === '2FA_REQUIRED') {
+                navigate('/2fa', {state: { token: data.token } });
+            }
         }
         catch (error) {
             setErrorMessage(error instanceof Error ? error.message : 'Connection error');
