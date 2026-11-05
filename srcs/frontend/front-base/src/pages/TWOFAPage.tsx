@@ -17,7 +17,7 @@ export default function TWOFAPage() {
     const navigate = useNavigate();
 
     const handleCodeChange = (value: string, index: number) => {
-        if (!/^\d?$/.test(value)) return; // solo dígitos
+        if (!/^\d?$/.test(value)) return; // Solo nums
         const newCode = [...code];
         newCode[index] = value;
         setCode(newCode);
