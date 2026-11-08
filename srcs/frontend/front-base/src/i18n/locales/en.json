@@ -1,0 +1,48 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "connectionError": "Connection error",
+    "invalidData": "Invalid data",
+    "incorrectEmailOrPassword": "Incorrect email or password"
+  },
+  "branding": {
+    "name": "TRANSCENDENCITOS"
+  },
+  "home": {
+    "title": "HOME PAGE"
+  },
+  "init": {
+    "title": "WELCOME TO TRANSCENDENCITOS",
+    "question": "What do you want to do?",
+    "login": "LOG IN",
+    "register": "REGISTER"
+  },
+  "login": {
+    "title": "My account",
+    "description": "Please enter your details",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email address",
+    "password": "Password",
+    "passwordPlaceholder": "********",
+    "submit": "SIGN IN",
+    "oauth": "Sign in with OAuth"
+  },
+  "register": {
+    "title": "Create Account",
+    "name": "Name",
+    "namePlaceholder": "Enter your name",
+    "username": "Username",
+    "usernamePlaceholder": "Choose your username",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email address",
+    "password": "Password",
+    "passwordPlaceholder": "********",
+    "submit": "SIGN UP",
+    "oauth": "Register with OAuth"
+  },
+  "errors": {
+    "AUTH_INVALID_CREDENTIALS": "Incorrect email or password",
+    "VALIDATION_INVALID_DATA": "Invalid data",
+    "NETWORK_CONNECTION": "Connection error"
+  }
+}
