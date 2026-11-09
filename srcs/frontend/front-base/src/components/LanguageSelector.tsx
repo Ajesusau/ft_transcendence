@@ -4,6 +4,7 @@ import { supportedLanguages, type SupportedLanguage } from '../i18n';
 const languageLabels: Record<SupportedLanguage, string> = {
     es: 'Español',
     en: 'English',
+    fr: 'Français',
 };
 
 export default function LanguageSelector() {

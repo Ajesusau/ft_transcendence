@@ -1,11 +1,11 @@
-import React,{ useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next';
 
 export default function HomePage() {
+    const { t } = useTranslation();
 
     return (
         <div className="m-2 text-white text-5xl font-bold text-shadow-lg text-shadow-black">
-            HOME PAGE
+            {t('home.title')}
         </div>
     );
 }
