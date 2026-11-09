@@ -5,8 +5,10 @@ import fr._42.transcendence.userservice.dto.LoginResponse;
 import fr._42.transcendence.userservice.dto.RegisterRequest;
 import fr._42.transcendence.userservice.dto.TwoFactorRequest;
 import fr._42.transcendence.userservice.service.AuthService;
+import fr._42.transcendence.userservice.service.OAuth42Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -17,9 +19,11 @@ import java.util.Map;
 class AuthController {
 
     private final AuthService authService;
+    private final OAuth42Service oAuth42Service;
 
-    public AuthController(AuthService authService){
+    public AuthController(AuthService authService, OAuth42Service oAuth42Service){
         this.authService = authService;
+        this.oAuth42Service = oAuth42Service;
     }
 
     @PostMapping("/register")
@@ -49,5 +53,11 @@ class AuthController {
             authService.logoutUser(token);
         }
         return ResponseEntity.ok(Map.of("mensaje", "Sesión cerrada correctamente"));
+    }
+
+    @GetMapping("/42/callback")
+    public ResponseEntity<?> callback42(@RequestParam("code") String code) {
+        LoginResponse respuesta = oauth42Service.procesarLogin42(code);
+        return ResponseEntity.ok(respuesta);
     }
 }
