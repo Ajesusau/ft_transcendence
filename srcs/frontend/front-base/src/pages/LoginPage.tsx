@@ -1,10 +1,12 @@
 import React,{ useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 
 export default function LoginForm() {
 
     const { login } = useAuth();
+    const { t } = useTranslation();
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -25,7 +27,11 @@ export default function LoginForm() {
             });
             if (!response.ok) {
                 const errorData = await response.json();
-                throw new Error(errorData.message || 'Incorrect email or password');
+                const errorKey = errorData.message as string | undefined;
+                const translatedError = errorKey && t(`errors.${errorKey}`, {
+                    defaultValue: errorKey,
+                });
+                throw new Error(translatedError || t('common.incorrectEmailOrPassword'));
             }
             const data = await response.json();
             console.log('Login success:', data);
@@ -36,7 +42,7 @@ export default function LoginForm() {
             navigate('/home');
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('common.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -48,7 +54,7 @@ export default function LoginForm() {
 
             <div className="grid">
                 <div className="m-2 text-white text-5xl font-bold text-shadow-lg text-shadow-black hover:zoom-100 hover:scale-110 transition-transform duration-300">
-                    TRANSCENDENCITOS
+                    {t('branding.name')}
                 </div>
 
                 <form
@@ -56,19 +62,19 @@ export default function LoginForm() {
                     className="p-4 m-2 bg-neutral-800/70 border-none rounded-lg items-center justify-center"
                 >
                     <div>
-                        <h1 className="m-2 text-2xl text-center text-white font-bold">My account</h1>
-                        <p className="m-2 text-center text-white italic">Please enter your details</p>
+                        <h1 className="m-2 text-2xl text-center text-white font-bold">{t('login.title')}</h1>
+                        <p className="m-2 text-center text-white italic">{t('login.description')}</p>
                     </div>
 
                     <div className="m-2">
                         <label htmlFor="email" className="text-sm font-medium text-white text-left">
-                            Email
+                            {t('login.email')}
                         </label>
                         <input
                             id="email"
                             type="email"
                             value={email}
-                            placeholder="Enter your email address"
+                            placeholder={t('login.emailPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                             className="p-2 w-full text-center bg-white border-none rounded-sm text-black"
                             required
@@ -77,13 +83,13 @@ export default function LoginForm() {
 
                     <div className="m-2">
                         <label htmlFor="password" className="text-sm font-medium text-white text-left">
-                            Password
+                            {t('login.password')}
                         </label>
                         <input
                             id="password"
                             type="password"
                             value={password}
-                            placeholder="********"
+                            placeholder={t('login.passwordPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                             className="p-2 w-full text-center bg-white border-none rounded-sm text-black"
                             required
@@ -99,14 +105,14 @@ export default function LoginForm() {
                             type="submit"
                             disabled={isLoading}
                             className="p-2 h- w-full rounded-sm border-black bg-lime-600 hover:bg-gray-300 text-gray-200  font-semibold">
-                            {isLoading ? 'Loading...' : 'SIGN IN'}
+                            {isLoading ? t('common.loading') : t('login.submit')}
                         </button>
                     </div>
 
                     <div className="m-2">
                         <button
                             className="p-2 w-full rounded-sm border-black bg-lime-600/30 hover:bg-gray-300 text-gray-400 font-semibold">
-                            Sign in with OAuth
+                            {t('login.oauth')}
                         </button>
                     </div>
 
