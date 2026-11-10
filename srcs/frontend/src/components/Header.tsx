@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PiAvocadoFill } from "react-icons/pi";
 
 function Header() {
     const navigate = useNavigate();
