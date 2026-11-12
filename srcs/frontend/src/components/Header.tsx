@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Settings from "./Settings.tsx";
 
 function Header() {
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
     const [langOpen, setLangOpen] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
+    const settingsButtonRef = useRef<HTMLButtonElement>(null);
 
     return (
         <header className="relative bg-neutral-800/50 bg-linear-to-b text-white font-mono">
@@ -30,9 +33,10 @@ function Header() {
                     </button>
 
                     <button
+                        ref={settingsButtonRef}
                         type="button"
-                        onClick={() => navigate('/')}
-                        className="m-2 text-blue-200 font-semibold hover:text-lime-400 cursor-pointer"
+                        onClick={() => setSettingsOpen(!settingsOpen)}
+                        className={`m-2 font-semibold cursor-pointer ${settingsOpen ? 'text-lime-400' : 'text-blue-200 hover:text-lime-400'}`}
                     >
                         ⚙️ Settings
                     </button>
@@ -47,6 +51,7 @@ function Header() {
                             <span className={`text-xs transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}>▾</span>
                         </button>
 
+                        {/* Desplegable idioma */}
                         {langOpen && (
                             <div className="absolute right-0 top-full mt-2 z-50 bg-neutral-800/80 border border-blue-500 rounded-md overflow-hidden shadow-lg">
                                 <button
@@ -69,10 +74,10 @@ function Header() {
 
                 </nav>
 
-                {/* MOVIL*/}
+                {/* MOVIL */}
                 <button
                     className="md:hidden flex flex-col gap-1.5 p-1"
-                    onClick={() => setMenuOpen(!menuOpen)}
+                    onClick={() => { setMenuOpen(!menuOpen); setLangOpen(false) }}
                 >
                     <span className={`block w-6 h-0.5 bg-white transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
                     <span className={`block w-6 h-0.5 bg-white transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} />
@@ -80,6 +85,7 @@ function Header() {
                 </button>
             </div>
 
+            {/* Menu desplegable movil */}
             {menuOpen && (
                 <nav className="md:hidden absolute top-full right-0 w-fit min-w-max z-50 flex flex-col items-start text-sm bg-neutral-800/80 border-none">
 
@@ -92,8 +98,9 @@ function Header() {
                     </button>
 
                     <button
+                        ref={settingsButtonRef}
                         type="button"
-                        onClick={() => navigate('/')}
+                        onClick={() => { setSettingsOpen(!settingsOpen); setMenuOpen(false); }}
                         className="m-2 text-blue-200 font-semibold hover:text-lime-400 cursor-pointer"
                     >
                         ⚙️ Settings
@@ -109,6 +116,7 @@ function Header() {
                             <span className={`text-xs transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}>▾</span>
                         </button>
 
+                        {/* Desplegable idioma */}
                         {langOpen && (
                             <div className="absolute right-full top-0 z-50 flex flex-col bg-neutral-800/90 text-xs text-blue-200 whitespace-nowrap">
                                 <button
@@ -130,6 +138,14 @@ function Header() {
                     </div>
                 </nav>
             )}
+
+            {/* SETTINGS WINDOW */}
+            <Settings
+                isOpen={settingsOpen}
+                onClose={() => setSettingsOpen(false)}
+                anchorRef={settingsButtonRef}
+            />
+
         </header>
     );
 }
