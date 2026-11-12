@@ -1,4 +1,6 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import React,{ useState, useEffect, useRef, type RefObject } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
 interface SettingsModalProps {
     isOpen: boolean;
@@ -8,11 +10,13 @@ interface SettingsModalProps {
 
 function Settings({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     const modalRef = useRef<HTMLDivElement>(null);
+    const { token, logout } = useAuth();
+    const navigate = useNavigate();
+    const [errorMessage, setErrorMessage] = useState<string>('');
 
-    // Cierra al hacer click fuera
+    // Close menu clicking outside the box
     useEffect(() => {
         if (!isOpen) return;
-
         function handleClickOutside(event: MouseEvent) {
             const target = event.target as Node;
             if (
@@ -24,22 +28,41 @@ function Settings({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                 onClose();
             }
         }
-
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isOpen, onClose, anchorRef]);
 
-    // Cierra con la tecla Escape
-    useEffect(() => {
-        if (!isOpen) return;
-        function handleKeyDown(e: KeyboardEvent) {
-            if (e.key === 'Escape') onClose();
-        }
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onClose]);
-
     if (!isOpen) return null;
+
+    // Logout
+    async function handleLogout() {
+        try {
+            if (token) {
+                const response = await fetch('/user/auth/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                    },
+                });
+                if (!response.ok) {
+                    throw new Error('Log out Failed');
+                }
+                navigate('/');
+            }
+            else {
+                throw new Error('Unathorized');
+            }
+        }
+        catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            logout();
+            onClose();
+            navigate('/');
+        }
+    }
 
     return (
         <div
@@ -57,39 +80,39 @@ function Settings({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                 </button>
             </div>
 
-            <div className="mx-8 mb-8 flex flex-col gap-4"> {/* AQUI TIENE QUE LLAMAR AL BACK */}
+            {/* AQUI TIENE QUE LLAMAR AL BACK */}
 
-                <div className="flex items-center justify-center">
-                    <img
-                        src="../../public/user_image.jpeg"
-                        className="w-10 h-10 rounded-full object-contain"
-                    />
-                </div>
+            <div className="mx-8 mb-8 flex flex-col items-center justify-center">
 
-                <div className="flex flex-col items-center justify-center">
-                    <h1 className="text-sm font-semibold">Username</h1>
-                    <p className="text-xs">user@transcendence.dev</p>
-                </div>
+                <img
+                    src="../../public/user_image.jpeg"
+                    className="m-2 w-15 h-15 rounded-full object-contain"
+                />
 
-                <div className="flex items-center justify-center">
-                    <button
-                        type="button"
-                        className="w-full text-center text-xs text-blue-800 font-bold px-2 py-1.5 rounded border border-blue-800 bg-blue-800/30 hover:text-white hover:bg-blue-800/80 cursor-pointer"
-                    >
-                        Edit profile
-                    </button>
-                </div>
+                <h1 className="text-m font-semibold">Username</h1>
+                <p className="mb-2 text-sm">user@transcendence.dev</p>
 
-                <div className="flex items-center justify-center">
-                    <button
-                        type="button"
-                        className=" w-full text-center text-xs text-red-800 font-bold px-2 py-1.5 rounded border border-red-800 bg-red-800/30 hover:text-white hover:bg-red-800/80 cursor-pointer"
-                    >
-                        Log out
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    className="m-2 w-full text-center text-xs text-blue-800 font-bold px-2 py-1.5 rounded border border-blue-800 bg-blue-800/30 hover:text-white hover:bg-blue-800/80 cursor-pointer"
+                >
+                    Edit profile
+                </button>
+
+                <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="m-2 w-full text-center text-xs text-red-800 font-bold px-2 py-1.5 rounded border border-red-800 bg-red-800/30 hover:text-white hover:bg-red-800/80 cursor-pointer"
+                >
+                    Log out
+                </button>
+
+                {errorMessage && (
+                    <p className="text-sm text-red-500 text-center">{errorMessage}</p>
+                )}
 
             </div>
+
         </div>
     );
 }

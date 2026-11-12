@@ -38,7 +38,7 @@ export default function LoginForm() {
             }
             const data = await response.json();
             //console.log('Login success:', data);
-            console.log(data);
+            //console.log(data);
             if (data.status === 'COMPLETED') {
                 login(data.token);
                 navigate('/home');
