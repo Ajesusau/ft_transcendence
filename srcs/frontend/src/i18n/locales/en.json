@@ -6,7 +6,7 @@
     "incorrectEmailOrPassword": "Incorrect email or password"
   },
   "branding": {
-    "name": "TRANSCENDENCITOS"
+    "name": "Transcendencitos"
   },
   "home": {
     "title": "HOME PAGE"
@@ -18,14 +18,18 @@
     "register": "REGISTER"
   },
   "login": {
-    "title": "My account",
+    "title": "Welcome back",
     "description": "Please enter your details",
     "email": "Email",
     "emailPlaceholder": "Enter your email address",
     "password": "Password",
     "passwordPlaceholder": "********",
-    "submit": "SIGN IN",
-    "oauth": "Sign in with OAuth"
+    "forgotPassword": "Forgot password?",
+    "submit": "Sign in",
+    "separator": "or",
+    "oauth": "Sign in with Google",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up"
   },
   "register": {
     "title": "Create Account",

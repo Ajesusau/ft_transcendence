@@ -6,7 +6,7 @@
     "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos"
   },
   "branding": {
-    "name": "TRANSCENDENCITOS"
+    "name": "Transcendencitos"
   },
   "home": {
     "title": "PÁGINA DE INICIO"
@@ -18,14 +18,18 @@
     "register": "REGISTRARSE"
   },
   "login": {
-    "title": "Mi cuenta",
+    "title": "Bienvenido de nuevo",
     "description": "Introduce tus datos",
     "email": "Correo electrónico",
     "emailPlaceholder": "Introduce tu dirección de correo electrónico",
     "password": "Contraseña",
     "passwordPlaceholder": "********",
-    "submit": "INICIAR SESIÓN",
-    "oauth": "Iniciar sesión con OAuth"
+    "forgotPassword": "¿Has olvidado tu contraseña?",
+    "submit": "Iniciar sesión",
+    "separator": "o",
+    "oauth": "Iniciar sesión con Google",
+    "noAccount": "¿No tienes una cuenta?",
+    "signUp": "Registrarse"
   },
   "register": {
     "title": "Crear cuenta",

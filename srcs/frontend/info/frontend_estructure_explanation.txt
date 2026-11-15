@@ -1,4 +1,4 @@
-index.html --> main.tsx --> App.tsx --> App.css
+index.html --> main.tsx --> .tsx --> .css
            --> index.css
 
 mi-frontend/
@@ -6,8 +6,8 @@ mi-frontend/
 ├── public/ # Archivos estáticos accesibles directamente por la URL
 ├── src/ # Tu código fuente principal
 │ ├── assets/ # Recursos (imágenes, iconos) procesados por Vite
-│ ├── App.css # Estilos específicos del componente raíz
-│ ├── App.tsx # Componente principal de React
+│ ├── .css # Estilos específicos del componente raíz
+│ ├── .tsx # Componente principal de React
 │ ├── index.css # Estilos globales (aquí incluirás Tailwind CSS)
 │ ├── main.tsx # Punto de entrada ejecutable de la aplicación
 │ └── vite-env.d.ts # Declaraciones de tipos globales para TypeScript
@@ -24,7 +24,7 @@ mi-frontend/
    un elemento contenedor vacío (`<div></div>`) y carga el archivo `src/main.tsx`.
    - main.tsx actúa como tu main(): Selecciona la etiqueta `#root` del HTML e inyecta ahí todo el árbol de componentes
    de React mediante `createRoot(...).render(<App />).
-2. Los archivos .tsx (src/App.tsx):
+2. Los archivos .tsx (src/.tsx):
    - La extensión `.tsx` significa TypeScript + JSX. JSX es una extensión sintáctica que permite escribir estructuras
    visuales (parecidas a HTML) dentro de funciones de TypeScript.
 3. El manifiesto (package.json):
