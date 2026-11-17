@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 function Header() {
     const navigate = useNavigate();
+    const { i18n, t } = useTranslation();
     const [menuOpen, setMenuOpen] = useState(false);
     const [langOpen, setLangOpen] = useState(false);
+
+    const handleLanguageChange = (language: 'es' | 'en') => {
+        void i18n.changeLanguage(language);
+        setLangOpen(false);
+        setMenuOpen(false);
+    };
 
     return (
         <header className="relative bg-neutral-800/50 bg-linear-to-b text-white font-mono">
@@ -34,7 +42,7 @@ function Header() {
                         onClick={() => navigate('/')}
                         className="m-2 text-blue-200 font-semibold hover:text-lime-400 cursor-pointer"
                     >
-                        ⚙️ Settings
+                        ⚙️ {t('common.settings')}
                     </button>
 
                     <div className="relative">
@@ -51,14 +59,14 @@ function Header() {
                             <div className="absolute right-0 top-full mt-2 z-50 bg-neutral-800/80 border border-blue-500 rounded-md overflow-hidden shadow-lg">
                                 <button
                                     type="button"
-                                    onClick={() => { setLangOpen(false); }}
+                                    onClick={() => handleLanguageChange('es')}
                                     className="flex items-center gap-2 w-full px-4 py-2 hover:bg-neutral-800"
                                 >
                                     🇪🇸
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => { setLangOpen(false); }}
+                                    onClick={() => handleLanguageChange('en')}
                                     className="flex items-center gap-2 w-full px-4 py-2 hover:bg-neutral-800"
                                 >
                                     🇬🇧
@@ -96,7 +104,7 @@ function Header() {
                         onClick={() => navigate('/')}
                         className="m-2 text-blue-200 font-semibold hover:text-lime-400 cursor-pointer"
                     >
-                        ⚙️ Settings
+                        ⚙️ {t('common.settings')}
                     </button>
 
                     <div className="relative flex flex-col">
@@ -113,14 +121,14 @@ function Header() {
                             <div className="absolute right-full top-0 z-50 flex flex-col bg-neutral-800/90 text-xs text-blue-200 whitespace-nowrap">
                                 <button
                                     type="button"
-                                    onClick={() => { setLangOpen(false); setMenuOpen(false); }}
+                                    onClick={() => handleLanguageChange('es')}
                                     className="flex items-start gap-2 px-4 py-2 hover:text-lime-400"
                                 >
                                     🇪🇸 Spanish
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => { setLangOpen(false); setMenuOpen(false); }}
+                                    onClick={() => handleLanguageChange('en')}
                                     className="flex items-start gap-2 px-4 py-2 hover:text-lime-400"
                                 >
                                     🇬🇧 English

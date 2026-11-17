@@ -3,7 +3,8 @@
     "loading": "Cargando...",
     "connectionError": "Error de conexión",
     "invalidData": "Datos no válidos",
-    "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos"
+    "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
+    "settings": "Ajustes"
   },
   "branding": {
     "name": "Transcendencitos"
