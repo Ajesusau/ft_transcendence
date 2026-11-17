@@ -25,14 +25,6 @@ function Header() {
                 <nav className="hidden md:flex items-center gap-6 text-sm">
 
                     <button
-                        type="button"
-                        onClick={() => navigate('/')}
-                        className="m-2 font-semibold hover:text-lime-400 cursor-pointer"
-                    >
-                        Tournaments
-                    </button>
-
-                    <button
                         ref={settingsButtonRef}
                         type="button"
                         onClick={() => setSettingsOpen(!settingsOpen)}
@@ -59,14 +51,6 @@ function Header() {
             {/* Menu desplegable movil */}
             {menuOpen && (
                 <nav className="md:hidden absolute top-full right-0 w-fit min-w-max z-50 flex flex-col items-start text-sm bg-neutral-800/80 border-none">
-
-                    <button
-                        type="button"
-                        onClick={() => navigate('/')}
-                        className="m-2 font-semibold hover:text-lime-400 cursor-pointer"
-                    >
-                        Tournaments
-                    </button>
 
                     <button
                         ref={settingsButtonRef}
