@@ -17,7 +17,7 @@ import lombok.AllArgsConstructor;
  * TournamentController
  */
 @RestController
-@RequestMapping("/Tournament")
+@RequestMapping("/tournaments")
 @AllArgsConstructor
 public class TournamentController
 {
@@ -102,6 +102,20 @@ public class TournamentController
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Tournament not found");
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+	}
+
+	@DeleteMapping("/delete")
+	public ResponseEntity<?>	tournamentDelete(Principal principal, @RequestParam Long id)
+	{
+		try
+		{
+			tournamentService.deleteTournament(id);
+			return ResponseEntity.ok().body("Tournament delete");
+		}
+		catch(Exception e)
+		{
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Tournament not found");
 		}
 	}
 }
