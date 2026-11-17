@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 type LanguageProps = {
     variant: 'desktop' | 'mobile';
@@ -8,14 +8,32 @@ type LanguageProps = {
 function Language({ variant, onSelect }: LanguageProps) {
     const [langOpen, setLangOpen] = useState(false);
     const isMobile = variant === 'mobile';
+    const rootRef = useRef<HTMLDivElement>(null);
 
     const select = () => {
         setLangOpen(false);
         onSelect?.();
     };
 
+    useEffect(() => {
+        if (!langOpen) return;
+        function handleClickOutside(event: PointerEvent) {
+            if (
+                rootRef.current &&
+                !rootRef.current.contains(event.target as Node)
+            ) {
+                setLangOpen(false);
+            }
+        }
+        document.addEventListener('pointerdown', handleClickOutside);
+        return () => document.removeEventListener('pointerdown', handleClickOutside);
+    }, [langOpen]);
+
     return (
-        <div className={isMobile ? 'relative flex flex-col' : 'relative'}>
+        <div
+            ref={rootRef}
+            className={isMobile ? 'relative flex flex-col' : 'relative'}
+        >
 
             <button
                 type="button"

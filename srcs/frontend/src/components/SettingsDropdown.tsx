@@ -17,19 +17,16 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     // Close menu clicking outside the box
     useEffect(() => {
         if (!isOpen) return;
-        function handleClickOutside(event: MouseEvent) {
+        function handleClickOutside(event: PointerEvent) {
             const target = event.target as Node;
-            if (
-                modalRef.current &&
-                !modalRef.current.contains(target) &&
-                anchorRef.current &&
-                !anchorRef.current.contains(target)
-            ) {
+            const outsideModal = !!modalRef.current && !modalRef.current.contains(target);
+            const onAnchor = !!anchorRef.current?.contains(target);
+            if (outsideModal && !onAnchor) {
                 onClose();
             }
         }
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        document.addEventListener('pointerdown', handleClickOutside);
+        return () => document.removeEventListener('pointerdown', handleClickOutside);
     }, [isOpen, onClose, anchorRef]);
 
     if (!isOpen) return null;

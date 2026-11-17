@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SettingsDropdown from "./SettingsDropdown.tsx";
 import Language from "./Language.tsx";
@@ -7,7 +7,23 @@ function Header() {
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
+    const menuRef = useRef<HTMLElement>(null);
     const settingsButtonRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        if (!menuOpen) return;
+        function handleClickOutside(event: PointerEvent) {
+            const target = event.target as Node;
+            if (
+                menuRef.current &&
+                !menuRef.current.contains(target)
+            ) {
+                setMenuOpen(false);
+            }
+        }
+        document.addEventListener('pointerdown', handleClickOutside);
+        return () => document.removeEventListener('pointerdown', handleClickOutside);
+    }, [menuOpen]);
 
     return (
         <header className="relative bg-neutral-800/50 bg-linear-to-b text-white font-mono">
@@ -50,7 +66,10 @@ function Header() {
 
             {/* Menu desplegable movil */}
             {menuOpen && (
-                <nav className="md:hidden absolute top-full right-0 w-fit min-w-max z-50 flex flex-col items-start text-sm bg-neutral-800/80 border-none">
+                <nav
+                    ref={menuRef}
+                    className="md:hidden absolute top-full right-0 w-fit min-w-max z-50 flex flex-col items-start text-sm bg-neutral-800/80 border-none"
+                >
 
                     <button
                         ref={settingsButtonRef}
