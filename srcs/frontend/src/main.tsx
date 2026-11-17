@@ -4,7 +4,6 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './assets/index.css'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './routes/ProtectedRoute'
-import InitPage from "./pages/InitPage.tsx"
 import LoginForm from "./pages/LoginPage.tsx"
 import RegisterForm from "./pages/RegisterPage.tsx"
 import TWOFAPage from "./pages/TWOFAPage.tsx"
@@ -18,15 +17,14 @@ createRoot(document.getElementById('root')!).render(
           <AuthProvider>
               <Routes>
                   {/* Public */}
-                  {/* <Route path="/" element={<InitPage />} /> */}
                   <Route path="/" element={<LoginForm />} />
 				  <Route path="/register" element={<RegisterForm />} />
                   <Route path="/terms" element={<TermsPage />} />
                   <Route path="/policy" element={<PrivacyPage />} />
                   {/* Protected with login */}
                   <Route element={<ProtectedRoute />}>
-                      <Route path="/2fa" element={<TWOFAPage />} />
                       <Route path="/home" element={<HomePage />} />
+                      <Route path="/2fa" element={<TWOFAPage />} />
                   </Route>
               </Routes>
           </AuthProvider>
