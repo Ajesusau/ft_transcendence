@@ -1,11 +1,21 @@
 import { useNavigate } from 'react-router-dom';
 import Footer from '../components/Footer';
+import Language from "../components/Language.tsx";
 
 export default function PrivacyPage() {
     const navigate = useNavigate();
 
     return (
         <div className="flex flex-col min-h-screen bg-neutral-950 text-gray-300 font-mono">
+
+            <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+                <div className="hidden md:flex text-xs">
+                    <Language variant="desktop" />
+                </div>
+                <div className="md:hidden text-xs">
+                    <Language variant="desktop" />
+                </div>
+            </div>
 
             <main className="flex-1 max-w-3xl mx-auto px-6 py-12">
 

@@ -4,6 +4,7 @@ import Footer from '../components/Footer.tsx';
 import { PiAvocadoFill } from "react-icons/pi";
 import { FaGoogle } from "react-icons/fa";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
+import Language from "../components/Language.tsx";
 
 export default function RegisterForm() {
 
@@ -56,7 +57,16 @@ export default function RegisterForm() {
 
     return (
     <div className="flex flex-col min-h-screen">
-        <div className="bg-custom flex-1">
+        <div className="bg-custom flex-1 relative">
+
+            <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+                <div className="hidden md:flex text-xs">
+                    <Language variant="desktop" />
+                </div>
+                <div className="md:hidden text-xs">
+                    <Language variant="desktop" />
+                </div>
+            </div>
 
             <form
                 onSubmit={handleSubmit}
