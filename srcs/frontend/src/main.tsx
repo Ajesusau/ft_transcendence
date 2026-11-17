@@ -10,6 +10,7 @@ import TWOFAPage from "./pages/TWOFAPage.tsx"
 import HomePage from "./pages/HomePage.tsx"
 import TermsPage from "./pages/TermsPage.tsx";
 import PrivacyPage from "./pages/PrivacyPage.tsx";
+import SettingsPage from "./pages/SettingsPage.tsx";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
                   {/* Protected with login */}
                   <Route element={<ProtectedRoute />}>
                       <Route path="/home" element={<HomePage />} />
+                      <Route path="/settings" element={<SettingsPage />} />
                       <Route path="/2fa" element={<TWOFAPage />} />
                   </Route>
               </Routes>

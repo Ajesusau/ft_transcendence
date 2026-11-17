@@ -91,6 +91,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
 
                 <button
                     type="button"
+                    onClick={() => navigate('/settings')}
                     className="m-2 w-full text-center text-xs text-blue-800 font-bold px-2 py-1.5 rounded border border-blue-800 bg-blue-800/30 hover:text-white hover:bg-blue-800/80 cursor-pointer"
                 >
                     Edit profile
