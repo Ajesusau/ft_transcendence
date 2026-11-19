@@ -1,16 +1,17 @@
 import React,{ useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import Footer from '../components/Footer.tsx';
+import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";
 import { FaGoogle } from "react-icons/fa";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
+import {useTranslation} from "react-i18next"; // Import the useTranslation hook
 
 export default function LoginForm() {
+    const { t } = useTranslation(); // Use the useTranslation hook to get the translation function
 
     const { login } = useAuth();
-    const { t } = useTranslation();
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -35,12 +36,12 @@ export default function LoginForm() {
                 setIsLoading(false);
                 // const errorData = await response.json();
                 //if (response.status === 401) {
-                throw new Error(t('common.incorrectEmailOrPassword'));
+                throw new Error('Incorrect email or password');
                 //}
             }
             const data = await response.json();
             //console.log('Login success:', data);
-            console.log(data);
+            //console.log(data);
             if (data.status === 'COMPLETED') {
                 login(data.token);
                 navigate('/home');
@@ -50,7 +51,7 @@ export default function LoginForm() {
             }
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : t('common.connectionError'));
+            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
         }
         finally {
             setIsLoading(false);
@@ -59,7 +60,16 @@ export default function LoginForm() {
 
     return (
     <div className="flex flex-col min-h-screen">
-        <div className="bg-custom flex-1">
+        <div className="bg-custom flex-1 relative">
+
+            <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+                <div className="hidden md:flex text-xs">
+                    <Language variant="desktop" />
+                </div>
+                <div className="md:hidden text-xs">
+                    <Language variant="desktop" />
+                </div>
+            </div>
 
             <form
                 onSubmit={handleSubmit}
@@ -68,27 +78,28 @@ export default function LoginForm() {
 
                 <div className="m-2 flex items-center text-black text-l font-bold text-shadow-lime-600 text-shadow-lg">
                     <PiAvocadoFill className="mr-2"/>
-                    {t('branding.name')}
+                    Transcendencitos
                 </div>
 
                 <div>
                     <h1 className="m-2 text-2xl text-center text-white font-bold">
-                        {t('login.title')}
+                        {t('login.title')} 
+                        {/* "Welcome back", the i18n key has been added only for testing purposes */}
                     </h1>
                     <p className="m-2 text-center text-white text-xs italic">
-                        {t('login.description')}
+                        Please enter your details
                     </p>
                 </div>
 
                 <div className="mb-2 w-full">
                     <label htmlFor="email" className="text-sm font-medium text-white text-left">
-                        {t('login.email')}
+                        Email
                     </label>
                     <input
                         id="email"
                         type="email"
                         value={email}
-                        placeholder={t('login.emailPlaceholder')}
+                        placeholder="Enter your email address"
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
                         required
@@ -97,13 +108,13 @@ export default function LoginForm() {
 
                 <div className="mb-2 w-full">
                     <label htmlFor="password" className="text-sm font-medium text-white text-left">
-                        {t('login.password')}
+                        Password
                     </label>
                     <input
                         id="password"
                         type="password"
                         value={password}
-                        placeholder={t('login.passwordPlaceholder')}
+                        placeholder="********"
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
                         required
@@ -120,7 +131,7 @@ export default function LoginForm() {
                         onClick={() => navigate('/')}
                         className="text-xs font-medium text-lime-600 text-right"
                     >
-                        {t('login.forgotPassword')}
+                        Forgot password?
                     </button>
                 </div>
 
@@ -128,26 +139,26 @@ export default function LoginForm() {
                     type="submit"
                     disabled={isLoading}
                     className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600">
-                    {isLoading ? t('common.loading') : t('login.submit')}
+                    {isLoading ? 'Loading...' : 'Sign in'}
                 </button>
 
                 <div className="flex flex-cols text-center text-gray-300 text-xs">
-                    <TfiLayoutLineSolid className="mr-2"/> {t('login.separator')} <TfiLayoutLineSolid className="ml-2"/>
+                    <TfiLayoutLineSolid className="mr-2"/> or <TfiLayoutLineSolid className="ml-2"/>
                 </div>
 
                 <button
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
-                        <FaGoogle className="mr-2"/> {t('login.oauth')}
+                    <FaGoogle className="mr-2"/> Sign in with Google
                 </button>
 
                 <div className="mt-2 text-center text-white text-sm">
-                        {t('login.noAccount')}
+                    Don't have an account?
                     <button
                         type="button"
                         onClick={() => navigate('/register')}
                         className="ml-2 text-lime-600 hover:underline font-semibold"
                     >
-                        {t('login.signUp')}
+                        Sign up
                     </button>
                 </div>
 

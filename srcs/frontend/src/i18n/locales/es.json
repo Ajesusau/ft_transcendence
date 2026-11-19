@@ -4,7 +4,8 @@
     "connectionError": "Error de conexión",
     "invalidData": "Datos no válidos",
     "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "language": "Idiomas"
   },
   "branding": {
     "name": "Transcendencitos"
