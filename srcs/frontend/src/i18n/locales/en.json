@@ -1,54 +1,25 @@
 {
   "common": {
     "loading": "Loading...",
-    "connectionError": "Connection error",
-    "invalidData": "Invalid data",
-    "incorrectEmailOrPassword": "Incorrect email or password",
     "settings": "Settings",
-    "language": "Language"
-  },
-  "branding": {
-    "name": "Transcendencitos"
-  },
-  "home": {
-    "title": "HOME PAGE"
-  },
-  "init": {
-    "title": "WELCOME TO TRANSCENDENCITOS",
-    "question": "What do you want to do?",
-    "login": "LOG IN",
-    "register": "REGISTER"
+    "language": "Language",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email address",
+    "password": "Password",
+    "passwordPlaceholder": "********",
+    "separator": "or"
   },
   "login": {
     "title": "Welcome back",
     "description": "Please enter your details",
-    "email": "Email",
-    "emailPlaceholder": "Enter your email address",
-    "password": "Password",
-    "passwordPlaceholder": "********",
     "forgotPassword": "Forgot password?",
     "submit": "Sign in",
-    "separator": "or",
     "oauth": "Sign in with Google",
     "noAccount": "Don't have an account?",
     "signUp": "Sign up"
   },
-  "register": {
-    "title": "Create Account",
-    "name": "Name",
-    "namePlaceholder": "Enter your name",
-    "username": "Username",
-    "usernamePlaceholder": "Choose your username",
-    "email": "Email",
-    "emailPlaceholder": "Enter your email address",
-    "password": "Password",
-    "passwordPlaceholder": "********",
-    "submit": "SIGN UP",
-    "oauth": "Register with OAuth"
-  },
   "errors": {
-    "AUTH_INVALID_CREDENTIALS": "Incorrect email or password",
-    "VALIDATION_INVALID_DATA": "Invalid data",
-    "NETWORK_CONNECTION": "Connection error"
+    "incorrectEmailOrPassword": "Incorrect email or password",
+    "connectionError": "Connection error"
   }
 }

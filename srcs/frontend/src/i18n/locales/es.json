@@ -1,54 +1,25 @@
 {
   "common": {
     "loading": "Cargando...",
-    "connectionError": "Error de conexión",
-    "invalidData": "Datos no válidos",
-    "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
     "settings": "Ajustes",
-    "language": "Idiomas"
-  },
-  "branding": {
-    "name": "Transcendencitos"
-  },
-  "home": {
-    "title": "PÁGINA DE INICIO"
-  },
-  "init": {
-    "title": "BIENVENIDO A TRANSCENDENCITOS",
-    "question": "¿Qué quieres hacer?",
-    "login": "INICIAR SESIÓN",
-    "register": "REGISTRARSE"
+    "language": "Idioma",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "Introduce tu dirección de correo electrónico",
+    "password": "Contraseña",
+    "passwordPlaceholder": "********",
+    "separator": "o"
   },
   "login": {
     "title": "Bienvenido de nuevo",
     "description": "Introduce tus datos",
-    "email": "Correo electrónico",
-    "emailPlaceholder": "Introduce tu dirección de correo electrónico",
-    "password": "Contraseña",
-    "passwordPlaceholder": "********",
     "forgotPassword": "¿Has olvidado tu contraseña?",
     "submit": "Iniciar sesión",
-    "separator": "o",
     "oauth": "Iniciar sesión con Google",
     "noAccount": "¿No tienes una cuenta?",
     "signUp": "Registrarse"
   },
-  "register": {
-    "title": "Crear cuenta",
-    "name": "Nombre",
-    "namePlaceholder": "Introduce tu nombre",
-    "username": "Nombre de usuario",
-    "usernamePlaceholder": "Elige tu nombre de usuario",
-    "email": "Correo electrónico",
-    "emailPlaceholder": "Introduce tu dirección de correo electrónico",
-    "password": "Contraseña",
-    "passwordPlaceholder": "********",
-    "submit": "REGISTRARSE",
-    "oauth": "Registrarse con OAuth"
-  },
   "errors": {
-    "AUTH_INVALID_CREDENTIALS": "Correo electrónico o contraseña incorrectos",
-    "VALIDATION_INVALID_DATA": "Datos no válidos",
-    "NETWORK_CONNECTION": "Error de conexión"
+    "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
+    "connectionError": "Error de conexión"
   }
 }
