@@ -3,6 +3,7 @@ package fr._42.transcendence.socialservice.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 import java.security.Principal;
@@ -28,94 +29,65 @@ public class TournamentController
 	@PostMapping("/create")
 	public ResponseEntity<?>	CreateTournament(Principal principal, @RequestBody TournamentDto data)
 	{
-		try 
-		{
-			TournamentDto createdTournament = tournamentService.tournamentInit(data);
-			tournamentService.petitionJoin(principal.getName(), createdTournament.id());
-			return ResponseEntity.ok().body(createdTournament);
-		}
-		catch(Exception e)
-		{
-			return  ResponseEntity.badRequest().body(e.getMessage());
-		}
+		TournamentDto createdTournament = tournamentService.tournamentInit(data);
+		Authentication auth = (Authentication) principal;
+
+		tournamentService.petitionJoin(principal.getName(), createdTournament.id(), auth.getAuthorities().iterator().next().getAuthority());
+		return ResponseEntity.ok().body(createdTournament);
 	}
 
 	@PostMapping("/Join")
 	public ResponseEntity<?>	JoinTournament(Principal principal, @RequestBody TournamentDto data)
 	{
-		try
-		{
-			tournamentService.petitionJoin(principal.getName(), data.id());
-			return ResponseEntity.ok().body("Join");
-		}
-		catch(Exception e)
-		{
-			return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-		}
+		Authentication auth = (Authentication) principal;
+		tournamentService.petitionJoin(principal.getName(), data.id(), auth.getAuthorities().iterator().next().getAuthority());
+		return ResponseEntity.ok().body("Join");
 	}
 
 //===================== GET ENDPOINTS ===============================
+	@GetMapping("/list")
+	public ResponseEntity<?>	allTournaments()
+	{
+		List<TournamentDto> tournamentList = tournamentService.getAllTournamenets();
+		return ResponseEntity.ok().body(tournamentList);
+	}
 
 	@GetMapping("/get")
 	public ResponseEntity<?>	getTournametDto(@RequestParam Long id)
 	{
-		try
-		{
-			TournamentDto datos = tournamentService.getTournament(id);
-
-			return ResponseEntity.ok().body(datos);
-		}
-		catch(Exception e)
-		{
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Tournament not found");
-		}
+		TournamentDto datos = tournamentService.getTournament(id);
+		return ResponseEntity.ok().body(datos);
 	}
 
 	@GetMapping("/User-list")
 	public ResponseEntity<?>	getUsersOfTournaments(@RequestParam Long id)
 	{
-		try
-		{
-			List<String>	users = tournamentService.getlistusers(id);
-			return ResponseEntity.ok().body(users);
-		}
-		catch(Exception e)
-		{
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-		}
-	
+		List<String>	users = tournamentService.getlistusers(id);
+		return ResponseEntity.ok().body(users);
 	}
 
-//========================= DELETE ENDPOINTS ========================
+	@GetMapping("/get-mine")
+	public ResponseEntity<?>	getTournamentJoined(Principal principal)
+	{
+		String	name = principal.getName();
+		List<TournamentDto>	myTournaments = tournamentService.getMyTournament(name);
+
+		return ResponseEntity.ok().body(myTournaments);
+	}
+
+//===================n====== DELETE ENDPOINTS ========================
 
 	@DeleteMapping("/leave")
 	public ResponseEntity<?>	leaveTournament(Principal principal, @RequestBody TournamentDto data)
 	{
-		try
-		{
-			tournamentService.petitionLeave(principal.getName(), data);
-			return ResponseEntity.ok().body("leave");
-			
-		} catch (IllegalArgumentException e) {
-			return ResponseEntity.badRequest().body(e.getMessage());
-		}catch (java.util.NoSuchElementException e) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Tournament not found");
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-		}
+		tournamentService.petitionLeave(principal.getName(), data);
+		return ResponseEntity.ok().body("leave");
 	}
 
 	@DeleteMapping("/delete")
 	public ResponseEntity<?>	tournamentDelete(Principal principal, @RequestParam Long id)
 	{
-		try
-		{
-			tournamentService.deleteTournament(id);
-			return ResponseEntity.ok().body("Tournament delete");
-		}
-		catch(Exception e)
-		{
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Tournament not found");
-		}
+		tournamentService.deleteTournament(id);
+		return ResponseEntity.ok().body("Tournament delete");
 	}
 }

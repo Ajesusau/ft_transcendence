@@ -20,6 +20,8 @@ import java.util.List;
 @Table(name = "Tournament")
 public class Tournament
 {
+	public static final int MAX_CAPACITY=16;
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
@@ -27,6 +29,9 @@ public class Tournament
 	@OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<TournamentUsers> participants = new ArrayList<>();
 
+	@NotBlank 
+	private String	name;
+	
 	@NotBlank
 	private String	Description;
 	
@@ -44,5 +49,5 @@ public class Tournament
 	@FutureOrPresent
 	private Instant	InitEventTime;
 
-	
+	private int	capacity;
 }

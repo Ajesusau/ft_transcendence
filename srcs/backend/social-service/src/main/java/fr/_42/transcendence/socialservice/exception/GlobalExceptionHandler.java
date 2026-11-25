@@ -18,8 +18,9 @@ class GlobalExceptionHandler {
         ));
     }
 
-	@ExceptionHandler(TournamentNotFoundException.class)
-	public ResponseEntity<Map<String, String>> handleTournametNotFoundException(TournamentNotFoundException ex)
+	@ExceptionHandler({TournamentNotFoundException.class,
+						EmptyTournament.class})
+	public ResponseEntity<Map<String, String>> handleTournametNotFoundException(RuntimeException ex)
 	{
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
 					"error", "Tournament error",
