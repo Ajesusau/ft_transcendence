@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {useTranslation} from "react-i18next";
 import SettingsDropdown from "./SettingsDropdown.tsx";
 import Language from "./Language.tsx";
 
 function Header() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
@@ -46,7 +48,7 @@ function Header() {
                         onClick={() => setSettingsOpen(!settingsOpen)}
                         className={`m-2 font-semibold cursor-pointer ${settingsOpen ? 'text-lime-400' : 'hover:text-lime-400'}`}
                     >
-                        ⚙️ Settings
+                        ⚙️ {t('common.settings')}
                     </button>
 
                     <Language variant="desktop" />
@@ -77,7 +79,7 @@ function Header() {
                         onClick={() => { setSettingsOpen(!settingsOpen); setMenuOpen(false); }}
                         className="m-2 font-semibold hover:text-lime-400 cursor-pointer"
                     >
-                        ⚙️ Settings
+                        ⚙️ {t('common.settings')}
                     </button>
 
                     <Language variant="mobile" onSelect={() => setMenuOpen(false)} />
