@@ -1,5 +1,7 @@
 {
   "common": {
+    "name": "Name",
+    "username": "Username",
     "email": "Email",
     "password": "Password",
     "loading": "Loading...",
@@ -13,6 +15,12 @@
     "submit": "Sign in",
     "googleOauth": "Sign in with Google",
     "noAccount": "Don't have an account?"
+  },
+  "register": {
+    "title": "Create Account",
+    "namePlaceholder": "Choose your username",
+    "usernamePlaceholder": "Enter your name",
+    "googleOauth": "Sign up with Google"
   },
   "loginRegister": {
     "emailPlaceholder": "Enter your email address",
