@@ -5,8 +5,7 @@
     "email": "Correo electrónico",
     "password": "Contraseña",
     "loading": "Cargando...",
-    "settings": "Ajustes",
-    "language": "Idioma"
+    "settings": "Ajustes"
   },
   "errors": {
     "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
@@ -36,5 +35,10 @@
     "allRightsReserved": "Todos los derechos reservados.",
     "termsService": "Términos de Servicio",
     "privacyPolicy": "Política de Privacidad"
+  },
+  "language": {
+    "language": "Idioma",
+    "english": "Inglés",
+    "spanish": "Español"
   }
 }

@@ -11,8 +11,8 @@ Páginas por traducir:
 Componentes traducidos:
 - Footer
 - Header
+- Language
 
 Componentes por traducir:
-- Language
 - SettingsDropdown
 - InitButton -> No se usa, se eliminará
