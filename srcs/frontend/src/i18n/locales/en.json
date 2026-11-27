@@ -40,5 +40,9 @@
     "language": "Language",
     "english": "English",
     "spanish": "Spanish"
+  },
+  "settingsDropdown": {
+    "editProfile": "Edit Profile",
+    "logout": "Log Out"
   }
 }
