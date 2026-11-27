@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom';
+import {useTranslation} from "react-i18next";
 import { PiAvocadoFill } from "react-icons/pi";
 
 function Footer() {
-
+    const { t } = useTranslation();
     const navigate = useNavigate();
 
     return (
@@ -11,7 +12,7 @@ function Footer() {
 
 
             <div className="m-2 text-center items-center">
-                © {new Date().getFullYear()} Copyright. All rights reserved.
+                © {new Date().getFullYear()} Copyright. {t('footer.allRightsReserved')}
             </div>
 
             <div className="flex items-center">
@@ -20,7 +21,7 @@ function Footer() {
                     onClick={() => navigate('/terms')}
                     className="m-2 text-lime-600 hover:underline font-semibold"
                 >
-                    Terms of Service
+                    {t('footer.termsService')}
                 </button>
                 <PiAvocadoFill />
                 <button
@@ -28,7 +29,7 @@ function Footer() {
                     onClick={() => navigate('/policy')}
                     className="m-2 text-lime-600 hover:underline font-semibold"
                 >
-                    Privacy Policy
+                    {t('footer.privacyPolicy')}
                 </button>
             </div>
 

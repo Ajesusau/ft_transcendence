@@ -1,0 +1,18 @@
+Páginas traducidas:
+- LoginPage
+- RegistrerPage
+- HomePage -> No tiene textos
+
+Páginas por traducir:
+- PrivacyPage
+- TermsPage
+- TWOFAPage
+
+Componentes traducidos:
+- Footer
+- Header
+- Language
+
+Componentes por traducir:
+- SettingsDropdown
+- InitButton -> No se usa, se eliminará
