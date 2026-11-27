@@ -8,6 +8,10 @@
     "settings": "Ajustes",
     "language": "Idioma"
   },
+  "errors": {
+    "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
+    "connectionError": "Error de conexión"
+  },
   "login": {
     "title": "Bienvenido de nuevo",
     "description": "Introduce tus datos",
@@ -28,8 +32,9 @@
     "separator": "o",
     "signUp": "Registrarse"
   },
-  "errors": {
-    "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
-    "connectionError": "Error de conexión"
+  "footer": {
+    "allRightsReserved": "Todos los derechos reservados.",
+    "termsService": "Términos de Servicio",
+    "privacyPolicy": "Política de Privacidad"
   }
 }
