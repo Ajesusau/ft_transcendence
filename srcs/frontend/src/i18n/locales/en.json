@@ -1,21 +1,23 @@
 {
   "common": {
+    "email": "Email",
+    "password": "Password",
     "loading": "Loading...",
     "settings": "Settings",
-    "language": "Language",
-    "email": "Email",
-    "emailPlaceholder": "Enter your email address",
-    "password": "Password",
-    "passwordPlaceholder": "********",
-    "separator": "or"
+    "language": "Language"
   },
   "login": {
     "title": "Welcome back",
     "description": "Please enter your details",
     "forgotPassword": "Forgot password?",
     "submit": "Sign in",
-    "oauth": "Sign in with Google",
-    "noAccount": "Don't have an account?",
+    "googleOauth": "Sign in with Google",
+    "noAccount": "Don't have an account?"
+  },
+  "loginRegister": {
+    "emailPlaceholder": "Enter your email address",
+    "passwordPlaceholder": "********",
+    "separator": "or",
     "signUp": "Sign up"
   },
   "errors": {
