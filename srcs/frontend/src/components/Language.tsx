@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
+import i18n from '../i18n'; // Import the i18n instance
+import { useTranslation } from 'react-i18next'; // Import the useTranslation hook
 
 type LanguageProps = {
     variant: 'desktop' | 'mobile';
@@ -6,6 +8,7 @@ type LanguageProps = {
 };
 
 function Language({ variant, onSelect }: LanguageProps) {
+    const { t } = useTranslation(); // Use the useTranslation hook to get the translation function
     const [langOpen, setLangOpen] = useState(false);
     const isMobile = variant === 'mobile';
     const rootRef = useRef<HTMLDivElement>(null);
@@ -40,7 +43,8 @@ function Language({ variant, onSelect }: LanguageProps) {
                 onClick={() => setLangOpen(!langOpen)}
                 className="flex items-center gap-1 m-2 text-white font-semibold hover:text-lime-400 cursor-pointer"
             >
-                🌍 Language
+                🌍 {t('common.language')}
+                {/* "Language", the i18n key has been added only for testing purposes. */}
                 <span className={`text-xs transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}>▾</span>
             </button>
 
@@ -50,14 +54,20 @@ function Language({ variant, onSelect }: LanguageProps) {
                     {/* Mobile:    absolute right-full top-0 z-50 flex flex-col bg-neutral-800/90 text-xs text-blue-200 whitespace-nowrap */}
                     <button
                         type="button"
-                        onClick={select}
+                        onClick={() => {
+                            i18n.changeLanguage('es');
+                            select();
+                        }}
                         className="flex text-white items-start gap-2 w-full px-4 py-2 hover:bg-neutral-800"
                     >
                         🇪🇸 Spanish
                     </button>
                     <button
                         type="button"
-                        onClick={select}
+                        onClick={() => {
+                            i18n.changeLanguage('en');
+                            select();
+                        }}
                         className="flex text-white items-start gap-2 w-full px-4 py-2 hover:bg-neutral-800"
                     >
                         🇬🇧 English

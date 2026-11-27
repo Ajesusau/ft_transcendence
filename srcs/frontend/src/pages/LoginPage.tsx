@@ -6,8 +6,10 @@ import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";
 import { FaGoogle } from "react-icons/fa";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
+import {useTranslation} from "react-i18next"; // Import the useTranslation hook
 
 export default function LoginForm() {
+    const { t } = useTranslation(); // Use the useTranslation hook to get the translation function
 
     const { login } = useAuth();
     const [email, setEmail] = useState<string>('');
@@ -81,7 +83,8 @@ export default function LoginForm() {
 
                 <div>
                     <h1 className="m-2 text-2xl text-center text-white font-bold">
-                        Welcome back
+                        {t('login.title')} 
+                        {/* "Welcome back", the i18n key has been added only for testing purposes */}
                     </h1>
                     <p className="m-2 text-center text-white text-xs italic">
                         Please enter your details

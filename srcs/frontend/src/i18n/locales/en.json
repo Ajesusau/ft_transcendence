@@ -1,0 +1,25 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "settings": "Settings",
+    "language": "Language",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email address",
+    "password": "Password",
+    "passwordPlaceholder": "********",
+    "separator": "or"
+  },
+  "login": {
+    "title": "Welcome back",
+    "description": "Please enter your details",
+    "forgotPassword": "Forgot password?",
+    "submit": "Sign in",
+    "oauth": "Sign in with Google",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up"
+  },
+  "errors": {
+    "incorrectEmailOrPassword": "Incorrect email or password",
+    "connectionError": "Connection error"
+  }
+}
