@@ -1,0 +1,25 @@
+{
+  "common": {
+    "loading": "Cargando...",
+    "settings": "Ajustes",
+    "language": "Idioma",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "Introduce tu dirección de correo electrónico",
+    "password": "Contraseña",
+    "passwordPlaceholder": "********",
+    "separator": "o"
+  },
+  "login": {
+    "title": "Bienvenido de nuevo",
+    "description": "Introduce tus datos",
+    "forgotPassword": "¿Has olvidado tu contraseña?",
+    "submit": "Iniciar sesión",
+    "oauth": "Iniciar sesión con Google",
+    "noAccount": "¿No tienes una cuenta?",
+    "signUp": "Registrarse"
+  },
+  "errors": {
+    "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
+    "connectionError": "Error de conexión"
+  }
+}
