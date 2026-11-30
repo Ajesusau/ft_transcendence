@@ -40,6 +40,7 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
                 jwtUtils.validateJwtToken(token);
                 String email = jwtUtils.getEmailFromJwtToken(token);
                 String userRole = jwtUtils.getRoleFromJwtToken(token);
+                Long userId = jwtUtils.getUserIdFromJwtToken(token);
 
                 List<GrantedAuthority> authorities = Collections.singletonList(
                         new SimpleGrantedAuthority("ROLE_" + userRole)
@@ -47,6 +48,7 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(email, null, authorities);
+                authentication.setDetails(userId);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
             filterChain.doFilter(request, response);
