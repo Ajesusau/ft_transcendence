@@ -8,7 +8,6 @@ import fr._42.transcendence.userservice.service.AuthService;
 import fr._42.transcendence.userservice.service.OAuth42Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -56,8 +55,9 @@ class AuthController {
     }
 
     @GetMapping("/42/callback")
-    public ResponseEntity<?> callback42(@RequestParam("code") String code) {
-        LoginResponse respuesta = oauth42Service.procesarLogin42(code);
-        return ResponseEntity.ok(respuesta);
+    public Map<String, Object> callback42(@RequestParam("code") String code) {
+        //LoginResponse respuesta = oAuth42Service.login42(code);
+        //return ResponseEntity.ok(respuesta);
+        return  oAuth42Service.login42(code);
     }
 }
