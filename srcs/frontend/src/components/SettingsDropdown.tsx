@@ -1,4 +1,5 @@
 import React,{ useState, useEffect, useRef, type RefObject } from 'react';
+import {useTranslation} from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 
@@ -9,6 +10,7 @@ interface SettingsModalProps {
 }
 
 function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
+    const { t } = useTranslation();
     const modalRef = useRef<HTMLDivElement>(null);
     const { token, logout } = useAuth();
     const navigate = useNavigate();
@@ -31,7 +33,6 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
 
     if (!isOpen) return null;
 
-    // Logout
     async function handleLogout() {
         try {
             if (token) {
@@ -77,7 +78,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                 </button>
             </div>
 
-            {/* AQUI TIENE QUE LLAMAR AL BACK */}
+            {/* AQUI TIENE QUE LLAMAR AL BACK CON LOS DATOS DEL USUARIO -----------------------------------------------------------------------------------*/}
 
             <div className="mx-8 mb-8 flex flex-col items-center justify-center">
 
@@ -94,7 +95,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     onClick={() => navigate('/settings')}
                     className="m-2 w-full text-center text-xs text-blue-800 font-bold px-2 py-1.5 rounded border border-blue-800 bg-blue-800/30 hover:text-white hover:bg-blue-800/80 cursor-pointer"
                 >
-                    Edit profile
+                    {t('settingsDropdown.editProfile')}
                 </button>
 
                 <button
@@ -102,7 +103,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     onClick={handleLogout}
                     className="m-2 w-full text-center text-xs text-red-800 font-bold px-2 py-1.5 rounded border border-red-800 bg-red-800/30 hover:text-white hover:bg-red-800/80 cursor-pointer"
                 >
-                    Log out
+                    {t('settingsDropdown.logout')}
                 </button>
 
                 {errorMessage && (

@@ -1,25 +1,48 @@
 {
   "common": {
-    "loading": "Loading...",
-    "settings": "Settings",
-    "language": "Language",
+    "name": "Name",
+    "username": "Username",
     "email": "Email",
-    "emailPlaceholder": "Enter your email address",
     "password": "Password",
-    "passwordPlaceholder": "********",
-    "separator": "or"
+    "loading": "Loading...",
+    "settings": "Settings"
+  },
+  "errors": {
+    "incorrectEmailOrPassword": "Incorrect email or password",
+    "connectionError": "Connection error"
   },
   "login": {
     "title": "Welcome back",
     "description": "Please enter your details",
     "forgotPassword": "Forgot password?",
     "submit": "Sign in",
-    "oauth": "Sign in with Google",
-    "noAccount": "Don't have an account?",
+    "googleOauth": "Sign in with Google",
+    "noAccount": "Don't have an account?"
+  },
+  "register": {
+    "title": "Create Account",
+    "namePlaceholder": "Choose your username",
+    "usernamePlaceholder": "Enter your name",
+    "googleOauth": "Sign up with Google"
+  },
+  "loginRegister": {
+    "emailPlaceholder": "Enter your email address",
+    "passwordPlaceholder": "********",
+    "separator": "or",
     "signUp": "Sign up"
   },
-  "errors": {
-    "incorrectEmailOrPassword": "Incorrect email or password",
-    "connectionError": "Connection error"
+  "footer": {
+    "allRightsReserved": "All rights reserved.",
+    "termsService": "Terms of Service",
+    "privacyPolicy": "Privacy Policy"
+  },
+  "language": {
+    "language": "Language",
+    "english": "English",
+    "spanish": "Spanish"
+  },
+  "settingsDropdown": {
+    "editProfile": "Edit Profile",
+    "logout": "Log Out"
   }
 }
