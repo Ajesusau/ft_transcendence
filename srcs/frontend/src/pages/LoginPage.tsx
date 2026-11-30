@@ -1,13 +1,15 @@
 import React,{ useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import {useTranslation} from "react-i18next";
 import Footer from '../components/Footer.tsx';
+import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";
 import { FaGoogle } from "react-icons/fa";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 export default function LoginForm() {
-
+    const { t } = useTranslation();
     const { login } = useAuth();
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
@@ -38,7 +40,7 @@ export default function LoginForm() {
             }
             const data = await response.json();
             //console.log('Login success:', data);
-            console.log(data);
+            //console.log(data);
             if (data.status === 'COMPLETED') {
                 login(data.token);
                 navigate('/home');
@@ -57,7 +59,16 @@ export default function LoginForm() {
 
     return (
     <div className="flex flex-col min-h-screen">
-        <div className="bg-custom flex-1">
+        <div className="bg-custom flex-1 relative">
+
+            <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+                <div className="hidden md:flex text-xs">
+                    <Language variant="desktop" />
+                </div>
+                <div className="md:hidden text-xs">
+                    <Language variant="desktop" />
+                </div>
+            </div>
 
             <form
                 onSubmit={handleSubmit}
@@ -71,22 +82,22 @@ export default function LoginForm() {
 
                 <div>
                     <h1 className="m-2 text-2xl text-center text-white font-bold">
-                        Welcome back
+                        {t('login.title')}
                     </h1>
                     <p className="m-2 text-center text-white text-xs italic">
-                        Please enter your details
+                        {t('login.description')}
                     </p>
                 </div>
 
                 <div className="mb-2 w-full">
                     <label htmlFor="email" className="text-sm font-medium text-white text-left">
-                        Email
+                        {t('common.email')}
                     </label>
                     <input
                         id="email"
                         type="email"
                         value={email}
-                        placeholder="Enter your email address"
+                        placeholder={t('loginRegister.emailPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
                         required
@@ -95,13 +106,13 @@ export default function LoginForm() {
 
                 <div className="mb-2 w-full">
                     <label htmlFor="password" className="text-sm font-medium text-white text-left">
-                        Password
+                        {t('common.password')}
                     </label>
                     <input
                         id="password"
                         type="password"
                         value={password}
-                        placeholder="********"
+                        placeholder={t('loginRegister.passwordPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
                         required
@@ -118,7 +129,7 @@ export default function LoginForm() {
                         onClick={() => navigate('/')}
                         className="text-xs font-medium text-lime-600 text-right"
                     >
-                        Forgot password?
+                        {t('login.forgotPassword')}
                     </button>
                 </div>
 
@@ -126,26 +137,26 @@ export default function LoginForm() {
                     type="submit"
                     disabled={isLoading}
                     className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600">
-                    {isLoading ? 'Loading...' : 'Sign in'}
+                    {isLoading ? t('common.loading') : t('login.submit')}
                 </button>
 
                 <div className="flex flex-cols text-center text-gray-300 text-xs">
-                    <TfiLayoutLineSolid className="mr-2"/> or <TfiLayoutLineSolid className="ml-2"/>
+                    <TfiLayoutLineSolid className="mr-2"/> {t('loginRegister.separator')} <TfiLayoutLineSolid className="ml-2"/>
                 </div>
 
                 <button
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
-                    <FaGoogle className="mr-2"/> Sign in with Google
+                    <FaGoogle className="mr-2"/> {t('login.googleOauth')}
                 </button>
 
                 <div className="mt-2 text-center text-white text-sm">
-                    Don't have an account?
+                    {t('login.noAccount')}
                     <button
                         type="button"
                         onClick={() => navigate('/register')}
                         className="ml-2 text-lime-600 hover:underline font-semibold"
                     >
-                        Sign up
+                        {t('loginRegister.signUp')}
                     </button>
                 </div>
 
