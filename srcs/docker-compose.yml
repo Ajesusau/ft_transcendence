@@ -58,8 +58,32 @@ services:
       - ./backend/social-service/pom.xml:/app/pom.xml
       - vault_approle:/vault/approle:ro
 
+  tournament-service:
+    #build: ./backend/tournament-service
+    container_name: backend_tournament_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      database:
+        condition: service_started
+      vault:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    #  volumes:
+    #    - vault_approle:/vault/approle:ro
+    # --- AÑADIDO PARA MODO DESARROLLO ---
+    build:
+      context: ./backend/tournament-service
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend/tournament-service/src:/app/src
+      - ./backend/tournament-service/pom.xml:/app/pom.xml
+      - vault_approle:/vault/approle:ro
+
   frontend:
-    build: ./frontend/front-base
+    build: ./frontend
     container_name: front_react_jscript
     restart: always
     networks:
@@ -67,10 +91,11 @@ services:
     depends_on:
       - user-service
       - social-service
+      - tournament-service
     # --- AÑADIDO PARA MODO DESARROLLO ---
     volumes:
-      - ./frontend/front-base/src:/app/src:ro
-      - ./frontend/front-base/public:/app/public:ro
+      - ./frontend/src:/app/src:ro
+      - ./frontend/public:/app/public:ro
 
   nginx:
     build: ./nginx
@@ -92,6 +117,7 @@ services:
       - frontend
       - user-service
       - social-service
+      - tournament-service
 
   vault:
     build: ./vault
