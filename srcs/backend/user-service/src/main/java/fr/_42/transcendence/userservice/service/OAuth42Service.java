@@ -1,8 +1,11 @@
 package fr._42.transcendence.userservice.service;
 
 import fr._42.transcendence.userservice.dto.LoginResponse;
+import fr._42.transcendence.userservice.dto.UserDTO;
+import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.security.SecurityProperties;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
@@ -18,29 +21,55 @@ public class OAuth42Service {
     private final String clientSecret;
     private final String redirectUri;
     private final AuthService authService;
-    private final UserRepository userRepository;
     private final RestClient restClient;
+    private final UserService userService;
 
     public OAuth42Service(@Value("${oAuth42.client-id}")  String clientId,
                           @Value("${oAuth42.client-secret}")  String clientSecret,
                           @Value("${oAuth42.redirect-uri}")  String redirectUri,
-                          UserRepository userRepository,
-                          AuthService authService) {
+                          AuthService authService, UserService userService) {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.redirectUri = redirectUri;
-        this.userRepository = userRepository;
         this.authService = authService;
         this.restClient = RestClient.create();
+        this.userService = userService;
     }
 
 
-    public Map<String, Object> login42(String code){
+    public LoginResponse login42(String code){
         String accessToken = request42Token(code);
         Map<String, Object> userData = request42UserData(accessToken);
-        return userData;
-        //return new LoginResponse("COMPLETED", token, "Logueado correctamente");
+        String email = (String) userData.get("email");
+        User user = userService.findByEmail(email);
+        if (user != null) {
+            return authService.loginUser(user);
+        }
+        register42user(userData);
+        user = userService.findByEmail(email);
+        return authService.loginUser(user);
     }
+
+    public void register42user(Map<String, Object> userData){
+        String avatarUrl = null;
+
+        if (userData.get("image") instanceof Map<?, ?> imageMap) {
+            if (imageMap.get("versions") instanceof Map<?, ?> versionsMap) {
+                if (versionsMap.get("micro") instanceof String url) {
+                    avatarUrl = url;
+                }
+            }
+        }
+        UserDTO userDTO = new UserDTO(
+                (String) userData.get("usual_full_name"),
+                (String) userData.get("email"),
+                (String) userData.get("login"),
+                null,
+                avatarUrl
+        );
+        userService.addUser(userDTO);
+    }
+
     private Map<String, Object> request42UserData(String accessToken){
         return restClient.get()
                 .uri("https://api.intra.42.fr/v2/me")

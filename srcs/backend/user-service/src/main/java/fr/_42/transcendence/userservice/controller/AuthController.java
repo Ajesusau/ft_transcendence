@@ -35,7 +35,7 @@ class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> userLogin(@RequestBody LoginRequest loginRequest){
-        LoginResponse loguinResponse = authService.loginUser(loginRequest.email(), loginRequest.password());
+        LoginResponse loguinResponse = authService.checkCredentials(loginRequest.email(), loginRequest.password());
         return ResponseEntity.ok(loguinResponse);
     }
 
@@ -55,9 +55,8 @@ class AuthController {
     }
 
     @GetMapping("/42/callback")
-    public Map<String, Object> callback42(@RequestParam("code") String code) {
-        //LoginResponse respuesta = oAuth42Service.login42(code);
-        //return ResponseEntity.ok(respuesta);
-        return  oAuth42Service.login42(code);
+    public ResponseEntity<?> callback42(@RequestParam("code") String code) {
+        LoginResponse loguinResponse = oAuth42Service.login42(code);
+        return ResponseEntity.ok(loguinResponse);
     }
 }
