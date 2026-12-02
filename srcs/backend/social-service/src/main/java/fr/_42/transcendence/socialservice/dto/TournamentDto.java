@@ -5,10 +5,9 @@ import java.time.*;
 public record TournamentDto(
 		Long	id,
 		String	name,
-		String	Description,
-		String	Modal,
-		Instant	InscriptionEventTime,
-		Instant	InitEventTime,
+		String	description,
+		Instant	inscriptionEventTime,
+		Instant	initEventTime,
 		int		capacity
 		) {
 }

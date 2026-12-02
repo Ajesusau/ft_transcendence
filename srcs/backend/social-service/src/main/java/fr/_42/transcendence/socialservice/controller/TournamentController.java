@@ -24,42 +24,48 @@ public class TournamentController
 {
 	private final tournamentService tournamentService;
 
-//======================== POST EDNPOINTS ===========================
+//======================== POST ENDPOINTS ===========================
 
 	@PostMapping("/create")
 	public ResponseEntity<?>	CreateTournament(Principal principal, @RequestBody TournamentDto data)
 	{
 		TournamentDto createdTournament = tournamentService.tournamentInit(data);
-		Authentication auth = (Authentication) principal;
-
-		tournamentService.petitionJoin(principal.getName(), createdTournament.id(), auth.getAuthorities().iterator().next().getAuthority());
+		tournamentService.petitionJoin(principal.getName(), createdTournament.id());
 		return ResponseEntity.ok().body(createdTournament);
 	}
 
-	@PostMapping("/Join")
+	@PostMapping("/join")
 	public ResponseEntity<?>	JoinTournament(Principal principal, @RequestBody TournamentDto data)
 	{
-		Authentication auth = (Authentication) principal;
-		tournamentService.petitionJoin(principal.getName(), data.id(), auth.getAuthorities().iterator().next().getAuthority());
+		tournamentService.petitionJoin(principal.getName(), data.id());
 		return ResponseEntity.ok().body("Join");
 	}
+
+//======================== PUT ENDPOINTS =============================
+	@PutMapping("/change-config")
+	public ResponseEntity<?>	changeDataTournament(@RequestBody TournamentDto data)
+	{
+		tournamentService.changeDataTournament(data);
+		return ResponseEntity.ok().body(tournamentService.getTournament(data.id()));
+	}
+
 
 //===================== GET ENDPOINTS ===============================
 	@GetMapping("/list")
 	public ResponseEntity<?>	allTournaments()
 	{
-		List<TournamentDto> tournamentList = tournamentService.getAllTournamenets();
+		List<TournamentDto> tournamentList = tournamentService.getAllTournaments();
 		return ResponseEntity.ok().body(tournamentList);
 	}
 
 	@GetMapping("/get")
-	public ResponseEntity<?>	getTournametDto(@RequestParam Long id)
+	public ResponseEntity<?>	getTournamentDto(@RequestParam Long id)
 	{
 		TournamentDto datos = tournamentService.getTournament(id);
 		return ResponseEntity.ok().body(datos);
 	}
 
-	@GetMapping("/User-list")
+	@GetMapping("/user-list")
 	public ResponseEntity<?>	getUsersOfTournaments(@RequestParam Long id)
 	{
 		List<String>	users = tournamentService.getlistusers(id);
@@ -75,7 +81,7 @@ public class TournamentController
 		return ResponseEntity.ok().body(myTournaments);
 	}
 
-//===================n====== DELETE ENDPOINTS ========================
+//========================= DELETE ENDPOINTS ========================
 
 	@DeleteMapping("/leave")
 	public ResponseEntity<?>	leaveTournament(Principal principal, @RequestBody TournamentDto data)
@@ -85,9 +91,9 @@ public class TournamentController
 	}
 
 	@DeleteMapping("/delete")
-	public ResponseEntity<?>	tournamentDelete(Principal principal, @RequestParam Long id)
+	public ResponseEntity<?>	tournamentDelete(@RequestParam Long id)
 	{
 		tournamentService.deleteTournament(id);
-		return ResponseEntity.ok().body("Tournament delete");
+		return ResponseEntity.ok().body("Tournament deleted");
 	}
 }

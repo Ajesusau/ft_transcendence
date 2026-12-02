@@ -33,21 +33,18 @@ public class Tournament
 	private String	name;
 	
 	@NotBlank
-	private String	Description;
+	private String	description;
 	
-	@NotBlank
-	private String	Modal;
-
 	@NotNull
-	private Instant	CreationEventTime;
+	private Instant	creationEventTime;
 
 	@NotNull
 	@FutureOrPresent
-	private Instant	InscriptionEventFinalTime;
+	private Instant	inscriptionEventFinalTime;
 
 	@NotNull
 	@FutureOrPresent
-	private Instant	InitEventTime;
+	private Instant	initEventTime;
 
 	private int	capacity;
 }

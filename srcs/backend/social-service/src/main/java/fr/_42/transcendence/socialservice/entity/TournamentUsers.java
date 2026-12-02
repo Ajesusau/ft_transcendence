@@ -22,9 +22,6 @@ public class TournamentUsers
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long	id;
 
-	@NotBlank 
-	private String	role;
-
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "tournament_id", nullable = false)
 	private Tournament	tournament;

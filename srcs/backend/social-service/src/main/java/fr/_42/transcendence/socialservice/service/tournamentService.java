@@ -18,16 +18,22 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class tournamentService {
 
-//=========================== axiliarfunctions
+//=========================== auxiliary functions
 
 	private static void checkFieldsDto(TournamentDto	dto)
 	{
-		if (dto.Description() == null || dto.Description().isBlank() || dto.Description().isEmpty() ||
-			dto.Modal() == null || !(dto.Modal().equals("1 vs 1") || dto.Modal().equals("2 vs 2")))
+		if (dto.description() == null || dto.description().isBlank()
+				|| dto.description().isEmpty()|| dto.name() == null || dto.name().isEmpty()
+				|| dto.initEventTime() == null || dto.inscriptionEventTime() == null
+				|| dto.initEventTime().isBefore(Instant.now()) 
+				|| dto.inscriptionEventTime().isBefore(Instant.now()))
 			throw new InvalidData("Fields wrong or not completed");
 
-		if (dto.Description().length() > 250)
-			throw new InvalidData("Description to long");
+		if (dto.inscriptionEventTime().isAfter(dto.initEventTime()))
+			throw new InvalidData("Inscription must end before tournament starts");
+
+		if (dto.description().length() > 250)
+			throw new InvalidData("Description too long");
 	}
 //==========================
 
@@ -41,7 +47,6 @@ public class tournamentService {
 			tournament.getId(),
 			tournament.getName(),
 			tournament.getDescription(),
-			tournament.getModal(),
 			tournament.getInscriptionEventFinalTime(),
 			tournament.getInitEventTime(),
 			tournament.getCapacity()
@@ -55,11 +60,10 @@ public class tournamentService {
 		Tournament	newTournament = new Tournament();
 
 		newTournament.setName(dto.name());
-		newTournament.setDescription(dto.Description());
-		newTournament.setModal(dto.Modal());
+		newTournament.setDescription(dto.description());
 		newTournament.setCreationEventTime(Instant.now());
-		newTournament.setInitEventTime(dto.InitEventTime());
-		newTournament.setInscriptionEventFinalTime(dto.InscriptionEventTime());
+		newTournament.setInitEventTime(dto.initEventTime());
+		newTournament.setInscriptionEventFinalTime(dto.inscriptionEventTime());
 		newTournament.setCapacity(0);
 
 		Tournament saved = tournamentRepository.save(newTournament);
@@ -67,13 +71,13 @@ public class tournamentService {
 	}
 
 	@Transactional
-	public void	petitionJoin(String email,Long id, String role)
+	public void	petitionJoin(String email,Long id)
 	{
 		if (id == null)
-			throw new InvalidData("Tournament Null id");
-		Tournament		Tour = tournamentRepository.findById(id).orElseThrow(()-> new TournamentNotFoundException("Can not join tournament not exist"));
+			throw new InvalidData("Tournament null id");
+		Tournament		Tour = tournamentRepository.findById(id).orElseThrow(()-> new TournamentNotFoundException("Cannot join tournament:does not exist"));
 
-		if (Tour.getCapacity() >= Tournament.MAX_CAPACITY && role.equals("ROLE_USER"))
+		if (Tour.getCapacity() >= Tournament.MAX_CAPACITY)
 			throw new UserIsAlreadyJoinedException("Capacity of tournament complete");
 		if (Instant.now().isAfter(Tour.getInscriptionEventFinalTime()))
 			throw new InvalidData("time of inscription finished");
@@ -84,10 +88,8 @@ public class tournamentService {
 
 		newParticipant.setTournament(Tour);
 		newParticipant.setUserEmail(email);
-		newParticipant.setRole(role);
 
-		if (role.equals("ROLE_USER"))
-			Tour.setCapacity(Tour.getCapacity() + 1);
+		Tour.setCapacity(Tour.getCapacity() + 1);
 
 		tournamentUsersRepository.save(newParticipant);
 	}
@@ -96,18 +98,17 @@ public class tournamentService {
 	public void	petitionLeave(String email, TournamentDto data)
 	{
 		if (data.id() == null)
-			throw new InvalidData("Tournament Null id");
+			throw new InvalidData("Tournament null id");
 		Tournament tour = tournamentRepository.findById(data.id()).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
 
 		if (Instant.now().isAfter(tour.getInitEventTime()))
-			throw new TournamentAlreadyStartedException("Tournamet just started");
+			throw new TournamentAlreadyStartedException("Tournament just started");
 
 		TournamentUsers participant = tournamentUsersRepository
 			.findByTournamentIdAndUserEmail(data.id(), email)
-			.orElseThrow(() -> new TournamentNotFoundException("User not Found"));
+			.orElseThrow(() -> new TournamentNotFoundException("User not found"));
 
-		if (participant.getRole().equals("ROLE_USER"))
-			tour.setCapacity(tour.getCapacity() - 1 );
+		tour.setCapacity(tour.getCapacity() - 1 );
 		tournamentUsersRepository.delete(participant);
 	}
 
@@ -120,14 +121,11 @@ public class tournamentService {
 	public List<String>	getlistusers(Long id)
 	{
 		if (id == null)
-			throw new InvalidData("Tournametn id not exist");
+			throw new InvalidData("Tournament id does not exist");
 		List<String> usuarios = tournamentUsersRepository.findByTournamentId(id)
 			.stream()
-			.filter(tu -> "ROLE_USER".equals(tu.getRole()))
 			.map(TournamentUsers::getUserEmail)
 			.toList();
-		if(usuarios.isEmpty())
-			throw new EmptyTournament("Tournament is empty");
 		return usuarios;
 	}
 
@@ -137,7 +135,7 @@ public class tournamentService {
 		tournamentRepository.delete(Tour);
 	}
 
-	public List<TournamentDto>	getAllTournamenets()
+	public List<TournamentDto>	getAllTournaments()
 	{
 		return tournamentRepository.findAll().stream().map(this::mapToDto).toList();
 	}
@@ -149,5 +147,24 @@ public class tournamentService {
 			.map(TournamentUsers::getTournament)
 			.map(this::mapToDto)
 			.toList();
+	}
+
+	@Transactional
+	public void	changeDataTournament(TournamentDto data)
+	{
+		if (data.id() == null)
+			throw  new InvalidData("Tournament null id");
+		Tournament	tour = tournamentRepository.findById(data.id()).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
+		
+		if (Instant.now().isAfter(tour.getInitEventTime()))
+			throw new TournamentAlreadyStartedException("Tournament in progress");
+		
+		checkFieldsDto(data);
+		tour.setName(data.name());
+		tour.setDescription(data.description());
+		tour.setInscriptionEventFinalTime(data.inscriptionEventTime());
+		tour.setInitEventTime(data.initEventTime());
+		tournamentRepository.save(tour);
+
 	}
 }

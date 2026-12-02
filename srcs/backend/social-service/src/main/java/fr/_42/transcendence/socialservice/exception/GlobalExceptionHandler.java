@@ -32,7 +32,7 @@ class GlobalExceptionHandler {
 	public ResponseEntity<Map<String, String>> handleUserIsAlreadyJoinException(UserIsAlreadyJoinedException ex)
 	{
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-					"error", "Joind tournament error",
+					"error", "Join tournament error",
 					"message", ex.getMessage()
 					));
 	}
