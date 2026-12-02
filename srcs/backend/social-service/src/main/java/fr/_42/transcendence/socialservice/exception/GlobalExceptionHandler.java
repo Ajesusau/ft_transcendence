@@ -18,8 +18,7 @@ class GlobalExceptionHandler {
         ));
     }
 
-	@ExceptionHandler({TournamentNotFoundException.class,
-						EmptyTournament.class})
+	@ExceptionHandler(TournamentNotFoundException.class)
 	public ResponseEntity<Map<String, String>> handleTournametNotFoundException(RuntimeException ex)
 	{
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
@@ -28,8 +27,9 @@ class GlobalExceptionHandler {
 					));
 	}
 
-	@ExceptionHandler(UserIsAlreadyJoinedException.class)
-	public ResponseEntity<Map<String, String>> handleUserIsAlreadyJoinException(UserIsAlreadyJoinedException ex)
+	@ExceptionHandler({UserIsAlreadyJoinedException.class,
+						CapacityIsFullException.class})
+	public ResponseEntity<Map<String, String>> handleUserIsAlreadyJoinException(RuntimeException ex)
 	{
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
 					"error", "Join tournament error",

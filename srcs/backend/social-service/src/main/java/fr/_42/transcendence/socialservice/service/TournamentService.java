@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service 
 @RequiredArgsConstructor
-public class tournamentService {
+public class TournamentService {
 
 //=========================== auxiliary functions
 
@@ -49,7 +49,8 @@ public class tournamentService {
 			tournament.getDescription(),
 			tournament.getInscriptionEventFinalTime(),
 			tournament.getInitEventTime(),
-			tournament.getCapacity()
+			tournament.getCapacity(),
+			Tournament.MAX_CAPACITY
 		);
 	}
 
@@ -78,9 +79,9 @@ public class tournamentService {
 		Tournament		Tour = tournamentRepository.findById(id).orElseThrow(()-> new TournamentNotFoundException("Cannot join tournament:does not exist"));
 
 		if (Tour.getCapacity() >= Tournament.MAX_CAPACITY)
-			throw new UserIsAlreadyJoinedException("Capacity of tournament complete");
+			throw new CapacityIsFullException("Capacity of tournament complete");
 		if (Instant.now().isAfter(Tour.getInscriptionEventFinalTime()))
-			throw new InvalidData("time of inscription finished");
+			throw new InscriptionClosedException("time of inscription finished");
 		if (tournamentUsersRepository.existsByTournamentIdAndUserEmail(id, email))
 			throw new UserIsAlreadyJoinedException("User already joined");
 

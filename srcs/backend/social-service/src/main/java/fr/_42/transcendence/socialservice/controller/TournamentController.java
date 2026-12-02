@@ -18,11 +18,11 @@ import lombok.AllArgsConstructor;
  * TournamentController
  */
 @RestController
-@RequestMapping("/tournaments")
+@RequestMapping("/inscription")
 @AllArgsConstructor
 public class TournamentController
 {
-	private final tournamentService tournamentService;
+	private final TournamentService tournamentService;
 
 //======================== POST ENDPOINTS ===========================
 
@@ -30,7 +30,6 @@ public class TournamentController
 	public ResponseEntity<?>	CreateTournament(Principal principal, @RequestBody TournamentDto data)
 	{
 		TournamentDto createdTournament = tournamentService.tournamentInit(data);
-		tournamentService.petitionJoin(principal.getName(), createdTournament.id());
 		return ResponseEntity.ok().body(createdTournament);
 	}
 

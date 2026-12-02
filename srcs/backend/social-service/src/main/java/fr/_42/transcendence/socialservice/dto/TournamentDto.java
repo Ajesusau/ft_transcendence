@@ -8,6 +8,7 @@ public record TournamentDto(
 		String	description,
 		Instant	inscriptionEventTime,
 		Instant	initEventTime,
-		int		capacity
+		int		capacity,
+		int		maxCapacity
 		) {
 }
