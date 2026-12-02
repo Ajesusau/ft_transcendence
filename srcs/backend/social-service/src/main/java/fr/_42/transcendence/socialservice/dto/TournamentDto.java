@@ -1,0 +1,14 @@
+package fr._42.transcendence.socialservice.dto;
+
+import java.time.*;
+
+public record TournamentDto(
+		Long	id,
+		String	name,
+		String	description,
+		Instant	inscriptionEventTime,
+		Instant	initEventTime,
+		int		capacity,
+		int		maxCapacity
+		) {
+}
