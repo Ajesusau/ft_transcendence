@@ -22,7 +22,7 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    public void addUser (UserDTO userDTO){
+    public User addUser (UserDTO userDTO){
         if(userRepository.existsByEmail(userDTO.email()))
             throw new UserAlreadyExistsException("El correo ya está registrado en el sistema.");
         User user = new User();
@@ -32,6 +32,7 @@ public class UserService {
         user.setPassword(userDTO.password());
         user.setAvatarUrl(userDTO.avatarUrl());
         userRepository.save(user);
+        return user;
     }
 
     public boolean existsByEmail(String email) {

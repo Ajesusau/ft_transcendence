@@ -3,9 +3,7 @@ package fr._42.transcendence.userservice.service;
 import fr._42.transcendence.userservice.dto.LoginResponse;
 import fr._42.transcendence.userservice.dto.UserDTO;
 import fr._42.transcendence.userservice.entity.User;
-import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.security.SecurityProperties;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
@@ -45,12 +43,11 @@ public class OAuth42Service {
         if (user != null) {
             return authService.loginUser(user);
         }
-        register42user(userData);
-        user = userService.findByEmail(email);
+        user = register42user(userData);
         return authService.loginUser(user);
     }
 
-    public void register42user(Map<String, Object> userData){
+    public User register42user(Map<String, Object> userData){
         String avatarUrl = null;
 
         if (userData.get("image") instanceof Map<?, ?> imageMap) {
@@ -67,7 +64,7 @@ public class OAuth42Service {
                 null,
                 avatarUrl
         );
-        userService.addUser(userDTO);
+        return userService.addUser(userDTO);
     }
 
     private Map<String, Object> request42UserData(String accessToken){
