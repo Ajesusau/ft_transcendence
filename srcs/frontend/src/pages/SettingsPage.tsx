@@ -1,16 +1,54 @@
 // import React,{ useState } from 'react'
-// import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 // import './components/loginButton.tsx'
 import {useTranslation} from "react-i18next";
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
+import Enable2FA from "../components/Enable2FA.tsx";
 
 export default function SettingsPage() {
     const { t } = useTranslation();
+    const { token } = useAuth();
+    const [errorMessage, setErrorMessage] = useState<string>('');
+    const [name, setName] = useState<string>('');
+    const [username, setUsername] = useState<string>('');
+    const [email, setEmail] = useState<string>('');
+    const [password, setPassword] = useState<string>('');
+    const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+    const [enable2FA, setEnable2FA] = useState(false);
+    const [twoFAMode, setTwoFAMode] = useState<'enable' | 'disable'>('enable');
+
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!token) return;
+
+        const getUserData = async () => {
+            try {
+                const response = await fetch('/user/me', {
+                    method: 'GET',
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (!response.ok) return;
+                const data = await response.json();
+                setName(data.name);
+                setUsername(data.username);
+                setEmail(data.email);
+                setIs2FAEnabled(data.twoFactorEnabled);
+            }
+            catch (error) {
+                setErrorMessage(error instanceof Error ? error.message : 'Connection error');            }
+        };
+        getUserData();
+    }, [token]);
 
     return (
         <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col min-h-screen">
+
             <Header />
+
             <div className="flex flex-1 items-center justify-center font-mono flex-1">
 
                 <div className="p-2 m-2 w-full max-w-2xl flex flex-col items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
@@ -20,6 +58,7 @@ export default function SettingsPage() {
 
                     <div className="p-4 grid grid-cols-2 grid-rows-[repeat(4,auto)] gap-8">
 
+{/*CHANGE INFORMATION*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
                                 Profile Information
@@ -34,6 +73,7 @@ export default function SettingsPage() {
                             className=""
                         >
 
+{/*CHANGE NAME*/}
                             <div className="mb-2 w-full">
                                 <label htmlFor="name" className="text-xs">
                                     Name
@@ -48,6 +88,7 @@ export default function SettingsPage() {
                                 />
                             </div>
 
+{/*CHANGE USERNAME*/}
                             <div className="mb-2 w-full">
                                 <label htmlFor="username" className="text-xs">
                                     Username
@@ -62,6 +103,7 @@ export default function SettingsPage() {
                                 />
                             </div>
 
+{/*CHANGE EMAIL*/}
                             <div className="mb-2 w-full">
                                 <label htmlFor="email" className="text-xs">
                                     Email address
@@ -85,7 +127,7 @@ export default function SettingsPage() {
 
                         </form>
 
-
+{/*CHANGE PASSWORD*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
                                 Password
@@ -137,7 +179,7 @@ export default function SettingsPage() {
 
                         </form>
 
-
+{/*2FA*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
                                 Two-factor authentication
@@ -152,13 +194,23 @@ export default function SettingsPage() {
                                 Two-factor authentication is a security system that requires more than one form of authentication from independent categories of credentials.
                             </p>
                             <button
-                                type="submit"
-                                //disabled={isLoading}
+                                type="button"
+                                onClick={() => {
+                                    if (is2FAEnabled) {
+                                        setTwoFAMode('disable');
+                                        setEnable2FA(true);
+                                    } else {
+                                        setTwoFAMode('enable');
+                                        setEnable2FA(true);
+                                    }
+                                }}
                                 className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
-                                Enable
+                                {is2FAEnabled ? 'Disable' : 'Enable'}
                             </button>
+
                         </div>
 
+{/*DELETE ACCOUNT*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
                                 Danger Zone
@@ -173,19 +225,30 @@ export default function SettingsPage() {
                                 Once you delete your account, there is no going back. All of your information will be lost. Before you go, please download your information.
                             </p>
                             <button
-                                type="submit"
-                                //disabled={isLoading}
+                                type="button"
+                                onClick={() => navigate('/')}
                                 className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-red-800 hover:text-black">
                                 Delete account
                             </button>
                         </div>
                     </div>
 
-
                 </div>
 
             </div>
+
+            <Enable2FA
+                isOpen={enable2FA}
+                mode={twoFAMode}
+                onClose={() => setEnable2FA(false)}
+                onSuccess={() => {
+                    setIs2FAEnabled(twoFAMode === 'enable');
+                    setEnable2FA(false);
+                }}
+            />
+
             <Footer />
+
         </div>
     );
 }

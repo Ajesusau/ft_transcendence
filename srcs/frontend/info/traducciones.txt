@@ -7,6 +7,7 @@ Páginas por traducir:
 - PrivacyPage
 - TermsPage
 - TWOFAPage
+- SettingsPage
 
 Componentes traducidos:
 - Footer
@@ -15,4 +16,5 @@ Componentes traducidos:
 
 Componentes por traducir:
 - SettingsDropdown
+- Enable2FA
 - InitButton -> No se usa, se eliminará
