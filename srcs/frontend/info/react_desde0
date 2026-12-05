@@ -1,0 +1,29 @@
+REACT ------------------------------------------------------------------------------------------------------------------
+
+React es una biblioteca de JavaScript que sirve para construir interfaces de usuario (todo lo que ves y con lo que interactúas en una página web o aplicación).
+En lugar de construir una página web entera de golpe, React te permite dividirla en piezas pequeñas, independientes y reutilizables llamadas componentes.
+
+¿Por qué es tan popular?
+
+1. Reutilización: Si creas un botón bonito, puedes usar el código de ese mismo botón en 50 lugares distintos de tu aplicación.
+Si quieres cambiarle el color, lo cambias en un solo sitio y se actualiza en los 50.
+
+2. El "Virtual DOM": En una web tradicional, si cambia un pequeño texto, el navegador a veces tiene que repintar toda la página (lo cual es lento).
+React crea una copia invisible de la página en la memoria (el Virtual DOM).
+Cuando algo cambia, compara la copia nueva con la vieja, descubre exactamente qué pequeña pieza es diferente y solo actualiza esa parte en la pantalla real.
+
+COMPONENTE -------------------------------------------------------------------------------------------------------------
+
+Para que una función sea considerada un componente de React, tiene una particularidad muy especial: devuelve código HTML.
+
+Las 3 reglas de oro de un componente:
+
+1. Empieza con mayúscula: Fíjate que se llama BotonMeGusta y no botonMeGusta.
+Si usas minúsculas, React pensará que estás intentando usar una etiqueta HTML normal (como <div> o <span>) y fallará.
+
+2. Usa JSX: Lo que hay dentro del return ( ... ) parece HTML, pero es JSX. Esto te permite mezclar HTML con JavaScript.
+Las llaves {} son como una ventana mágica que te permite meter variables y funciones de JavaScript directamente dentro del HTML.
+
+3. El Estado (useState): El useState es la memoria del componente.
+
+

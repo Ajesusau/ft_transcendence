@@ -1,0 +1,48 @@
+{
+  "common": {
+    "name": "Nombre",
+    "username": "Nombre de usuario",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "loading": "Cargando...",
+    "settings": "Ajustes"
+  },
+  "errors": {
+    "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
+    "connectionError": "Error de conexión"
+  },
+  "login": {
+    "title": "Bienvenido de nuevo",
+    "description": "Introduce tus datos",
+    "forgotPassword": "¿Has olvidado tu contraseña?",
+    "submit": "Iniciar sesión",
+    "googleOauth": "Iniciar sesión con Google",
+    "noAccount": "¿No tienes una cuenta?"
+  },
+  "register": {
+    "title": "Crear Cuenta",
+    "namePlaceholder": "Elige tu nombre de usuario",
+    "usernamePlaceholder": "Introduce tu nombre",
+    "googleOauth": "Registrarse con Google"
+  },
+  "loginRegister": {
+    "emailPlaceholder": "Introduce tu dirección de correo electrónico",
+    "passwordPlaceholder": "********",
+    "separator": "o",
+    "signUp": "Registrarse"
+  },
+  "footer": {
+    "allRightsReserved": "Todos los derechos reservados.",
+    "termsService": "Términos de Servicio",
+    "privacyPolicy": "Política de Privacidad"
+  },
+  "language": {
+    "language": "Idioma",
+    "english": "Inglés",
+    "spanish": "Español"
+  },
+  "settingsDropdown": {
+    "editProfile": "Editar Perfil",
+    "logout": "Cerrar Sesión"
+  }
+}
