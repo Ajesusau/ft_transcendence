@@ -24,4 +24,7 @@ re: fclean all
 debug:
 	@docker compose -f $(SRCS) --env-file $(ENV_FILE) up --build
 
-.PHONY: all down new clean fclean re debug logs error-logs
+safe:
+	@COMPOSE_PARALLEL_LIMIT=1 docker compose -f $(SRCS) --env-file $(ENV_FILE) up -d --build
+
+.PHONY: all down new clean fclean re debug safe
