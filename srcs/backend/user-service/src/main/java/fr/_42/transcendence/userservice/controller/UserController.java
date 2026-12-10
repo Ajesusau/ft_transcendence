@@ -43,14 +43,14 @@ class UserController {
 	}
 
 	@PostMapping("/avatar")
-	public ResponseEntity<?>	saveImgAvatar(Principal principal, @RequestParam("file") MultipartFile	file) throws IOException{
+	public ResponseEntity<?>	saveImgAvatar(Principal principal, @RequestParam("file") MultipartFile	file) {
 		String	email = principal.getName();
 		String	route = userService.saveImgAvatar(email, file);
 		return ResponseEntity.status(HttpStatus.CREATED).body(route);
 	}
 
 	@GetMapping("/avatar")
-	public ResponseEntity<byte[]> getImgAvatar(Principal principal) throws IOException{
+	public ResponseEntity<byte[]> getImgAvatar(Principal principal) {
 		String email = principal.getName();
 		byte[] photo = userService.getImgAvatar(email);
 

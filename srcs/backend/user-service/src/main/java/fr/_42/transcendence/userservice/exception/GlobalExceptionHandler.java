@@ -18,6 +18,24 @@ class GlobalExceptionHandler {
                 "mensaje", ex.getMessage()
         ));
     }
+
+    @ExceptionHandler(FileUploadFailedException.class)
+    public ResponseEntity<Map<String, String>> handleUserAlreadyExists(FileUploadFailedException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "error", "Can not upload that file",
+                "message", ex.getMessage()
+        ));
+    }
+
+	@ExceptionHandler(FileNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleUserAlreadyExists(FileNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+                "error", "File Not found",
+                "message", ex.getMessage()
+        ));
+    }
+
+
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<Map<String, String>> handleInvalidCredentialsException(InvalidCredentialsException ex) {
         return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
@@ -26,13 +44,4 @@ class GlobalExceptionHandler {
         ));
     }
 
-	@ExceptionHandler(IOException.class)
-	public ResponseEntity<Map<String,String>> handleIOExceotion(IOException ex)
-	{
-		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-					"error", "Fallo en subida de archivo",
-					"mensaje", ex.getMessage()
-					)
-				);
-	}
 }
