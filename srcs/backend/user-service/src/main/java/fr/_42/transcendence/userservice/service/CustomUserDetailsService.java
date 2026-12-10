@@ -18,14 +18,18 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
 
-        User miUsuario = userRepository.findByEmail(email);
-        if (miUsuario == null) {
+        User user = userRepository.findByEmail(email);
+        if (user == null) {
             throw new UsernameNotFoundException("Usuario no encontrado: " + email);
         }
 
+        String password = user.getPassword() != null
+                ? user.getPassword()
+                : "{noop}oauth-no-password";
+
         return org.springframework.security.core.userdetails.User
-                .withUsername(miUsuario.getEmail())
-                .password(miUsuario.getPassword())
+                .withUsername(user.getEmail())
+                .password(password)
                 .authorities("ROLE_USER")
                 .build();
     }

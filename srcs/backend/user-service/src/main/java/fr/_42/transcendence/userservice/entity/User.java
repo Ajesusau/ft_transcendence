@@ -24,10 +24,14 @@ public class User {
     private String email;
 
     @NotBlank
+    @Column(unique = true)
     private String username;
 
-    @NotBlank
-    private String password;
+    @Column
+    private String password = null;
+
+    @Column
+    private String avatarUrl = null;
 
     @Column(nullable = false)
     private boolean twoFactorEnabled = false;
