@@ -49,14 +49,14 @@ export default function SettingsPage() {
 
             <Header />
 
-            <div className="flex flex-1 items-center justify-center font-mono flex-1">
+            <div className="flex flex-1 items-start sm:items-center justify-center font-mono">
 
-                <div className="p-2 m-2 w-full max-w-2xl flex flex-col items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
-                    <div className="m-2 flex items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
+                <div className="p-2 m-2 w-full max-w-2xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA] [zoom:0.9] [@media(min-height:950px)]:[zoom:1]">
+                    <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                         User Settings
                     </div>
 
-                    <div className="p-4 grid grid-cols-2 grid-rows-[repeat(4,auto)] gap-8">
+                    <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 grid-rows-[repeat(4,auto)]">
 
 {/*CHANGE INFORMATION*/}
                         <div className="pr-4 ">

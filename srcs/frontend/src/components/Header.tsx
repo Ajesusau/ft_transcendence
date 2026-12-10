@@ -28,7 +28,7 @@ function Header() {
     }, [menuOpen]);
 
     return (
-        <header className="relative bg-neutral-800/50 bg-linear-to-b text-white font-mono">
+        <header className="sticky top-0 z-10 relative bg-neutral-800/50 bg-linear-to-b text-white font-mono">
             <div className="flex items-center justify-between px-6 py-3">
 
                 <button
