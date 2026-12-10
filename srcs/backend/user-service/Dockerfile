@@ -5,11 +5,13 @@ WORKDIR /app
 
 COPY pom.xml .
 
-RUN mvn dependency:go-offline -B -T 1C
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn dependency:go-offline -B -T 1C
 
 COPY src ./src
 
-RUN mvn clean package -DskipTests -B -T 1C
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn clean package -DskipTests -B -T 1C
 
 FROM eclipse-temurin:21-jre-alpine
 
