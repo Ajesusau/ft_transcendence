@@ -65,7 +65,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     return (
         <div
             ref={modalRef}
-            className="fixed top-14 right-4 z-[9999] w-72 bg-blue-400/80 border border-black/50 rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
+            className="fixed top-14 right-4 z-[9999] w-72 bg-[#AFCEFA]/50 border border-[#0059E4] rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
         >
 
             <div className="my-2 mx-4 flex items-center justify-end">
@@ -93,7 +93,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                 <button
                     type="button"
                     onClick={() => navigate('/settings')}
-                    className="m-2 w-full text-center text-xs text-blue-800 font-bold px-2 py-1.5 rounded border border-blue-800 bg-blue-800/30 hover:text-white hover:bg-blue-800/80 cursor-pointer"
+                    className="m-2 w-full text-center text-xs text-[#0059E4] font-bold px-2 py-1.5 rounded border border-[#0059E4] bg-[#0059E4]/30 hover:text-white hover:bg-blue-800/80 cursor-pointer"
                 >
                     {t('settingsDropdown.editProfile')}
                 </button>
