@@ -24,7 +24,10 @@ public class UserService {
 
     public User addUser (UserDTO userDTO){
         if(userRepository.existsByEmail(userDTO.email()))
-            throw new UserAlreadyExistsException("El correo ya está registrado en el sistema.");
+            throw new UserAlreadyExistsException("El correo ya está registrado.");
+        if(userRepository.existsByUsername(userDTO.username())){
+            throw new UserAlreadyExistsException("El nombre de usuario ya esta en uso");
+        }
         User user = new User();
         user.setName(userDTO.name());
         user.setEmail(userDTO.email());

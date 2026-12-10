@@ -33,8 +33,6 @@ public class AuthService {
     }
 
     public void registerUser(RegisterRequest registerRequest){
-        if(userService.existsByEmail(registerRequest.email()))
-            throw new UserAlreadyExistsException("El correo ya está registrado en el sistema.");
         String passEncripted = passwordEncoder.encode(registerRequest.password());
         UserDTO userDTO = new UserDTO(
                 registerRequest.name(),

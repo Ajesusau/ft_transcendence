@@ -59,12 +59,14 @@ public class OAuth42Service {
 
     public User register42user(Map<String, Object> userData){
         String email = (String) userData.get("email");
-        String username = generateUsernameAvaiable((String) userData.get("login"));
+        String username = (String) userData.get("login");
         String avatarUrl = null;
 
         if(email == null || email.isBlank() || username == null || username.isBlank()){
             throw new IncompleteProfileException("Perfil de 42 incompleto");
         }
+
+        username = generateUsernameAvaiable(username);
 
         if (userData.get("image") instanceof Map<?, ?> imageMap) {
             if (imageMap.get("versions") instanceof Map<?, ?> versionsMap) {
