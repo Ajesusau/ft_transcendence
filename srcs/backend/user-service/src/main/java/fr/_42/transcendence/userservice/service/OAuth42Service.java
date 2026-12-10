@@ -66,7 +66,7 @@ public class OAuth42Service {
             throw new IncompleteProfileException("Perfil de 42 incompleto");
         }
 
-        username = generateUsernameAvaliable(username);
+        username = generateUsernameAvailable(username);
 
         if (userData.get("image") instanceof Map<?, ?> imageMap) {
             if (imageMap.get("versions") instanceof Map<?, ?> versionsMap) {
@@ -98,7 +98,7 @@ public class OAuth42Service {
         return userData;
     }
 
-    private String generateUsernameAvaliable(String username){
+    private String generateUsernameAvailable(String username){
         String generatedUsername = username;
         while (userService.existsByUsername(generatedUsername)){
             String suffix = UUID.randomUUID().toString().substring(0, 4);
