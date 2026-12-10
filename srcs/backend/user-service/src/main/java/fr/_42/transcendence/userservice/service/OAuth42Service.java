@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import java.util.UUID;
 
 import java.util.Map;
 
@@ -49,6 +50,7 @@ public class OAuth42Service {
 
     public User register42user(Map<String, Object> userData){
         String avatarUrl = null;
+        String username = generateUsernameAvaiable((String) userData.get("login"));
 
         if (userData.get("image") instanceof Map<?, ?> imageMap) {
             if (imageMap.get("versions") instanceof Map<?, ?> versionsMap) {
@@ -60,7 +62,7 @@ public class OAuth42Service {
         UserDTO userDTO = new UserDTO(
                 (String) userData.get("usual_full_name"),
                 (String) userData.get("email"),
-                (String) userData.get("login"),
+                username,
                 null,
                 avatarUrl
         );
@@ -73,6 +75,15 @@ public class OAuth42Service {
                 .header("Authorization", "Bearer " + accessToken)
                 .retrieve()
                 .body(Map.class);
+    }
+
+    private String generateUsernameAvaiable(String username){
+        String generatedUsername = username;
+        while (userService.existsByUsername(generatedUsername)){
+            String suffix = UUID.randomUUID().toString().substring(0, 4);
+            generatedUsername = username + "_" + suffix;
+        }
+        return generatedUsername;
     }
 
     private String request42Token(String code) {

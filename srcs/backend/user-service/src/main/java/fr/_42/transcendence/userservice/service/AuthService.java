@@ -48,7 +48,7 @@ public class AuthService {
 
     public LoginResponse checkCredentials(String email, String password){
         User user = this.userRepository.findByEmail(email);
-        if (user == null || !passwordEncoder.matches(password, user.getPassword()))
+        if (user == null || user.getPassword() == null || !passwordEncoder.matches(password, user.getPassword()))
             throw new InvalidCredentialsException("Credenciales invalidas");
         return loginUser(user);
     }
