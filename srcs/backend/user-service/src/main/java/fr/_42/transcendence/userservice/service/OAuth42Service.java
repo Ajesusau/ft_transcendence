@@ -3,12 +3,16 @@ package fr._42.transcendence.userservice.service;
 import fr._42.transcendence.userservice.dto.LoginResponse;
 import fr._42.transcendence.userservice.dto.UserDTO;
 import fr._42.transcendence.userservice.entity.User;
+import fr._42.transcendence.userservice.exception.IncompleteProfileException;
+import fr._42.transcendence.userservice.exception.Intra42UnavailableException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
 import java.util.UUID;
 
 import java.util.Map;
@@ -37,8 +41,13 @@ public class OAuth42Service {
 
 
     public LoginResponse login42(String code){
-        String accessToken = request42Token(code);
-        Map<String, Object> userData = request42UserData(accessToken);
+        Map<String, Object> userData;
+        try {
+            String accessToken = request42Token(code);
+            userData = request42UserData(accessToken);
+        } catch (RestClientException e){
+            throw new Intra42UnavailableException("Error al autenticar con 42");
+        }
         String email = (String) userData.get("email");
         User user = userService.findByEmail(email);
         if (user != null) {
@@ -49,8 +58,13 @@ public class OAuth42Service {
     }
 
     public User register42user(Map<String, Object> userData){
-        String avatarUrl = null;
+        String email = (String) userData.get("email");
         String username = generateUsernameAvaiable((String) userData.get("login"));
+        String avatarUrl = null;
+
+        if(email == null || email.isBlank() || username == null || username.isBlank()){
+            throw new IncompleteProfileException("Perfil de 42 incompleto");
+        }
 
         if (userData.get("image") instanceof Map<?, ?> imageMap) {
             if (imageMap.get("versions") instanceof Map<?, ?> versionsMap) {

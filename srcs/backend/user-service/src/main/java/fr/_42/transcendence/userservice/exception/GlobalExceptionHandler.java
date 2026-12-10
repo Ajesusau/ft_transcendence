@@ -13,15 +13,31 @@ class GlobalExceptionHandler {
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<Map<String, String>> handleUserAlreadyExists(UserAlreadyExistsException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "error", "Conflicto de registro",
-                "mensaje", ex.getMessage()
+                "error", "USER_ALREADY_EXISTS",
+                "message", ex.getMessage()
         ));
     }
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<Map<String, String>> handleInvalidCredentialsException(InvalidCredentialsException ex) {
         return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
-                "error", "Error de logueo",
-                "mensaje", ex.getMessage()
+                "error", "INVALID_CREDENTIALS",
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(IncompleteProfileException.class)
+    public  ResponseEntity<Map<String, String>> handleIncompleteProfileException(IncompleteProfileException ex) {
+        return  ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(Map.of(
+                "error", "INCOMPLETE_PROFILE",
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(Intra42UnavailableException.class)
+    public  ResponseEntity<Map<String, String>> handleIntra42UnavailableException(Intra42UnavailableException ex) {
+        return  ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of(
+                "error", "EXTERNAL_API_ERROR",
+                "message", ex.getMessage()
         ));
     }
 }
