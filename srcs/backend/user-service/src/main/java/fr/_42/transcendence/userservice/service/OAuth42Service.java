@@ -66,7 +66,7 @@ public class OAuth42Service {
             throw new IncompleteProfileException("Perfil de 42 incompleto");
         }
 
-        username = generateUsernameAvaiable(username);
+        username = generateUsernameAvaliable(username);
 
         if (userData.get("image") instanceof Map<?, ?> imageMap) {
             if (imageMap.get("versions") instanceof Map<?, ?> versionsMap) {
@@ -86,14 +86,19 @@ public class OAuth42Service {
     }
 
     private Map<String, Object> request42UserData(String accessToken){
-        return restClient.get()
+        Map<String, Object> userData = restClient.get()
                 .uri("https://api.intra.42.fr/v2/me")
                 .header("Authorization", "Bearer " + accessToken)
                 .retrieve()
                 .body(Map.class);
+
+        if (userData == null || userData.isEmpty()) {
+            throw new Intra42UnavailableException("Error al autenticar con 42");
+        }
+        return userData;
     }
 
-    private String generateUsernameAvaiable(String username){
+    private String generateUsernameAvaliable(String username){
         String generatedUsername = username;
         while (userService.existsByUsername(generatedUsername)){
             String suffix = UUID.randomUUID().toString().substring(0, 4);
@@ -117,6 +122,14 @@ public class OAuth42Service {
                 .retrieve()
                 .body(Map.class);
 
-        return (String) response.get("access_token");
+        if (response == null) {
+            throw new Intra42UnavailableException("Error al autenticar con 42");
+        }
+
+        String accessToken = (String) response.get("access_token");
+        if (accessToken == null || accessToken.isBlank()) {
+            throw new Intra42UnavailableException("Error al autenticar con 42");
+        }
+        return accessToken;
     }
 }
