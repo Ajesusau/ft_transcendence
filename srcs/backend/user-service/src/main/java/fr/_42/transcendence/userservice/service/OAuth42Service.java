@@ -1,0 +1,135 @@
+package fr._42.transcendence.userservice.service;
+
+import fr._42.transcendence.userservice.dto.LoginResponse;
+import fr._42.transcendence.userservice.dto.UserDTO;
+import fr._42.transcendence.userservice.entity.User;
+import fr._42.transcendence.userservice.exception.IncompleteProfileException;
+import fr._42.transcendence.userservice.exception.Intra42UnavailableException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+import java.util.UUID;
+
+import java.util.Map;
+
+@Service
+public class OAuth42Service {
+
+    private final String clientId;
+    private final String clientSecret;
+    private final String redirectUri;
+    private final AuthService authService;
+    private final RestClient restClient;
+    private final UserService userService;
+
+    public OAuth42Service(@Value("${oAuth42.client-id}")  String clientId,
+                          @Value("${oAuth42.client-secret}")  String clientSecret,
+                          @Value("${oAuth42.redirect-uri}")  String redirectUri,
+                          AuthService authService, UserService userService) {
+        this.clientId = clientId;
+        this.clientSecret = clientSecret;
+        this.redirectUri = redirectUri;
+        this.authService = authService;
+        this.restClient = RestClient.create();
+        this.userService = userService;
+    }
+
+
+    public LoginResponse login42(String code){
+        Map<String, Object> userData;
+        try {
+            String accessToken = request42Token(code);
+            userData = request42UserData(accessToken);
+        } catch (RestClientException e){
+            throw new Intra42UnavailableException("Error al autenticar con 42");
+        }
+        String email = (String) userData.get("email");
+        User user = userService.findByEmail(email);
+        if (user != null) {
+            return authService.loginUser(user);
+        }
+        user = register42user(userData);
+        return authService.loginUser(user);
+    }
+
+    public User register42user(Map<String, Object> userData){
+        String email = (String) userData.get("email");
+        String username = (String) userData.get("login");
+        String avatarUrl = null;
+
+        if(email == null || email.isBlank() || username == null || username.isBlank()){
+            throw new IncompleteProfileException("Perfil de 42 incompleto");
+        }
+
+        username = generateUsernameAvailable(username);
+
+        if (userData.get("image") instanceof Map<?, ?> imageMap) {
+            if (imageMap.get("versions") instanceof Map<?, ?> versionsMap) {
+                if (versionsMap.get("micro") instanceof String url) {
+                    avatarUrl = url;
+                }
+            }
+        }
+        UserDTO userDTO = new UserDTO(
+                (String) userData.get("usual_full_name"),
+                (String) userData.get("email"),
+                username,
+                null,
+                avatarUrl
+        );
+        return userService.addUser(userDTO);
+    }
+
+    private Map<String, Object> request42UserData(String accessToken){
+        Map<String, Object> userData = restClient.get()
+                .uri("https://api.intra.42.fr/v2/me")
+                .header("Authorization", "Bearer " + accessToken)
+                .retrieve()
+                .body(Map.class);
+
+        if (userData == null || userData.isEmpty()) {
+            throw new Intra42UnavailableException("Error al autenticar con 42");
+        }
+        return userData;
+    }
+
+    private String generateUsernameAvailable(String username){
+        String generatedUsername = username;
+        while (userService.existsByUsername(generatedUsername)){
+            String suffix = UUID.randomUUID().toString().substring(0, 4);
+            generatedUsername = username + "_" + suffix;
+        }
+        return generatedUsername;
+    }
+
+    private String request42Token(String code) {
+        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+        body.add("grant_type", "authorization_code");
+        body.add("client_id", clientId);
+        body.add("client_secret", clientSecret);
+        body.add("code", code);
+        body.add("redirect_uri", redirectUri);
+
+        Map response = restClient.post()
+                .uri("https://api.intra.42.fr/oauth/token")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(body)
+                .retrieve()
+                .body(Map.class);
+
+        if (response == null) {
+            throw new Intra42UnavailableException("Error al autenticar con 42");
+        }
+
+        String accessToken = (String) response.get("access_token");
+        if (accessToken == null || accessToken.isBlank()) {
+            throw new Intra42UnavailableException("Error al autenticar con 42");
+        }
+        return accessToken;
+    }
+}

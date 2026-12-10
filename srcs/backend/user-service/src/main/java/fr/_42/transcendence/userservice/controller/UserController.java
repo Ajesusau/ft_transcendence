@@ -8,13 +8,8 @@ import fr._42.transcendence.userservice.exception.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.ResponseEntity;
-import org.bouncycastle.util.Bytes;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.security.Principal;
 import java.util.List;
 

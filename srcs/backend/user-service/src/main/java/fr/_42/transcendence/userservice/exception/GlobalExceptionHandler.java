@@ -2,20 +2,33 @@ package fr._42.transcendence.userservice.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.io.IOException;
 import java.util.Map;
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(err -> err.getField() + ": " + err.getDefaultMessage())
+                .orElse("Datos inválidos");
+
+        return ResponseEntity.badRequest().body(Map.of(
+                "error", "VALIDATION_ERROR",
+                "message", message
+        ));
+    }
+
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<Map<String, String>> handleUserAlreadyExists(UserAlreadyExistsException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "error", "Conflicto de registro",
-                "mensaje", ex.getMessage()
+                "error", "USER_ALREADY_EXISTS",
+                "message", ex.getMessage()
         ));
     }
 
@@ -39,8 +52,24 @@ class GlobalExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<Map<String, String>> handleInvalidCredentialsException(InvalidCredentialsException ex) {
         return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
-                "error", "Error de logueo",
-                "mensaje", ex.getMessage()
+                "error", "INVALID_CREDENTIALS",
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(IncompleteProfileException.class)
+    public  ResponseEntity<Map<String, String>> handleIncompleteProfileException(IncompleteProfileException ex) {
+        return  ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(Map.of(
+                "error", "INCOMPLETE_PROFILE",
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(Intra42UnavailableException.class)
+    public  ResponseEntity<Map<String, String>> handleIntra42UnavailableException(Intra42UnavailableException ex) {
+        return  ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of(
+                "error", "EXTERNAL_API_ERROR",
+                "message", ex.getMessage()
         ));
     }
 

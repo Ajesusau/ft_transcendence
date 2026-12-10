@@ -42,7 +42,10 @@ db_password="${POSTGRES_PASSWORD:-postgres_pass}" \
 database="${POSTGRES_DB:-transcendence_db}" \
 jwt_password="${JWT_PASSWORD:-jwt_passssssssssssssssssssssssss}" \
 encrypter_password="${ENCRYPTER_PASSWORD:-encrypter_password}" \
-encrypter_salthex="${ENCRYPTER_SALTHEX:-5c0744940b5c369b}"
+encrypter_salthex="${ENCRYPTER_SALTHEX:-5c0744940b5c369b}" \
+intra42_uid="${INTRA42_UID:-u-s4t2ud-1234567890}" \
+intra42_secret="${INTRA42_SECRET:-u-s4t2ud-1234567890}" \
+intra42_redirect="${INTRA42_REDIRECT:-https://localhost/redirect}"
 
 vault policy write app-read-policy - <<EOF
 path "secret/data/db" {

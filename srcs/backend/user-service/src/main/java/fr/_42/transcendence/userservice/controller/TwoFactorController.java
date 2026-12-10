@@ -2,6 +2,7 @@ package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.TwoFactorRequest;
 import fr._42.transcendence.userservice.service.TwoFactorService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,13 +26,13 @@ class TwoFactorController {
     }
 
     @PostMapping("/enable")
-    public ResponseEntity<?> fac2Enable (Principal principal, @RequestBody TwoFactorRequest twoFactorRequest){
+    public ResponseEntity<?> fac2Enable (Principal principal,@Valid @RequestBody TwoFactorRequest twoFactorRequest){
         twoFactorService.fac2Enable(principal.getName(), twoFactorRequest.code());
         return ResponseEntity.ok(Map.of("mensaje", "2fa activado correctamente"));
     }
 
     @PostMapping("/disable")
-    public ResponseEntity<?> fac2Disable (Principal principal, @RequestBody TwoFactorRequest twoFactorRequest){
+    public ResponseEntity<?> fac2Disable (Principal principal,@Valid  @RequestBody TwoFactorRequest twoFactorRequest){
         twoFactorService.fac2Disable(principal.getName(), twoFactorRequest.code());
         return ResponseEntity.ok(Map.of("mensaje", "2fa desactivado correctamente"));
     }
