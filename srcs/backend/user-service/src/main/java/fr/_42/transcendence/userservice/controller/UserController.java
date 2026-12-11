@@ -1,10 +1,8 @@
 package fr._42.transcendence.userservice.controller;
 
-import fr._42.transcendence.userservice.dto.UserDtoResponse;
+import fr._42.transcendence.userservice.dto.UserProfileResponse;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.service.UserService;
-import fr._42.transcendence.userservice.exception.*;
-
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.ResponseEntity;
@@ -29,11 +27,11 @@ class UserController {
 		return userService.findAllUser();
 	}
 	
-	@GetMapping("/data")
-	public ResponseEntity<UserDtoResponse>	getUserData(Principal principal)
+	@GetMapping("/me")
+	public ResponseEntity<UserProfileResponse>	getUserData(Principal principal)
 	{
 		String	email = principal.getName();
-		UserDtoResponse userData = userService.dataFile(email);
+		UserProfileResponse userData = userService.getUserData(email);
 		return ResponseEntity.ok(userData);
 	}
 

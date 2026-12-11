@@ -6,7 +6,7 @@ import fr._42.transcendence.userservice.exception.FileNotFoundException;
 import fr._42.transcendence.userservice.exception.FileUploadFailedException;
 import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
 import fr._42.transcendence.userservice.repository.UserRepository;
-import fr._42.transcendence.userservice.dto.UserDtoResponse;
+import fr._42.transcendence.userservice.dto.UserProfileResponse;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -48,7 +48,7 @@ public class UserService {
 		{
 			throw new FileUploadFailedException("We can not save avatar image please try again");
 		}
-		user.setAvatarRoute(solveRoute.toString());
+		user.setAvatarUrl(solveRoute.toString());
 		userRepository.save(user);
 
 		return solveRoute.toString();
@@ -58,7 +58,7 @@ public class UserService {
 	{
 		User	user = userRepository.findByEmail(email);
 		try {
-			Path	rutaArchivo = Path.of(user.getAvatarRoute());
+			Path	rutaArchivo = Path.of(user.getAvatarUrl());
 			return Files.readAllBytes(rutaArchivo);
 		}
 		catch(NoSuchFileException ex)
@@ -71,17 +71,20 @@ public class UserService {
 		}
 	}
 
-	public UserDtoResponse	dataFile(String email)
+	public UserProfileResponse getUserData(String email)
 	{
-		User			user = userRepository.findByEmail(email);
-		UserDtoResponse	fileDataResponse = new UserDtoResponse();
-
-		fileDataResponse.setName(user.getName());
-		fileDataResponse.setUsername(user.getUsername());
-		fileDataResponse.setEmail(user.getEmail());
-		fileDataResponse.setPasword(user.getPassword());
-
-		return fileDataResponse;
+		User	user = userRepository.findByEmail(email);
+		String	avatar = null;
+		if (user.getAvatarUrl() != null){
+			avatar = "user/avatar";
+		}
+        return new UserProfileResponse(
+                user.getName(),
+                user.getUsername(),
+                user.getEmail(),
+				avatar,
+                user.isTwoFactorEnabled()
+        );
 	}
 
     public User addUser (UserDTO userDTO){
