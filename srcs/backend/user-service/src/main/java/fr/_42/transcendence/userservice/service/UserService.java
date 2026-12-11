@@ -29,10 +29,6 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public List<User> findAllUser(){
-        return userRepository.findAll();
-    }
-
 	public String saveImgAvatar(String email, MultipartFile file) {
 		try {
 			String original = file.getOriginalFilename();
