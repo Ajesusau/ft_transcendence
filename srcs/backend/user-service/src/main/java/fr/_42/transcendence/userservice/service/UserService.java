@@ -34,23 +34,29 @@ public class UserService {
     }
 
 	public String saveImgAvatar(String email, MultipartFile file) {
-		User	user = userRepository.findByEmail(email);
-		Path	route = Path.of("/uploads/avatarImg");
+		try {
+			String original = file.getOriginalFilename();
+			String extension = original.substring(original.lastIndexOf("."));
+			return storeAvatar(email, file.getBytes(), extension);
+		} catch (IOException ex) {
+			throw new FileUploadFailedException("We can not save avatar image please try again");
+		}
+	}
 
-		String	fileName= UUID.randomUUID() + file.getOriginalFilename().substring(file.getOriginalFilename().lastIndexOf("."));
-		Path	solveRoute =  route.resolve(fileName);
+	public String storeAvatar(String email, byte[] bytes, String extension) {
+		User user = userRepository.findByEmail(email);
+		Path route = Path.of("/uploads/avatarImg");
+		Path solveRoute = route.resolve(UUID.randomUUID() + extension);
 
 		try {
 			Files.createDirectories(route);
-			file.transferTo(solveRoute);
-		}
-		catch (IOException ex)
-		{
+			Files.write(solveRoute, bytes);
+		} catch (IOException ex) {
 			throw new FileUploadFailedException("We can not save avatar image please try again");
 		}
+
 		user.setAvatarUrl(solveRoute.toString());
 		userRepository.save(user);
-
 		return solveRoute.toString();
 	}
 
