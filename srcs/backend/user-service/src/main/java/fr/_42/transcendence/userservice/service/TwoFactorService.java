@@ -32,13 +32,14 @@ public class TwoFactorService {
                 + "&size=200";
     }
 
-    public String fac2Generator(String email) {
+    public String fac2Generator(Long userId) {
         String secret = TimeBasedOneTimePasswordUtil.generateBase32Secret();
         String decryptedScret = encryptionService.textEncrypt(secret);
-        User user = userRepository.findByEmail(email);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
         user.setTwoFactorSecret(decryptedScret);
         userRepository.save(user);
-        return qrImageUri(email, secret);
+        return qrImageUri(user.getEmail(), secret);
     }
 
     public boolean fac2Verify (String twoFactorSecret, int code){
@@ -49,8 +50,9 @@ public class TwoFactorService {
         }
     }
 
-    public void  fac2Enable (String email, int code){
-        User user = userRepository.findByEmail(email);
+    public void  fac2Enable (Long userId, int code){
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
             boolean isValid = fac2Verify(secret, code);
             if(!isValid)
@@ -61,8 +63,9 @@ public class TwoFactorService {
             }
     }
 
-    public void  fac2Disable (String email, int code) {
-        User user = userRepository.findByEmail(email);
+    public void  fac2Disable (Long userId, int code) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
         boolean isValid = fac2Verify(secret, code);
         if (!isValid)

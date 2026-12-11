@@ -6,7 +6,6 @@ import fr._42.transcendence.userservice.dto.RegisterRequest;
 import fr._42.transcendence.userservice.dto.UserDTO;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
-import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -61,11 +60,9 @@ public class AuthService {
         }
     }
 
-    public LoginResponse loginVerify2fa(String email, int code){
-        User user = this.userRepository.findByEmail(email);
-
-        if (user == null)
-            throw new InvalidCredentialsException("Credenciales invalidas");
+    public LoginResponse loginVerify2fa(Long userId, int code){
+        User user = this.userRepository.findById(userId)
+                .orElseThrow(() -> new InvalidCredentialsException("Credenciales invalidas"));
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
         if (!twoFactorService.fac2Verify(secret, code))
             throw new InvalidCredentialsException("2fa no valido");

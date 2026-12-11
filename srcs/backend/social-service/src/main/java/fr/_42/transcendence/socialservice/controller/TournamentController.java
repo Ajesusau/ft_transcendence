@@ -1,17 +1,13 @@
 package fr._42.transcendence.socialservice.controller;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.core.Authentication;
 
 import java.util.List;
 import java.security.Principal;
-import java.util.Map;
 
 import fr._42.transcendence.socialservice.dto.*;
 import fr._42.transcendence.socialservice.service.*;
-import fr._42.transcendence.socialservice.entity.Tournament;
 import lombok.AllArgsConstructor;
 
 /**
@@ -27,7 +23,7 @@ public class TournamentController
 //======================== POST ENDPOINTS ===========================
 
 	@PostMapping("/create")
-	public ResponseEntity<?>	CreateTournament(Principal principal, @RequestBody TournamentDto data)
+	public ResponseEntity<?>	CreateTournament(@RequestBody TournamentDto data)
 	{
 		TournamentDto createdTournament = tournamentService.tournamentInit(data);
 		return ResponseEntity.ok().body(createdTournament);
@@ -36,7 +32,8 @@ public class TournamentController
 	@PostMapping("/join")
 	public ResponseEntity<?>	JoinTournament(Principal principal, @RequestBody TournamentDto data)
 	{
-		tournamentService.petitionJoin(principal.getName(), data.id());
+		Long userId = Long.parseLong(principal.getName());
+		tournamentService.petitionJoin(userId, data.id());
 		return ResponseEntity.ok().body("Join");
 	}
 
@@ -67,15 +64,15 @@ public class TournamentController
 	@GetMapping("/user-list")
 	public ResponseEntity<?>	getUsersOfTournaments(@RequestParam Long id)
 	{
-		List<String>	users = tournamentService.getlistusers(id);
+		List<Long>	users = tournamentService.getlistusers(id);
 		return ResponseEntity.ok().body(users);
 	}
 
 	@GetMapping("/get-mine")
 	public ResponseEntity<?>	getTournamentJoined(Principal principal)
 	{
-		String	name = principal.getName();
-		List<TournamentDto>	myTournaments = tournamentService.getMyTournament(name);
+		Long userId = Long.parseLong(principal.getName());
+		List<TournamentDto>	myTournaments = tournamentService.getMyTournament(userId);
 
 		return ResponseEntity.ok().body(myTournaments);
 	}
@@ -85,7 +82,8 @@ public class TournamentController
 	@DeleteMapping("/leave")
 	public ResponseEntity<?>	leaveTournament(Principal principal, @RequestBody TournamentDto data)
 	{
-		tournamentService.petitionLeave(principal.getName(), data);
+		Long userId = Long.parseLong(principal.getName());
+		tournamentService.petitionLeave(userId, data);
 		return ResponseEntity.ok().body("leave");
 	}
 

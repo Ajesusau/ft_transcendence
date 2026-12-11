@@ -72,7 +72,7 @@ public class TournamentService {
 	}
 
 	@Transactional
-	public void	petitionJoin(String email,Long id)
+	public void	petitionJoin(Long userId,Long id)
 	{
 		if (id == null)
 			throw new InvalidData("Tournament null id");
@@ -82,13 +82,13 @@ public class TournamentService {
 			throw new CapacityIsFullException("Capacity of tournament complete");
 		if (Instant.now().isAfter(Tour.getInscriptionEventFinalTime()))
 			throw new InscriptionClosedException("time of inscription finished");
-		if (tournamentUsersRepository.existsByTournamentIdAndUserEmail(id, email))
+		if (tournamentUsersRepository.existsByTournamentIdAndUserId(id, userId))
 			throw new UserIsAlreadyJoinedException("User already joined");
 
 		TournamentUsers newParticipant = new TournamentUsers();
 
 		newParticipant.setTournament(Tour);
-		newParticipant.setUserEmail(email);
+		newParticipant.setUserId(userId);
 
 		Tour.setCapacity(Tour.getCapacity() + 1);
 
@@ -96,7 +96,7 @@ public class TournamentService {
 	}
 
 	@Transactional 
-	public void	petitionLeave(String email, TournamentDto data)
+	public void	petitionLeave(Long userId, TournamentDto data)
 	{
 		if (data.id() == null)
 			throw new InvalidData("Tournament null id");
@@ -106,7 +106,7 @@ public class TournamentService {
 			throw new TournamentAlreadyStartedException("Tournament just started");
 
 		TournamentUsers participant = tournamentUsersRepository
-			.findByTournamentIdAndUserEmail(data.id(), email)
+			.findByTournamentIdAndUserId(data.id(), userId)
 			.orElseThrow(() -> new TournamentNotFoundException("User not found"));
 
 		tour.setCapacity(tour.getCapacity() - 1 );
@@ -119,13 +119,13 @@ public class TournamentService {
 		return mapToDto(tour);
 	}
 
-	public List<String>	getlistusers(Long id)
+	public List<Long>	getlistusers(Long id)
 	{
 		if (id == null)
 			throw new InvalidData("Tournament id does not exist");
-		List<String> usuarios = tournamentUsersRepository.findByTournamentId(id)
+		List<Long> usuarios = tournamentUsersRepository.findByTournamentId(id)
 			.stream()
-			.map(TournamentUsers::getUserEmail)
+			.map(TournamentUsers::getUserId)
 			.toList();
 		return usuarios;
 	}
@@ -141,9 +141,9 @@ public class TournamentService {
 		return tournamentRepository.findAll().stream().map(this::mapToDto).toList();
 	}
 
-	public List<TournamentDto>	getMyTournament(String email)
+	public List<TournamentDto>	getMyTournament(Long userId)
 	{
-		return tournamentUsersRepository.findByUserEmail(email)
+		return tournamentUsersRepository.findByUserId(userId)
 			.stream()
 			.map(TournamentUsers::getTournament)
 			.map(this::mapToDto)
