@@ -9,8 +9,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -21,12 +19,10 @@ import java.util.List;
 @Component
 class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtils jwtUtils;
-    private final UserDetailsService userDetailsService;
     private final TokenBlacklistService blacklistService;
 
-    public JwtAuthenticationFilter(JwtUtils jwtUtils, UserDetailsService userDetailsService, TokenBlacklistService blacklistService){
+    public JwtAuthenticationFilter(JwtUtils jwtUtils, TokenBlacklistService blacklistService){
         this.jwtUtils = jwtUtils;
-        this.userDetailsService = userDetailsService;
         this.blacklistService = blacklistService;
     }
 
@@ -42,14 +38,13 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
                     throw new Exception("Token in blacklist");
                 }
                 jwtUtils.validateJwtToken(token);
-                String email = jwtUtils.getEmailFromJwtToken(token);
+                String userId = jwtUtils.getUserIdFromJwtToken(token);
                 String userRole = jwtUtils.getRoleFromJwtToken(token);
-                UserDetails userDetails = userDetailsService.loadUserByUsername(email);
                 List<GrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + userRole));
 
 
                 UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, authorities);
+                        new UsernamePasswordAuthenticationToken(userId, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
             filterChain.doFilter(request, response);
