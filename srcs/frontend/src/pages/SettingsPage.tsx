@@ -1,9 +1,9 @@
 // import React,{ useState } from 'react'
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 // import './components/loginButton.tsx'
-import {useTranslation} from "react-i18next";
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
 import Enable2FA from "../components/Enable2FA.tsx";
@@ -53,7 +53,7 @@ export default function SettingsPage() {
 
                 <div className="p-2 m-2 w-full max-w-2xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA] [zoom:0.9] [@media(min-height:950px)]:[zoom:1]">
                     <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
-                        User Settings
+                        {t('settingsPage.title')}
                     </div>
 
                     <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 grid-rows-[repeat(4,auto)]">
@@ -61,10 +61,10 @@ export default function SettingsPage() {
 {/*CHANGE INFORMATION*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
-                                Profile Information
+                                {t('settingsPage.profile')}
                             </b>
                             <p className="text-xs">
-                                Update your profile information
+                                {t('settingsPage.updateProfile')}
                             </p>
                         </div>
 
@@ -76,7 +76,7 @@ export default function SettingsPage() {
 {/*CHANGE NAME*/}
                             <div className="mb-2 w-full">
                                 <label htmlFor="name" className="text-xs">
-                                    Name
+                                    {t('common.name')}
                                 </label>
                                 <input
                                     id="name"
@@ -91,7 +91,7 @@ export default function SettingsPage() {
 {/*CHANGE USERNAME*/}
                             <div className="mb-2 w-full">
                                 <label htmlFor="username" className="text-xs">
-                                    Username
+                                    {t('common.username')}
                                 </label>
                                 <input
                                     id="username"
@@ -106,7 +106,7 @@ export default function SettingsPage() {
 {/*CHANGE EMAIL*/}
                             <div className="mb-2 w-full">
                                 <label htmlFor="email" className="text-xs">
-                                    Email address
+                                    {t('common.email')}
                                 </label>
                                 <input
                                     id="email"
@@ -122,7 +122,7 @@ export default function SettingsPage() {
                                 type="submit"
                                 //disabled={isLoading}
                                 className="p-2 mt-2 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
-                                Save
+                                {t('common.save')}
                             </button>
 
                         </form>
@@ -130,10 +130,10 @@ export default function SettingsPage() {
 {/*CHANGE PASSWORD*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
-                                Password
+                                {t('common.password')}
                             </b>
                             <p className="text-xs">
-                                Update your password
+                                {t('settingsPage.updatePassword')}
                             </p>
                         </div>
 
@@ -144,7 +144,7 @@ export default function SettingsPage() {
 
                             <div className="mb-2 w-full">
                                 <label htmlFor="currentPassword" className="text-xs">
-                                    Current Password
+                                    {t('settingsPage.currentPassword')}
                                 </label>
                                 <input
                                     id="currentPassword"
@@ -158,7 +158,7 @@ export default function SettingsPage() {
 
                             <div className="mb-2 w-full">
                                 <label htmlFor="newPassword" className="text-xs">
-                                    New Password
+                                    {t('settingsPage.newPassword')}
                                 </label>
                                 <input
                                     id="newPassword"
@@ -174,7 +174,7 @@ export default function SettingsPage() {
                                 type="submit"
                                 //disabled={isLoading}
                                 className="p-2 mt-2 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
-                                Save
+                                {t('common.save')}
                             </button>
 
                         </form>
@@ -182,16 +182,16 @@ export default function SettingsPage() {
 {/*2FA*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
-                                Two-factor authentication
+                                {t('settingsPage.twoFA')}
                             </b>
                             <p className="text-xs">
-                                Add an extra layer of security
+                                {t('settingsPage.twoFASubtitle')}
                             </p>
                         </div>
 
                         <div className="">
                             <p className="text-xs text-justify">
-                                Two-factor authentication is a security system that requires more than one form of authentication from independent categories of credentials.
+                                {t('settingsPage.twoFADescription')}
                             </p>
                             <button
                                 type="button"
@@ -205,7 +205,7 @@ export default function SettingsPage() {
                                     }
                                 }}
                                 className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
-                                {is2FAEnabled ? 'Disable' : 'Enable'}
+                                {is2FAEnabled ? t('settingsPage.disable') : t('settingsPage.enable')}
                             </button>
 
                         </div>
@@ -213,22 +213,22 @@ export default function SettingsPage() {
 {/*DELETE ACCOUNT*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
-                                Danger Zone
+                                {t('settingsPage.danger')}
                             </b>
                             <p className="text-xs">
-                                Delete your account
+                                {t('settingsPage.deleteSubtitle')}
                             </p>
                         </div>
 
                         <div className="w-full ">
                             <p className="text-xs text-justify">
-                                Once you delete your account, there is no going back. All of your information will be lost. Before you go, please download your information.
+                                {t('settingsPage.deleteDescription')}
                             </p>
                             <button
                                 type="button"
                                 onClick={() => navigate('/')}
                                 className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-red-800 hover:text-black">
-                                Delete account
+                                {t('settingsPage.deleteButton')}
                             </button>
                         </div>
                     </div>

@@ -6,6 +6,7 @@
     "password": "Contraseña",
     "loading": "Cargando...",
     "settings": "Ajustes",
+    "save": "Guardar",
     "cancel": "Cancelar"
   },
   "errors": {
@@ -45,6 +46,23 @@
   "settingsDropdown": {
     "editProfile": "Editar Perfil",
     "logout": "Cerrar Sesión"
+  },
+  "settingsPage": {
+    "title": "Configuración de Usuario",
+    "profile": "Información del Perfil",
+    "updateProfile": "Actualiza la información de tu perfil",
+    "updatePassword": "Actualiza tu contraseña",
+    "currentPassword": "Contraseña Actual",
+    "newPassword": "Nueva Contraseña",
+    "twoFA": "Autenticación de dos factores",
+    "twoFASubtitle": "Añade una capa adicional de seguridad",
+    "twoFADescription": "La autenticación de dos factores es un sistema de seguridad que requiere más de una forma de autenticación proveniente de categorías independientes de credenciales.",
+    "enable": "Habilitar",
+    "disable": "Desactivar",
+    "danger": "Zona de Peligro",
+    "deleteSubtitle": "Elimina tu cuenta",
+    "deleteDescription": "Una vez que elimines tu cuenta, no hay vuelta atrás. Toda tu información se perderá. Antes de irte, por favor, descarga tu información.",
+    "deleteButton": "Eliminar cuenta"
   },
   "twoFA": {
     "enableTitle": "Habilitar la autenticación de dos factores (2FA)",

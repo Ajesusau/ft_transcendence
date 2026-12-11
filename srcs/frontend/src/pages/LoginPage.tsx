@@ -1,7 +1,7 @@
 import React,{ useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
 import Footer from '../components/Footer.tsx';
 import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";

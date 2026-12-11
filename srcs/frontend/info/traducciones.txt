@@ -2,12 +2,12 @@ Páginas traducidas:
 - LoginPage
 - RegistrerPage
 - HomePage -> No tiene textos
+- SettingsPage
 
 Páginas por traducir:
 - PrivacyPage
 - TermsPage
 - TWOFAPage
-- SettingsPage
 
 Componentes traducidos:
 - Footer

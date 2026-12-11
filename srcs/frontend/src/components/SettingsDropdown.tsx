@@ -1,5 +1,5 @@
 import React,{ useState, useEffect, useRef, type RefObject } from 'react';
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 

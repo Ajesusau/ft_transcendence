@@ -2,10 +2,11 @@
   "common": {
     "name": "Name",
     "username": "Username",
-    "email": "Email",
+    "email": "Email address",
     "password": "Password",
     "loading": "Loading...",
     "settings": "Settings",
+    "save": "Save",
     "cancel": "Cancel"
   },
   "errors": {
@@ -45,6 +46,23 @@
   "settingsDropdown": {
     "editProfile": "Edit Profile",
     "logout": "Log Out"
+  },
+  "settingsPage": {
+    "title": "User Settings",
+    "profile": "Profile Information",
+    "updateProfile": "Update your profile information",
+    "updatePassword": "Update your password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "twoFA": "Two-factor authentication",
+    "twoFASubtitle": "Add an extra layer of security",
+    "twoFADescription": "Two-factor authentication is a security system that requires more than one form of authentication from independent categories of credentials.",
+    "enable": "Enable",
+    "disable": "Disable",
+    "danger": "Danger Zone",
+    "deleteSubtitle": "Delete your account",
+    "deleteDescription": "Once you delete your account, there is no going back. All of your information will be lost. Before you go, please download your information.",
+    "deleteButton": "Delete account"
   },
   "twoFA": {
     "enableTitle": "Enable two-factor authentication",
