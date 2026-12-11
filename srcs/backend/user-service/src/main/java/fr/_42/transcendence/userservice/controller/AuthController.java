@@ -42,7 +42,8 @@ class AuthController {
 
     @PostMapping("/verify-2fa")
     public ResponseEntity<?> userVerify2fa(Principal principal,@Valid  @RequestBody TwoFactorRequest twoFactorRequest){
-        LoginResponse loguinResponse = authService.loginVerify2fa(principal.getName(), twoFactorRequest.code());
+        Long userId = Long.parseLong(principal.getName());
+        LoginResponse loguinResponse = authService.loginVerify2fa(userId, twoFactorRequest.code());
         return ResponseEntity.ok(loguinResponse);
     }
 

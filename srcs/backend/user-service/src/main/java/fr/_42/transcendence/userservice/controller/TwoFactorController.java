@@ -21,19 +21,22 @@ class TwoFactorController {
 
     @GetMapping ("/generate")
     public ResponseEntity<?> fac2Generator (Principal principal){
-        String qrImageUri = twoFactorService.fac2Generator(principal.getName());
+        Long userId = Long.parseLong(principal.getName());
+        String qrImageUri = twoFactorService.fac2Generator(userId);
         return ResponseEntity.ok(Map.of("QrUri", qrImageUri));
     }
 
     @PostMapping("/enable")
     public ResponseEntity<?> fac2Enable (Principal principal,@Valid @RequestBody TwoFactorRequest twoFactorRequest){
-        twoFactorService.fac2Enable(principal.getName(), twoFactorRequest.code());
+        Long userId = Long.parseLong(principal.getName());
+        twoFactorService.fac2Enable(userId, twoFactorRequest.code());
         return ResponseEntity.ok(Map.of("mensaje", "2fa activado correctamente"));
     }
 
     @PostMapping("/disable")
     public ResponseEntity<?> fac2Disable (Principal principal,@Valid  @RequestBody TwoFactorRequest twoFactorRequest){
-        twoFactorService.fac2Disable(principal.getName(), twoFactorRequest.code());
+        Long userId = Long.parseLong(principal.getName());
+        twoFactorService.fac2Disable(userId, twoFactorRequest.code());
         return ResponseEntity.ok(Map.of("mensaje", "2fa desactivado correctamente"));
     }
 
