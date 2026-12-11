@@ -5,7 +5,8 @@
     "email": "Email",
     "password": "Password",
     "loading": "Loading...",
-    "settings": "Settings"
+    "settings": "Settings",
+    "cancel": "Cancel"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
@@ -44,5 +45,13 @@
   "settingsDropdown": {
     "editProfile": "Edit Profile",
     "logout": "Log Out"
+  },
+  "twoFA": {
+    "enableTitle": "Enable two-factor authentication",
+    "disableTitle": "Disable two-factor authentication",
+    "scanQR": "Scan the QR code below",
+    "enterCode": "Enter the code from your two-factor authenticator app",
+    "enableButton": "Enable 2FA",
+    "disableButton": "Disable 2FA"
   }
 }

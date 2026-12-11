@@ -5,7 +5,8 @@
     "email": "Correo electrónico",
     "password": "Contraseña",
     "loading": "Cargando...",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "cancel": "Cancelar"
   },
   "errors": {
     "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
@@ -44,5 +45,13 @@
   "settingsDropdown": {
     "editProfile": "Editar Perfil",
     "logout": "Cerrar Sesión"
+  },
+  "twoFA": {
+    "enableTitle": "Habilitar la autenticación de dos factores (2FA)",
+    "disableTitle": "Desactivar la autenticación de dos factores (2FA)",
+    "scanQR": "Escanea el código QR que aparece a continuación",
+    "enterCode": "Introduce el código de tu aplicación de autenticación de dos factores",
+    "enableButton": "Habilitar 2FA",
+    "disableButton": "Desactivar 2FA"
   }
 }

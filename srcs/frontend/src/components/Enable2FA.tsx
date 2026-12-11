@@ -1,4 +1,5 @@
 import React, {useState, useEffect} from "react";
+import {useTranslation} from "react-i18next";
 import {useAuth} from "../hooks/useAuth.ts";
 
 type Enable2FAProps = {
@@ -9,6 +10,7 @@ type Enable2FAProps = {
 };
 
 export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2FAProps) {
+    const { t } = useTranslation();
     const { token } = useAuth();
     const [code, setCode] = useState<string[]>(Array(6).fill(''));
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -144,20 +146,20 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
             >
 
                 <h1 className="m-2 text-2xl text-center text-white font-bold text-shadow-blue-600 text-shadow-lg">
-                    {mode === 'enable' ? 'Enable two-factor authentication' : 'Disable two-factor authentication'}
+                    {mode === 'enable' ? t('twoFA.enableTitle') : t('twoFA.disableTitle')}
                 </h1>
 
                 {mode === 'enable' && (
                     <>
                         <p className="m-2 text-center text-white text-l">
-                            Scan the QR code below
+                            {t('twoFA.scanQR')}
                         </p>
                         {qrUri && <img src={qrUri} alt="2FA QR code" className="mx-auto my-2" />}
                     </>
                 )}
 
                 <p className="m-2 text-center text-white text-l">
-                    Enter the code from your two-factor authenticator app
+                    {t('twoFA.enterCode')}
                 </p>
 
                 <div className="mb-2 w-full">
@@ -192,7 +194,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
                     disabled={isLoading}
                     className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600"
                 >
-                    {isLoading ? 'Loading...' : mode === 'enable' ? 'Enable 2FA' : 'Disable 2FA'}
+                    {isLoading ? 'Loading...' : mode === 'enable' ? t('twoFA.enableButton') : t('twoFA.disableButton')}
                 </button>
 
                 <button
@@ -200,7 +202,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
                     onClick={onClose}
                     className="button-custom bg-red-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600"
                 >
-                    Cancel
+                    {t('common.cancel')}
                 </button>
 
             </form>
