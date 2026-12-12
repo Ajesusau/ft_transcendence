@@ -40,6 +40,14 @@ class GlobalExceptionHandler {
         ));
     }
 
+    @ExceptionHandler(InvalidFileException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidFile(InvalidFileException ex) {
+        return ResponseEntity.badRequest().body(Map.of(
+                "error", "INVALID_FILE",
+                "message", ex.getMessage()
+        ));
+    }
+
 	@ExceptionHandler(FileNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleUserAlreadyExists(FileNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(

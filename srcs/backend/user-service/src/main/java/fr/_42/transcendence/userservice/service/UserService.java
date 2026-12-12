@@ -3,10 +3,7 @@ package fr._42.transcendence.userservice.service;
 import fr._42.transcendence.userservice.dto.UserDTO;
 import fr._42.transcendence.userservice.dto.UserProfileRequest;
 import fr._42.transcendence.userservice.entity.User;
-import fr._42.transcendence.userservice.exception.FileNotFoundException;
-import fr._42.transcendence.userservice.exception.FileUploadFailedException;
-import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
-import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
+import fr._42.transcendence.userservice.exception.*;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import fr._42.transcendence.userservice.dto.UserProfileResponse;
 
@@ -20,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.io.IOException;
+import java.util.Set;
 
 @Service
 public class UserService {
@@ -31,9 +29,9 @@ public class UserService {
     }
 
 	public String saveImgAvatar(Long userId, MultipartFile file) {
+		validateAvatarFile(file);
 		try {
-			String original = file.getOriginalFilename();
-			String extension = original.substring(original.lastIndexOf("."));
+			String extension = extensionFromContentType(file.getContentType());
 			return storeAvatar(userId, file.getBytes(), extension);
 		} catch (IOException ex) {
 			throw new FileUploadFailedException("We can not save avatar image please try again");
@@ -55,13 +53,18 @@ public class UserService {
 
 		user.setAvatarUrl(solveRoute.toString());
 		userRepository.save(user);
-		return solveRoute.toString();
+		return resolveAvatarUrl(user);
 	}
 
 	public byte[] getImgAvatar(Long userId)
 	{
 		User	user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+
+		if (user.getAvatarUrl() == null || user.getAvatarUrl().isBlank()) {
+			throw new FileNotFoundException("Avatar image not found");
+		}
+
 		try {
 			Path	rutaArchivo = Path.of(user.getAvatarUrl());
 			return Files.readAllBytes(rutaArchivo);
@@ -80,15 +83,12 @@ public class UserService {
 	{
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
-		String	avatar = null;
-		if (user.getAvatarUrl() != null){
-			avatar = "user/avatar";
-		}
+
         return new UserProfileResponse(
                 user.getName(),
                 user.getUsername(),
                 user.getEmail(),
-				avatar,
+				resolveAvatarUrl(user),
                 user.isTwoFactorEnabled()
         );
 	}
@@ -97,7 +97,7 @@ public class UserService {
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 		if (!userRequest.name().equals(user.getName())){
-			user.setName(userRequest.username());
+			user.setName(userRequest.name());
 		}
 		if(!userRequest.username().equals(user.getUsername())){
 			if(userRepository.existsByUsername(userRequest.username())){
@@ -112,13 +112,7 @@ public class UserService {
 			user.setEmail(userRequest.email());
 		}
 		userRepository.save(user);
-		return new UserProfileResponse(
-				user.getName(),
-				user.getUsername(),
-				user.getEmail(),
-				user.getAvatarUrl(),
-				user.isTwoFactorEnabled()
-		);
+		return getUserData(userId);
 	}
 
     public User addUser (UserDTO userDTO){
@@ -145,4 +139,30 @@ public class UserService {
         return userRepository.findByEmail(email);
     }
 
+	private void validateAvatarFile(MultipartFile file) {
+		if (file == null || file.isEmpty()) {
+			throw new InvalidFileException("Debes enviar una imagen");
+		}
+		String contentType = file.getContentType();
+		if (contentType == null || !Set.of("image/jpeg", "image/png", "image/webp").contains(contentType)) {
+			throw new InvalidFileException("Solo se permiten imágenes JPEG, PNG o WebP");
+		}
+	}
+
+	private String extensionFromContentType(String contentType) {
+		return switch (contentType) {
+			case "image/jpeg" -> ".jpg";
+			case "image/png" -> ".png";
+			case "image/webp" -> ".webp";
+			default -> throw new InvalidFileException("Solo se permiten imágenes JPEG, PNG o WebP");
+		};
+	}
+
+	private String resolveAvatarUrl(User user){
+		String	avatar = null;
+		if (user.getAvatarUrl() != null){
+			avatar = "user/"+ user.getId() +"/avatar";
+		}
+		return avatar;
+	}
 }

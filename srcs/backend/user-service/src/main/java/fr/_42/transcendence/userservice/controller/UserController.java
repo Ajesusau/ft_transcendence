@@ -9,7 +9,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 
-import javax.swing.*;
 import java.security.Principal;
 
 @RestController
@@ -38,10 +37,9 @@ class UserController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(route);
 	}
 
-	@GetMapping("/avatar")
-	public ResponseEntity<byte[]>	getImgAvatar(Principal principal) {
-		Long userId = Long.parseLong(principal.getName());
-		byte[] photo = userService.getImgAvatar(userId);
+	@GetMapping("{id}/avatar")
+	public ResponseEntity<byte[]>	getImgAvatar(@PathVariable Long id) {
+		byte[] photo = userService.getImgAvatar(id);
 
 		return ResponseEntity.ok()
 			.contentType(org.springframework.http.MediaType.IMAGE_JPEG)
