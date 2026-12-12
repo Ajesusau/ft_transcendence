@@ -48,20 +48,20 @@ export default function HomePage() {
                     />
                 </div>
 
-                {/* Torunaments */}
+                {/* Tournaments */}
                 <button
                     type="button"
                     onClick={() => setOpenPanel('tournaments')}
                     className="cursor-pointer hover:opacity-50 transition-opacity"
                 >
                     <img
-                        src="../../public/pelota3d.gif"
-                        className="w-40 h-28 object-cover rounded-lg border-2 border-lime-600/60 shadow-lg"
+                        src="../../public/cancha.avif"
+                        className="w-60 h-30 object-cover rounded-lg border-none shadow-lg"
                     />
                 </button>
             </div>
 
-            {/* Botón chat (solo móvil) */}
+            {/* Chat */}
             <button
                 type="button"
                 onClick={() => setOpenPanel('chat')}
@@ -76,13 +76,13 @@ export default function HomePage() {
                     onClick={closePanel}
                 >
                     <div
-                        className="relative w-full max-w-md max-h-[80vh] overflow-auto bg-neutral-900 border border-lime-600/50 rounded-xl shadow-2xl p-4"
+                        className="relative w-full max-w-md max-h-[80vh] overflow-auto bg-[#AFCEFA]/50 border-none rounded-xl p-4"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <button
                             type="button"
                             onClick={closePanel}
-                            className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center text-gray-300 hover:text-lime-400 text-xl font-bold cursor-pointer"
+                            className="absolute top-3 right-3 w-5 h-5 flex items-center justify-center text-[#0059E4] text-xl font-bold cursor-pointer"
                             aria-label="Cerrar"
                         >
                             ×
@@ -95,12 +95,6 @@ export default function HomePage() {
                     </div>
                 </div>
             )}
-
-
-
-
-
-
 
         </main>
 

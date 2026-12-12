@@ -1,13 +1,90 @@
-//import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 //import { useNavigate } from 'react-router-dom';
-//import {useTranslation} from "react-i18next";
+import { useAuth } from '../hooks/useAuth';
+import {useTranslation} from "react-i18next";
+
+type Tournament = {
+    id: number;
+    name: string;
+    description: string;
+    inscriptionEventTime: string;
+    initEventTime: string;
+    capacity: number;
+    maxCapacity: number;
+};
 
 function TournamentPanel(){
+    const { t } = useTranslation();
+    const { token } = useAuth();
+    const [tournaments, setTournaments] = useState<Tournament[]>([]);
+    const [errorMessage, setErrorMessage] = useState<string>('');
+    const [isLoading, setIsLoading] = useState<boolean>(true);
 
+    useEffect(() => {
+        async function loadTournaments() {
+            try {
+                if (token) {
+                    const response = await fetch('/social/inscription/list', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                        },
+                    });
+                    if (!response.ok) {
+                        throw new Error('Loading error');
+                    }
+                    const data: Tournament[] = await response.json();
+                    setTournaments(data);
+                }
+                else {
+                    setIsLoading(false);
+                    throw new Error('Unathorized');
+                }
+            }
+            catch (error) {
+                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            }
+            finally {
+                setIsLoading(false);
+            }
+        }
+        loadTournaments();
+    }, [token]);
 
     return (
-        <div className="border border-red-800">
-            aaaaaaaaaaaaaaaaaaaa
+        <div className="p-2 flex flex-1 flex-col items-center justify-center font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
+            <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/40 text-shadow-lg">
+                {t('tournament-list.active')}
+            </div>
+
+            {isLoading &&
+                <p className="m-2 text-sm text-[#0059E4] text-center">
+                    {t('common.loading')}
+                </p>
+            }
+
+            {errorMessage && (
+                <p className="m-2 text-sm text-red-500 text-center">
+                    {errorMessage}
+                </p>
+            )}
+
+            <ul className="w-full px-3 pb-3 space-y-1 overflow-y-auto max-h-[50vh]">
+                {tournaments.map((tournament) => (
+                    <li
+                        key={tournament.id}
+                        className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
+                    >
+                        <span className="font-semibold">
+                            {tournament.name}
+                        </span>
+                        <span className="text-xs ml-2 opacity-70">
+                            {tournament.initEventTime}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+
         </div>
     );
 }

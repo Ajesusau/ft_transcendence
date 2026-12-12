@@ -44,5 +44,9 @@
   "settingsDropdown": {
     "editProfile": "Edit Profile",
     "logout": "Log Out"
+  },
+  "tournament-list": {
+    "title": "Tournaments",
+    "active": "Active Tournaments"
   }
 }
