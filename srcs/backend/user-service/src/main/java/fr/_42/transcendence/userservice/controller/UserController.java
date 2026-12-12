@@ -1,5 +1,6 @@
 package fr._42.transcendence.userservice.controller;
 
+import fr._42.transcendence.userservice.dto.ChangeUserPasswordRequest;
 import fr._42.transcendence.userservice.dto.UserProfileRequest;
 import fr._42.transcendence.userservice.dto.UserDataResponse;
 import fr._42.transcendence.userservice.dto.UserProfileResponse;
@@ -58,5 +59,12 @@ class UserController {
 	public ResponseEntity<UserProfileResponse>	getUserProfile(@PathVariable Long id){
 		UserProfileResponse userData = userService.getUserProfile(id);
 		return ResponseEntity.ok(userData);
+	}
+
+	@PatchMapping("changePassword")
+	public ResponseEntity.HeadersBuilder<?> changeUserPassword(Principal principal, @Valid @RequestBody ChangeUserPasswordRequest changeUserPasswordRequest){
+		Long userId = Long.parseLong(principal.getName());
+		userService.changeUserPassword(userId, changeUserPasswordRequest);
+		return ResponseEntity.noContent();
 	}
 }

@@ -1,13 +1,11 @@
 package fr._42.transcendence.userservice.service;
 
-import fr._42.transcendence.userservice.dto.UserDTO;
-import fr._42.transcendence.userservice.dto.UserProfileRequest;
-import fr._42.transcendence.userservice.dto.UserProfileResponse;
+import fr._42.transcendence.userservice.dto.*;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.*;
 import fr._42.transcendence.userservice.repository.UserRepository;
-import fr._42.transcendence.userservice.dto.UserDataResponse;
-
+import io.netty.handler.ipfilter.IpFilterRule;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,9 +22,11 @@ import java.util.Set;
 public class UserService {
 
     private final UserRepository userRepository;
+	private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository){
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder){
         this.userRepository = userRepository;
+		this.passwordEncoder = passwordEncoder;
     }
 
 	public String saveImgAvatar(Long userId, MultipartFile file) {
@@ -142,6 +142,22 @@ public class UserService {
 				user.getUsername(),
 				resolveAvatarUrl(user)
 		);
+	}
+
+	public void changeUserPassword(Long userId, ChangeUserPasswordRequest passwordRequest){
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+        if (!passwordEncoder.matches(passwordRequest.currentPassword(), user.getPassword()))
+			throw new InvalidCredentialsException("Credenciales invalidas");
+		String passEncripted = passwordEncoder.encode(passwordRequest.newPassword());
+		UserDTO userDTO = new UserDTO(
+				user.getName(),
+				user.getEmail(),
+				user.getUsername(),
+				passEncripted,
+				null
+		);
+		addUser(userDTO);
 	}
 
     public boolean existsByUsername(String username) {
