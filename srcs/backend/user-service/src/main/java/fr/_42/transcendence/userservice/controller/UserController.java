@@ -45,9 +45,9 @@ class UserController {
 	}
 
 	@PatchMapping("me")
-	public ResponseEntity<UserDataResponse>    updateProfile(Principal principal, @Valid @RequestBody UserProfileRequest userProfileRequest){
+	public ResponseEntity<UserDataResponse>    updateProfile(Principal principal, @Valid @RequestBody UserUpdateRequest request){
 		Long userId = Long.parseLong(principal.getName());
-		UserDataResponse userData = userService.updateUserData(userId, userProfileRequest);
+		UserDataResponse userData = userService.updateUserData(userId, request);
 		return ResponseEntity.ok(userData);
 	}
 
@@ -58,9 +58,9 @@ class UserController {
 	}
 
 	@PatchMapping("changePassword")
-	public ResponseEntity<Void> changeUserPassword(Principal principal, @Valid @RequestBody ChangeUserPasswordRequest changeUserPasswordRequest){
+	public ResponseEntity<Void> changeUserPassword(Principal principal, @Valid @RequestBody ChangeUserPasswordRequest request){
 		Long userId = Long.parseLong(principal.getName());
-		userService.changeUserPassword(userId, changeUserPasswordRequest);
+		userService.changeUserPassword(userId, request);
 		return ResponseEntity.noContent().build();
 	}
 }

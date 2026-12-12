@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.UUID; // I use that import to generate ramdom names photos
 
 //File management java imports
@@ -57,8 +58,7 @@ public class UserService {
 		return resolveAvatarUrl(user);
 	}
 
-	public AvatarFileResponse getImgAvatar(Long userId)
-	{
+	public AvatarFileResponse getImgAvatar(Long userId) {
 		User	user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 
@@ -82,8 +82,7 @@ public class UserService {
 		}
 	}
 
-	public UserDataResponse getUserData(Long userId)
-	{
+	public UserDataResponse getUserData(Long userId) {
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 
@@ -96,23 +95,23 @@ public class UserService {
         );
 	}
 
-	public UserDataResponse updateUserData(Long userId, UserProfileRequest userRequest){
+	public UserDataResponse updateUserData(Long userId, UserUpdateRequest request){
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
-		if (!userRequest.name().equals(user.getName())){
-			user.setName(userRequest.name());
+		if (!request.name().equals(user.getName())){
+			user.setName(request.name());
 		}
-		if(!userRequest.username().equals(user.getUsername())){
-			if(userRepository.existsByUsername(userRequest.username())){
+		if(!request.username().equals(user.getUsername())){
+			if(userRepository.existsByUsername(request.username())){
 				throw new UserAlreadyExistsException("El nombre se usuario ya esta en uso");
 			}
-			user.setUsername(userRequest.username());
+			user.setUsername(request.username());
 		}
-		if(!userRequest.email().equals(user.getEmail())){
-			if(userRepository.existsByEmail(userRequest.email())){
+		if(!request.email().equals(user.getEmail())){
+			if(userRepository.existsByEmail(request.email())){
 				throw new UserAlreadyExistsException("El correo ya esta registrado");
 			}
-			user.setEmail(userRequest.email());
+			user.setEmail(request.email());
 		}
 		userRepository.save(user);
 		return getUserData(userId);
@@ -134,8 +133,7 @@ public class UserService {
         return user;
     }
 
-	public UserProfileResponse getUserProfile(Long userId)
-	{
+	public UserProfileResponse getUserProfile(Long userId) {
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 
@@ -146,16 +144,16 @@ public class UserService {
 		);
 	}
 
-	public void changeUserPassword(Long userId, ChangeUserPasswordRequest passwordRequest){
+	public void changeUserPassword(Long userId, ChangeUserPasswordRequest request){
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 		if (user.getPassword() != null) {
-			if (passwordRequest.currentPassword() == null
-					|| !passwordEncoder.matches(passwordRequest.currentPassword(), user.getPassword())) {
+			if (request.currentPassword() == null
+					|| !passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
 				throw new InvalidCredentialsException("Credenciales invalidas");
 			}
 		}
-		user.setPassword(passwordEncoder.encode(passwordRequest.newPassword()));
+		user.setPassword(passwordEncoder.encode(request.newPassword()));
 		userRepository.save(user);
 	}
 
@@ -166,6 +164,64 @@ public class UserService {
     public User findByEmail(String email){
         return userRepository.findByEmail(email);
     }
+
+	public List<AdminUserDataResponse>    adminGetUsers(){
+		return userRepository.findAll().stream()
+				.map(u -> adminGetUserData(u.getId()))
+				.toList();
+	}
+
+	public AdminUserDataResponse adminGetUserData(Long userId){
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+
+		return new AdminUserDataResponse(
+				user.getId(),
+				user.getName(),
+				user.getUsername(),
+				user.getEmail(),
+				resolveAvatarUrl(user),
+				user.isTwoFactorEnabled(),
+				user.isAdmin()
+		);
+	}
+
+	public AdminUserDataResponse adminUpdateUserData(Long adminId, Long userId, AdminUserUpdateRequest request){
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		if (!request.name().equals(user.getName())){
+			user.setName(request.name());
+		}
+		if(!request.username().equals(user.getUsername())){
+			if(userRepository.existsByUsername(request.username())){
+				throw new UserAlreadyExistsException("El nombre se usuario ya esta en uso");
+			}
+			user.setUsername(request.username());
+		}
+		if(!request.email().equals(user.getEmail())){
+			if(userRepository.existsByEmail(request.email())){
+				throw new UserAlreadyExistsException("El correo ya esta registrado");
+			}
+			user.setEmail(request.email());
+		}
+		if(request.admin() != user.isAdmin()) {
+			if (userId.equals(adminId)) {
+				throw new InvalidCredentialsException("No puedes eliminar permisos a tu usuario");
+			}
+			user.setAdmin(request.admin());
+		}
+		userRepository.save(user);
+		return adminGetUserData(userId);
+	}
+
+	public void adminDeleteUser(Long adminId, Long userId){
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		if (userId.equals(adminId)) {
+			throw new InvalidCredentialsException("No puedes eliminar tu usuario");
+		}
+		userRepository.deleteById(user.getId());
+	}
 
 	private void validateAvatarFile(MultipartFile file) {
 		if (file == null || file.isEmpty()) {
