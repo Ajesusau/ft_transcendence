@@ -4,7 +4,7 @@ import fr._42.transcendence.userservice.dto.*;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.*;
 import fr._42.transcendence.userservice.repository.UserRepository;
-import io.netty.handler.ipfilter.IpFilterRule;
+import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -57,7 +57,7 @@ public class UserService {
 		return resolveAvatarUrl(user);
 	}
 
-	public byte[] getImgAvatar(Long userId)
+	public AvatarFileResponse getImgAvatar(Long userId)
 	{
 		User	user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
@@ -67,8 +67,10 @@ public class UserService {
 		}
 
 		try {
-			Path	rutaArchivo = Path.of(user.getAvatarUrl());
-			return Files.readAllBytes(rutaArchivo);
+			Path	avatarUrl = Path.of(user.getAvatarUrl());
+			byte[] bytes = Files.readAllBytes(avatarUrl);
+			MediaType mediaType = mediaTypeFromPath(avatarUrl);
+			return new AvatarFileResponse(bytes, mediaType);
 		}
 		catch(NoSuchFileException ex)
 		{
@@ -147,17 +149,14 @@ public class UserService {
 	public void changeUserPassword(Long userId, ChangeUserPasswordRequest passwordRequest){
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
-        if (!passwordEncoder.matches(passwordRequest.currentPassword(), user.getPassword()))
-			throw new InvalidCredentialsException("Credenciales invalidas");
-		String passEncripted = passwordEncoder.encode(passwordRequest.newPassword());
-		UserDTO userDTO = new UserDTO(
-				user.getName(),
-				user.getEmail(),
-				user.getUsername(),
-				passEncripted,
-				null
-		);
-		addUser(userDTO);
+		if (user.getPassword() != null) {
+			if (passwordRequest.currentPassword() == null
+					|| !passwordEncoder.matches(passwordRequest.currentPassword(), user.getPassword())) {
+				throw new InvalidCredentialsException("Credenciales invalidas");
+			}
+		}
+		user.setPassword(passwordEncoder.encode(passwordRequest.newPassword()));
+		userRepository.save(user);
 	}
 
     public boolean existsByUsername(String username) {
@@ -185,6 +184,14 @@ public class UserService {
 			case "image/webp" -> ".webp";
 			default -> throw new InvalidFileException("Solo se permiten imágenes JPEG, PNG o WebP");
 		};
+	}
+
+	private MediaType mediaTypeFromPath(Path path) {
+		String name = path.getFileName().toString().toLowerCase();
+		if (name.endsWith(".png"))  return MediaType.IMAGE_PNG;
+		if (name.endsWith(".webp")) return MediaType.parseMediaType("image/webp");
+		if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return MediaType.IMAGE_JPEG;
+		throw new InvalidFileException("Formato de avatar no soportado");
 	}
 
 	private String resolveAvatarUrl(User user){

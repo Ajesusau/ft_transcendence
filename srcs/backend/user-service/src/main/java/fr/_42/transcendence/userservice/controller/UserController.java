@@ -1,9 +1,6 @@
 package fr._42.transcendence.userservice.controller;
 
-import fr._42.transcendence.userservice.dto.ChangeUserPasswordRequest;
-import fr._42.transcendence.userservice.dto.UserProfileRequest;
-import fr._42.transcendence.userservice.dto.UserDataResponse;
-import fr._42.transcendence.userservice.dto.UserProfileResponse;
+import fr._42.transcendence.userservice.dto.*;
 import fr._42.transcendence.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -41,11 +38,10 @@ class UserController {
 
 	@GetMapping("{id}/avatar")
 	public ResponseEntity<byte[]>	getImgAvatar(@PathVariable Long id) {
-		byte[] photo = userService.getImgAvatar(id);
-
+		AvatarFileResponse avatar = userService.getImgAvatar(id);
 		return ResponseEntity.ok()
-			.contentType(org.springframework.http.MediaType.IMAGE_JPEG)
-			.body(photo);
+				.contentType(avatar.mediaType())
+				.body(avatar.bytes());
 	}
 
 	@PatchMapping("me")
@@ -62,9 +58,9 @@ class UserController {
 	}
 
 	@PatchMapping("changePassword")
-	public ResponseEntity.HeadersBuilder<?> changeUserPassword(Principal principal, @Valid @RequestBody ChangeUserPasswordRequest changeUserPasswordRequest){
+	public ResponseEntity<Void> changeUserPassword(Principal principal, @Valid @RequestBody ChangeUserPasswordRequest changeUserPasswordRequest){
 		Long userId = Long.parseLong(principal.getName());
 		userService.changeUserPassword(userId, changeUserPasswordRequest);
-		return ResponseEntity.noContent();
+		return ResponseEntity.noContent().build();
 	}
 }
