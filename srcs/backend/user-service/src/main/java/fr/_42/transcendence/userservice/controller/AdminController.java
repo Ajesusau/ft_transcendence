@@ -44,4 +44,10 @@ public class AdminController {
         userService.adminDeleteUser(adminId, id);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/users/{id}/avatar")
+    public ResponseEntity<Void> deleteAvatar(@PathVariable Long id){
+        userService.deleteAvatarFile(id);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -63,4 +63,11 @@ class UserController {
 		userService.changeUserPassword(userId, request);
 		return ResponseEntity.noContent().build();
 	}
+
+	@DeleteMapping("/avatar")
+	public ResponseEntity<Void> deleteAvatar(Principal principal){
+		Long userId = Long.parseLong(principal.getName());
+		userService.deleteAvatarFile(userId);
+		return ResponseEntity.noContent().build();
+	}
 }

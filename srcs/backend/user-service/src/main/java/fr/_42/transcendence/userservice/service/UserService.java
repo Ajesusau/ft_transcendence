@@ -52,7 +52,12 @@ public class UserService {
 		} catch (IOException ex) {
 			throw new FileUploadFailedException("We can not save avatar image please try again");
 		}
-
+		String oldUrl = user.getAvatarUrl();
+		if (oldUrl != null && !oldUrl.isBlank()) {
+			try {
+				Files.deleteIfExists(Path.of(oldUrl));
+			} catch (IOException ignored) { }
+		}
 		user.setAvatarUrl(solveRoute.toString());
 		userRepository.save(user);
 		return resolveAvatarUrl(user);
@@ -80,6 +85,23 @@ public class UserService {
 		{
 			throw new FileUploadFailedException("We can not save avatar image please try again");
 		}
+	}
+
+	public void deleteAvatarFile(Long userId) {
+		User	user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		String avatarUrl = user.getAvatarUrl();
+		if (avatarUrl == null || avatarUrl.isBlank()) {
+			return;
+		}
+
+		try {
+			Files.deleteIfExists(Path.of(avatarUrl));
+		} catch (IOException ex) {
+			throw new FileUploadFailedException("We can not delete avatar image please try again");
+		}
+		user.setAvatarUrl(null);
+		userRepository.save(user);
 	}
 
 	public UserDataResponse getUserData(Long userId) {
@@ -167,7 +189,7 @@ public class UserService {
 
 	public List<AdminUserDataResponse>    adminGetUsers(){
 		return userRepository.findAll().stream()
-				.map(u -> adminGetUserData(u.getId()))
+				.map(this::toAdminUserDataResponse)
 				.toList();
 	}
 
@@ -175,15 +197,7 @@ public class UserService {
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 
-		return new AdminUserDataResponse(
-				user.getId(),
-				user.getName(),
-				user.getUsername(),
-				user.getEmail(),
-				resolveAvatarUrl(user),
-				user.isTwoFactorEnabled(),
-				user.isAdmin()
-		);
+		return toAdminUserDataResponse(user);
 	}
 
 	public AdminUserDataResponse adminUpdateUserData(Long adminId, Long userId, AdminUserUpdateRequest request){
@@ -206,7 +220,7 @@ public class UserService {
 		}
 		if(request.admin() != user.isAdmin()) {
 			if (userId.equals(adminId)) {
-				throw new InvalidCredentialsException("No puedes eliminar permisos a tu usuario");
+				throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
 			}
 			user.setAdmin(request.admin());
 		}
@@ -218,9 +232,22 @@ public class UserService {
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 		if (userId.equals(adminId)) {
-			throw new InvalidCredentialsException("No puedes eliminar tu usuario");
+			throw new ForbiddenOperationException("No puedes eliminar tu usuario");
 		}
+		deleteAvatarFile(user.getId());
 		userRepository.deleteById(user.getId());
+	}
+
+	private AdminUserDataResponse toAdminUserDataResponse(User user) {
+		return new AdminUserDataResponse(
+				user.getId(),
+				user.getName(),
+				user.getUsername(),
+				user.getEmail(),
+				resolveAvatarUrl(user),
+				user.isTwoFactorEnabled(),
+				user.isAdmin()
+		);
 	}
 
 	private void validateAvatarFile(MultipartFile file) {
