@@ -1,6 +1,7 @@
 package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.UserProfileRequest;
+import fr._42.transcendence.userservice.dto.UserDataResponse;
 import fr._42.transcendence.userservice.dto.UserProfileResponse;
 import fr._42.transcendence.userservice.service.UserService;
 import jakarta.validation.Valid;
@@ -23,10 +24,10 @@ class UserController {
 	}
 	
 	@GetMapping("/me")
-	public ResponseEntity<UserProfileResponse>	getUserData(Principal principal)
+	public ResponseEntity<UserDataResponse> getUserData(Principal principal)
 	{
 		Long userId = Long.parseLong(principal.getName());
-		UserProfileResponse userData = userService.getUserData(userId);
+		UserDataResponse userData = userService.getUserData(userId);
 		return ResponseEntity.ok(userData);
 	}
 
@@ -47,9 +48,15 @@ class UserController {
 	}
 
 	@PatchMapping("me")
-	public ResponseEntity<UserProfileResponse>    updateProfile(Principal principal, @Valid @RequestBody UserProfileRequest userProfileRequest){
+	public ResponseEntity<UserDataResponse>    updateProfile(Principal principal, @Valid @RequestBody UserProfileRequest userProfileRequest){
 		Long userId = Long.parseLong(principal.getName());
-		UserProfileResponse userData = userService.updateUserData(userId, userProfileRequest);
+		UserDataResponse userData = userService.updateUserData(userId, userProfileRequest);
+		return ResponseEntity.ok(userData);
+	}
+
+	@GetMapping("{id}")
+	public ResponseEntity<UserProfileResponse>	getUserProfile(@PathVariable Long id){
+		UserProfileResponse userData = userService.getUserProfile(id);
 		return ResponseEntity.ok(userData);
 	}
 }

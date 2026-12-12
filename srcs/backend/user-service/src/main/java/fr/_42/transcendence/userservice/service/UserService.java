@@ -2,10 +2,11 @@ package fr._42.transcendence.userservice.service;
 
 import fr._42.transcendence.userservice.dto.UserDTO;
 import fr._42.transcendence.userservice.dto.UserProfileRequest;
+import fr._42.transcendence.userservice.dto.UserProfileResponse;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.*;
 import fr._42.transcendence.userservice.repository.UserRepository;
-import fr._42.transcendence.userservice.dto.UserProfileResponse;
+import fr._42.transcendence.userservice.dto.UserDataResponse;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -79,12 +80,12 @@ public class UserService {
 		}
 	}
 
-	public UserProfileResponse getUserData(Long userId)
+	public UserDataResponse getUserData(Long userId)
 	{
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 
-        return new UserProfileResponse(
+        return new UserDataResponse(
                 user.getName(),
                 user.getUsername(),
                 user.getEmail(),
@@ -93,7 +94,7 @@ public class UserService {
         );
 	}
 
-	public UserProfileResponse updateUserData(Long userId, UserProfileRequest userRequest){
+	public UserDataResponse updateUserData(Long userId, UserProfileRequest userRequest){
 		User    user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 		if (!userRequest.name().equals(user.getName())){
@@ -130,6 +131,18 @@ public class UserService {
         userRepository.save(user);
         return user;
     }
+
+	public UserProfileResponse getUserProfile(Long userId)
+	{
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+
+		return new UserProfileResponse(
+				user.getName(),
+				user.getUsername(),
+				resolveAvatarUrl(user)
+		);
+	}
 
     public boolean existsByUsername(String username) {
         return userRepository.existsByUsername(username);
