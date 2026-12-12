@@ -51,11 +51,16 @@ public class AuthService {
     }
 
     public LoginResponse loginUser(User user){
+        String token;
         if(user.isTwoFactorEnabled()){
-            String token = jwtUtils.generateJwToken(user.getId(), "2FA");
+            token = jwtUtils.generateJwToken(user.getId(), "2FA");
             return new LoginResponse("2FA_REQUIRED", token, "Introduce tu código de 6 dígitos");
         } else {
-            String token = jwtUtils.generateJwToken(user.getId(), "USER");
+            if (user.isAdmin()) {
+                token = jwtUtils.generateJwToken(user.getId(), "ADMIN");
+            } else {
+                token = jwtUtils.generateJwToken(user.getId(), "USER");
+            }
             return new LoginResponse("COMPLETED", token, "Logueado correctamente");
         }
     }
@@ -66,7 +71,12 @@ public class AuthService {
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
         if (!twoFactorService.fac2Verify(secret, code))
             throw new InvalidCredentialsException("2fa no valido");
-        String token = jwtUtils.generateJwToken(user.getId(), "USER");
+        String token;
+        if (user.isAdmin()) {
+            token = jwtUtils.generateJwToken(user.getId(), "ADMIN");
+        } else {
+            token = jwtUtils.generateJwToken(user.getId(), "USER");
+        }
         return new LoginResponse("COMPLETED", token, "Logueado correctamente");
     }
 
