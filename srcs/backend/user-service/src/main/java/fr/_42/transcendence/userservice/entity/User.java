@@ -32,10 +32,13 @@ public class User {
 
     @Column
     private String avatarUrl = null;
-
-    @Column(nullable = false)
+   
+	@Column(nullable = false)
     private boolean twoFactorEnabled = false;
 
     @Column
     private String twoFactorSecret;
+
+    @Column
+    private boolean admin = false;
 }

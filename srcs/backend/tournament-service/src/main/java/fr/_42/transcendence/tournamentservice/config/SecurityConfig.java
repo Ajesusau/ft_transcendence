@@ -31,7 +31,8 @@ class SecurityConfig {
                         })
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().hasRole("USER")
+                        .requestMatchers("/tournament/admin/**").hasRole("ADMIN")
+                        .anyRequest().hasAnyRole("USER", "ADMIN")
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
