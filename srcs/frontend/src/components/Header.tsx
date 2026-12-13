@@ -45,6 +45,15 @@ function Header() {
                     <button
                         ref={settingsButtonRef}
                         type="button"
+                        onClick={() => navigate('/tournaments')}
+                        className="m-2 font-semibold cursor-pointer hover:text-lime-400"
+                    >
+                        🎾 {t('common.tournaments')}
+                    </button>
+
+                    <button
+                        ref={settingsButtonRef}
+                        type="button"
                         onClick={() => setSettingsOpen(!settingsOpen)}
                         className={`m-2 font-semibold cursor-pointer ${settingsOpen ? 'text-lime-400' : 'hover:text-lime-400'}`}
                     >

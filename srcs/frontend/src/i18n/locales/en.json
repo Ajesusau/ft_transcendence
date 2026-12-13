@@ -5,7 +5,8 @@
     "email": "Email",
     "password": "Password",
     "loading": "Loading...",
-    "settings": "Settings"
+    "settings": "Settings",
+    "tournaments": "Tournaments"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
@@ -46,7 +47,6 @@
     "logout": "Log Out"
   },
   "tournament-list": {
-    "title": "Tournaments",
     "active": "Active Tournaments"
   }
 }
