@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 //import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
 
 type Tournament = {
     id: number;
@@ -15,7 +15,7 @@ type Tournament = {
 
 function TournamentPanel(){
     const { t } = useTranslation();
-    const { token } = useAuth();
+    const { token, logout } = useAuth();
     const [tournaments, setTournaments] = useState<Tournament[]>([]);
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -32,10 +32,12 @@ function TournamentPanel(){
                     });
                     if (!response.ok) {
                         setIsLoading(false);
-                        const errorData = await response.json();
+                        //const errorData = await response.json();
                         if (response.status == 401){
-                            throw new Error(errorData.message);
-                            //throw new Error('Unathorized');
+                            //throw new Error(errorData.message);
+                            throw new Error('Unathorized, token invalid or expired.');
+                            logout();
+                            return;
                         }
                         else{
                             //throw new Error(errorData.message);
@@ -48,6 +50,8 @@ function TournamentPanel(){
                 else {
                     setIsLoading(false);
                     throw new Error('Unathorized');
+                    logout();
+                    return;
                 }
             }
             catch (error) {

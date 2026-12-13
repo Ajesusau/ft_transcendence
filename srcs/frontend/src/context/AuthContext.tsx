@@ -1,10 +1,11 @@
 // Guarda el token, los datos del usuario y la función de logout
 
-import React, { createContext, useState } from 'react';
+import React, { createContext, useState, useEffect } from 'react';
 
 interface AuthContextType {
     token: string | null;
     isAuthenticated: boolean;
+    isCheckingAuth: boolean;
     login: (token: string) => void;
     logout: () => void;
 }
@@ -17,6 +18,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         () => localStorage.getItem('token')
     );
 
+    const [isCheckingAuth, setIsCheckingAuth] = useState<boolean>(
+        () => !!localStorage.getItem('token')
+    );
+
     const login = (newToken: string) => {
         localStorage.setItem('token', newToken);
         setToken(newToken);
@@ -26,6 +31,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem('token');
         setToken(null);
     };
+
+    useEffect(() => {
+        if (!token) {
+            setIsCheckingAuth(false);
+            return;
+        }
+
+        let cancelled = false;
+        setIsCheckingAuth(true);
+
+        fetch('/user/me', {
+            headers: {Authorization: `Bearer ${token}`},
+        })
+            .then((res) => {
+                if (!res.ok && (res.status === 401 || res.status === 403)) {
+                    if (!cancelled) logout();
+                }
+            })
+            .catch(() => {
+                // Opcional: si hay error de red no borras el token, o sí según prefieras
+            })
+            .finally(() => {
+                if (!cancelled) setIsCheckingAuth(false);
+            });
+    });
 
     return (
         <AuthContext.Provider value={{ token, isAuthenticated: !!token, login, logout }}>
