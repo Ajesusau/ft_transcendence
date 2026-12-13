@@ -92,7 +92,7 @@ public class OAuth42Service {
                         .body(byte[].class);
 
                 if (bytes != null && bytes.length > 0) {
-                    userService.storeAvatar(email, bytes, ".jpg");
+                    userService.storeAvatar(user.getId(), bytes, ".jpg");
                 }
             } catch (Exception e) {
             }
