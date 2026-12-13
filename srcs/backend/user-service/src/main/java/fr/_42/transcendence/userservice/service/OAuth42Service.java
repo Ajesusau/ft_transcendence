@@ -60,7 +60,6 @@ public class OAuth42Service {
     public User register42user(Map<String, Object> userData){
         String email = (String) userData.get("email");
         String username = (String) userData.get("login");
-        String avatarUrl = null;
 
         if(email == null || email.isBlank() || username == null || username.isBlank()){
             throw new IncompleteProfileException("Perfil de 42 incompleto");
@@ -68,6 +67,16 @@ public class OAuth42Service {
 
         username = generateUsernameAvailable(username);
 
+        UserDTO userDTO = new UserDTO(
+                (String) userData.get("usual_full_name"),
+                (String) userData.get("email"),
+                username,
+                null,
+                null
+        );
+        User user = userService.addUser(userDTO);
+
+        String avatarUrl = null;
         if (userData.get("image") instanceof Map<?, ?> imageMap) {
             if (imageMap.get("versions") instanceof Map<?, ?> versionsMap) {
                 if (versionsMap.get("micro") instanceof String url) {
@@ -75,14 +84,20 @@ public class OAuth42Service {
                 }
             }
         }
-        UserDTO userDTO = new UserDTO(
-                (String) userData.get("usual_full_name"),
-                (String) userData.get("email"),
-                username,
-                null,
-                avatarUrl
-        );
-        return userService.addUser(userDTO);
+        if (avatarUrl != null) {
+            try {
+                byte[] bytes = restClient.get()
+                        .uri(avatarUrl)
+                        .retrieve()
+                        .body(byte[].class);
+
+                if (bytes != null && bytes.length > 0) {
+                    userService.storeAvatar(user.getId(), bytes, ".jpg");
+                }
+            } catch (Exception e) {
+            }
+        }
+        return user;
     }
 
     private Map<String, Object> request42UserData(String accessToken){
