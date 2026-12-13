@@ -1,6 +1,7 @@
 package fr._42.transcendence.socialservice.config;
 
 import fr._42.transcendence.socialservice.service.TokenBlacklistService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,12 +31,13 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        try {
-            String token = extractToken(request);
+        String token = extractToken(request);
 
-            if (token != null) {
+        if (token != null) {
+            try {
                 if (blacklistService.isBlacklisted(token)) {
-                    throw new Exception("Token in blacklist");
+                    AuthErrors.unauthorized(response);
+                    return;
                 }
                 jwtUtils.validateJwtToken(token);
                 String userId = jwtUtils.getUserIdFromJwtToken(token);
@@ -48,16 +50,13 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(userId, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+            } catch (JwtException | IllegalArgumentException ex) {
+                AuthErrors.unauthorized(response);
+                return;
             }
-            filterChain.doFilter(request, response);
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.setCharacterEncoding("UTF-8");
-            response.getWriter().write("{\"error\": \"INVALID_CREDENTIALS\", \"message\": \"El token es inválido o ha expirado.\"}");
         }
+
+        filterChain.doFilter(request, response);
     }
 
     private String extractToken(HttpServletRequest request) {
