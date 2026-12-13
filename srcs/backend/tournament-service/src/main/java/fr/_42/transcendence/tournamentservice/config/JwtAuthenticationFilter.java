@@ -56,7 +56,7 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
-            response.getWriter().write("{\"error\": \"No autorizado\", \"mensaje\": \"El token es inválido o ha expirado.\"}");
+            response.getWriter().write("{\"error\": \"INVALID_CREDENTIALS\", \"message\": \"El token es inválido o ha expirado.\"}");
         }
     }
 

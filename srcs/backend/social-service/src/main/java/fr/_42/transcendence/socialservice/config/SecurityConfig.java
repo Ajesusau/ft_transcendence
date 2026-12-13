@@ -27,7 +27,7 @@ class SecurityConfig {
                             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                             response.setContentType("application/json");
                             response.setCharacterEncoding("UTF-8");
-                            response.getWriter().write("{\"error\": \"No autenticado\", \"mensaje\": \"Debes enviar un token de acceso válido.\"}");
+                            response.getWriter().write("{\"error\": \"INVALID_CREDENTIALS\", \"message\": \"El token es inválido o ha expirado.\"}");
                         })
                 )
                 .authorizeHttpRequests(auth -> auth
