@@ -29,12 +29,10 @@ class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exc -> exc
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                            response.setContentType("application/json");
-                            response.setCharacterEncoding("UTF-8");
-                            response.getWriter().write("{\"error\": \"INVALID_CREDENTIALS\", \"message\": \"El token es inválido o ha expirado.\"}");
-                        })
+                        .authenticationEntryPoint((request, response, authException) ->
+                                AuthErrors.unauthorized(response))
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                AuthErrors.forbidden(response))
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/user/auth/login", "/user/auth/register", "/user/auth/42/callback").permitAll()
