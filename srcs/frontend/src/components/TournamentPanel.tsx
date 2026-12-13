@@ -31,7 +31,16 @@ function TournamentPanel(){
                         },
                     });
                     if (!response.ok) {
-                        throw new Error('Loading error');
+                        setIsLoading(false);
+                        const errorData = await response.json();
+                        if (response.status == 401){
+                            throw new Error(errorData.message);
+                            //throw new Error('Unathorized');
+                        }
+                        else{
+                            //throw new Error(errorData.message);
+                            throw new Error('Loading error');
+                        }
                     }
                     const data: Tournament[] = await response.json();
                     setTournaments(data);

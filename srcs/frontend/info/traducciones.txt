@@ -16,3 +16,5 @@ Componentes traducidos:
 Componentes por traducir:
 - SettingsDropdown
 - InitButton -> No se usa, se eliminará
+
+ERRORES
