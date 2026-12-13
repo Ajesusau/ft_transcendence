@@ -14,7 +14,7 @@ import lombok.*;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @NotBlank
     private String name;
@@ -32,10 +32,13 @@ public class User {
 
     @Column
     private String avatarUrl = null;
-
-    @Column(nullable = false)
+   
+	@Column(nullable = false)
     private boolean twoFactorEnabled = false;
 
     @Column
     private String twoFactorSecret;
+
+    @Column
+    private boolean admin = false;
 }

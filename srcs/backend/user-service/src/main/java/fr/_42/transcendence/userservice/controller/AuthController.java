@@ -27,22 +27,23 @@ class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterRequest registerRequest){
-        authService.registerUser(registerRequest);
+    public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterRequest request){
+        authService.registerUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "mensaje", "Registrado correctamente"
         ));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> userLogin(@Valid @RequestBody LoginRequest loginRequest){
-        LoginResponse loguinResponse = authService.checkCredentials(loginRequest.email(), loginRequest.password());
+    public ResponseEntity<?> userLogin(@Valid @RequestBody LoginRequest request){
+        LoginResponse loguinResponse = authService.checkCredentials(request.email(), request.password());
         return ResponseEntity.ok(loguinResponse);
     }
 
     @PostMapping("/verify-2fa")
-    public ResponseEntity<?> userVerify2fa(Principal principal,@Valid  @RequestBody TwoFactorRequest twoFactorRequest){
-        LoginResponse loguinResponse = authService.loginVerify2fa(principal.getName(), twoFactorRequest.code());
+    public ResponseEntity<?> userVerify2fa(Principal principal,@Valid  @RequestBody TwoFactorRequest request){
+        Long userId = Long.parseLong(principal.getName());
+        LoginResponse loguinResponse = authService.loginVerify2fa(userId, request.code());
         return ResponseEntity.ok(loguinResponse);
     }
 

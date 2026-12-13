@@ -10,9 +10,9 @@ public interface TournamentUsersRepository extends JpaRepository<TournamentUsers
 
 	List<TournamentUsers> findByTournamentId(Long tournamentId);
 
-	List<TournamentUsers> findByUserEmail(String userEmail);
+	List<TournamentUsers> findByUserId(Long userId);
 
-	boolean existsByTournamentIdAndUserEmail(Long tournamentId, String userEmail);
+	boolean existsByTournamentIdAndUserId(Long tournamentId, Long userId);
 
-	Optional<TournamentUsers>	findByTournamentIdAndUserEmail(Long tournamentId, String userEmail);
+	Optional<TournamentUsers>	findByTournamentIdAndUserId(Long tournamentId, Long userId);
 }

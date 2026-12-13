@@ -1,30 +1,147 @@
 package fr._42.transcendence.userservice.service;
 
-import fr._42.transcendence.userservice.dto.UserDTO;
+import fr._42.transcendence.userservice.dto.*;
 import fr._42.transcendence.userservice.entity.User;
-import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
+import fr._42.transcendence.userservice.exception.*;
 import fr._42.transcendence.userservice.repository.UserRepository;
-
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.UUID; // I use that import to generate ramdom names photos
+
+//File management java imports
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.io.IOException;
+import java.util.Set;
 
 @Service
 public class UserService {
-    
+
     private final UserRepository userRepository;
+	private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository){
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder){
         this.userRepository = userRepository;
+		this.passwordEncoder = passwordEncoder;
     }
 
-    public List<User> findAllUser(){
-        return userRepository.findAll();
-    }
+	public String saveImgAvatar(Long userId, MultipartFile file) {
+		validateAvatarFile(file);
+		try {
+			String extension = extensionFromContentType(file.getContentType());
+			return storeAvatar(userId, file.getBytes(), extension);
+		} catch (IOException ex) {
+			throw new FileUploadFailedException("We can not save avatar image please try again");
+		}
+	}
+
+	public String storeAvatar(Long userId, byte[] bytes, String extension) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		Path route = Path.of("/uploads/avatarImg");
+		Path solveRoute = route.resolve(UUID.randomUUID() + extension);
+
+		try {
+			Files.createDirectories(route);
+			Files.write(solveRoute, bytes);
+		} catch (IOException ex) {
+			throw new FileUploadFailedException("We can not save avatar image please try again");
+		}
+		String oldUrl = user.getAvatarUrl();
+		if (oldUrl != null && !oldUrl.isBlank()) {
+			try {
+				Files.deleteIfExists(Path.of(oldUrl));
+			} catch (IOException ignored) { }
+		}
+		user.setAvatarUrl(solveRoute.toString());
+		userRepository.save(user);
+		return resolveAvatarUrl(user);
+	}
+
+	public AvatarFileResponse getImgAvatar(Long userId) {
+		User	user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+
+		if (user.getAvatarUrl() == null || user.getAvatarUrl().isBlank()) {
+			throw new FileNotFoundException("Avatar image not found");
+		}
+
+		try {
+			Path	avatarUrl = Path.of(user.getAvatarUrl());
+			byte[] bytes = Files.readAllBytes(avatarUrl);
+			MediaType mediaType = mediaTypeFromPath(avatarUrl);
+			return new AvatarFileResponse(bytes, mediaType);
+		}
+		catch(NoSuchFileException ex)
+		{
+			throw new FileNotFoundException("Avatar image not found");
+		}
+		catch(IOException ex)
+		{
+			throw new FileUploadFailedException("We can not save avatar image please try again");
+		}
+	}
+
+	public void deleteAvatarFile(Long userId) {
+		User	user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		String avatarUrl = user.getAvatarUrl();
+		if (avatarUrl == null || avatarUrl.isBlank()) {
+			return;
+		}
+
+		try {
+			Files.deleteIfExists(Path.of(avatarUrl));
+		} catch (IOException ex) {
+			throw new FileUploadFailedException("We can not delete avatar image please try again");
+		}
+		user.setAvatarUrl(null);
+		userRepository.save(user);
+	}
+
+	public UserDataResponse getUserData(Long userId) {
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+
+        return new UserDataResponse(
+                user.getName(),
+                user.getUsername(),
+                user.getEmail(),
+				resolveAvatarUrl(user),
+                user.isTwoFactorEnabled()
+        );
+	}
+
+	public UserDataResponse updateUserData(Long userId, UserUpdateRequest request){
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		if (!request.name().equals(user.getName())){
+			user.setName(request.name());
+		}
+		if(!request.username().equals(user.getUsername())){
+			if(userRepository.existsByUsername(request.username())){
+				throw new UserAlreadyExistsException("El nombre se usuario ya esta en uso");
+			}
+			user.setUsername(request.username());
+		}
+		if(!request.email().equals(user.getEmail())){
+			if(userRepository.existsByEmail(request.email())){
+				throw new UserAlreadyExistsException("El correo ya esta registrado");
+			}
+			user.setEmail(request.email());
+		}
+		userRepository.save(user);
+		return getUserData(userId);
+	}
 
     public User addUser (UserDTO userDTO){
         if(userRepository.existsByEmail(userDTO.email()))
-            throw new UserAlreadyExistsException("El correo ya está registrado.");
+            throw new UserAlreadyExistsException("El correo ya está registrado");
         if(userRepository.existsByUsername(userDTO.username())){
             throw new UserAlreadyExistsException("El nombre de usuario ya esta en uso");
         }
@@ -38,9 +155,29 @@ public class UserService {
         return user;
     }
 
-    public boolean existsByEmail(String email) {
-        return userRepository.existsByEmail(email);
-    }
+	public UserProfileResponse getUserProfile(Long userId) {
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+
+		return new UserProfileResponse(
+				user.getName(),
+				user.getUsername(),
+				resolveAvatarUrl(user)
+		);
+	}
+
+	public void changeUserPassword(Long userId, ChangeUserPasswordRequest request){
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		if (user.getPassword() != null) {
+			if (request.currentPassword() == null
+					|| !passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+				throw new InvalidCredentialsException("Credenciales invalidas");
+			}
+		}
+		user.setPassword(passwordEncoder.encode(request.newPassword()));
+		userRepository.save(user);
+	}
 
     public boolean existsByUsername(String username) {
         return userRepository.existsByUsername(username);
@@ -50,4 +187,101 @@ public class UserService {
         return userRepository.findByEmail(email);
     }
 
+	public List<AdminUserDataResponse>    adminGetUsers(){
+		return userRepository.findAll().stream()
+				.map(this::toAdminUserDataResponse)
+				.toList();
+	}
+
+	public AdminUserDataResponse adminGetUserData(Long userId){
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+
+		return toAdminUserDataResponse(user);
+	}
+
+	public AdminUserDataResponse adminUpdateUserData(Long adminId, Long userId, AdminUserUpdateRequest request){
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		if (!request.name().equals(user.getName())){
+			user.setName(request.name());
+		}
+		if(!request.username().equals(user.getUsername())){
+			if(userRepository.existsByUsername(request.username())){
+				throw new UserAlreadyExistsException("El nombre se usuario ya esta en uso");
+			}
+			user.setUsername(request.username());
+		}
+		if(!request.email().equals(user.getEmail())){
+			if(userRepository.existsByEmail(request.email())){
+				throw new UserAlreadyExistsException("El correo ya esta registrado");
+			}
+			user.setEmail(request.email());
+		}
+		if(request.admin() != user.isAdmin()) {
+			if (userId.equals(adminId)) {
+				throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
+			}
+			user.setAdmin(request.admin());
+		}
+		userRepository.save(user);
+		return adminGetUserData(userId);
+	}
+
+	public void adminDeleteUser(Long adminId, Long userId){
+		User    user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		if (userId.equals(adminId)) {
+			throw new ForbiddenOperationException("No puedes eliminar tu usuario");
+		}
+		deleteAvatarFile(user.getId());
+		userRepository.deleteById(user.getId());
+	}
+
+	private AdminUserDataResponse toAdminUserDataResponse(User user) {
+		return new AdminUserDataResponse(
+				user.getId(),
+				user.getName(),
+				user.getUsername(),
+				user.getEmail(),
+				resolveAvatarUrl(user),
+				user.isTwoFactorEnabled(),
+				user.isAdmin()
+		);
+	}
+
+	private void validateAvatarFile(MultipartFile file) {
+		if (file == null || file.isEmpty()) {
+			throw new InvalidFileException("Debes enviar una imagen");
+		}
+		String contentType = file.getContentType();
+		if (contentType == null || !Set.of("image/jpeg", "image/png", "image/webp").contains(contentType)) {
+			throw new InvalidFileException("Solo se permiten imágenes JPEG, PNG o WebP");
+		}
+	}
+
+	private String extensionFromContentType(String contentType) {
+		return switch (contentType) {
+			case "image/jpeg" -> ".jpg";
+			case "image/png" -> ".png";
+			case "image/webp" -> ".webp";
+			default -> throw new InvalidFileException("Solo se permiten imágenes JPEG, PNG o WebP");
+		};
+	}
+
+	private MediaType mediaTypeFromPath(Path path) {
+		String name = path.getFileName().toString().toLowerCase();
+		if (name.endsWith(".png"))  return MediaType.IMAGE_PNG;
+		if (name.endsWith(".webp")) return MediaType.parseMediaType("image/webp");
+		if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return MediaType.IMAGE_JPEG;
+		throw new InvalidFileException("Formato de avatar no soportado");
+	}
+
+	private String resolveAvatarUrl(User user){
+		String	avatar = null;
+		if (user.getAvatarUrl() != null){
+			avatar = "user/"+ user.getId() +"/avatar";
+		}
+		return avatar;
+	}
 }

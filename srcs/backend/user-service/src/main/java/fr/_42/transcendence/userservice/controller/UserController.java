@@ -1,24 +1,73 @@
 package fr._42.transcendence.userservice.controller;
 
-import fr._42.transcendence.userservice.entity.User;
+import fr._42.transcendence.userservice.dto.*;
 import fr._42.transcendence.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 
-import java.util.List;
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/user")
 class UserController {
 
-    
-    private final UserService userService;
+	
+	private final UserService userService;
 
-    public UserController(UserService userService){
-        this.userService = userService;
-    }
+	public UserController(UserService userService){
+		this.userService = userService;
+	}
+	
+	@GetMapping("/me")
+	public ResponseEntity<UserDataResponse> getUserData(Principal principal)
+	{
+		Long userId = Long.parseLong(principal.getName());
+		UserDataResponse userData = userService.getUserData(userId);
+		return ResponseEntity.ok(userData);
+	}
 
-    @GetMapping("/getUsers")
-    public List<User> findAllUser() {
-        return userService.findAllUser();
-    }
+	@PostMapping("/avatar")
+	public ResponseEntity<?>	saveImgAvatar(Principal principal, @RequestParam("file") MultipartFile	file) {
+		Long userId = Long.parseLong(principal.getName());
+		String	route = userService.saveImgAvatar(userId, file);
+		return ResponseEntity.status(HttpStatus.CREATED).body(route);
+	}
+
+	@GetMapping("{id}/avatar")
+	public ResponseEntity<byte[]>	getImgAvatar(@PathVariable Long id) {
+		AvatarFileResponse avatar = userService.getImgAvatar(id);
+		return ResponseEntity.ok()
+				.contentType(avatar.mediaType())
+				.body(avatar.bytes());
+	}
+
+	@PatchMapping("me")
+	public ResponseEntity<UserDataResponse>    updateProfile(Principal principal, @Valid @RequestBody UserUpdateRequest request){
+		Long userId = Long.parseLong(principal.getName());
+		UserDataResponse userData = userService.updateUserData(userId, request);
+		return ResponseEntity.ok(userData);
+	}
+
+	@GetMapping("{id}")
+	public ResponseEntity<UserProfileResponse>	getUserProfile(@PathVariable Long id){
+		UserProfileResponse userData = userService.getUserProfile(id);
+		return ResponseEntity.ok(userData);
+	}
+
+	@PatchMapping("changePassword")
+	public ResponseEntity<Void> changeUserPassword(Principal principal, @Valid @RequestBody ChangeUserPasswordRequest request){
+		Long userId = Long.parseLong(principal.getName());
+		userService.changeUserPassword(userId, request);
+		return ResponseEntity.noContent().build();
+	}
+
+	@DeleteMapping("/avatar")
+	public ResponseEntity<Void> deleteAvatar(Principal principal){
+		Long userId = Long.parseLong(principal.getName());
+		userService.deleteAvatarFile(userId);
+		return ResponseEntity.noContent().build();
+	}
 }

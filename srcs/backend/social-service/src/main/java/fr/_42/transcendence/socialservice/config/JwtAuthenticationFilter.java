@@ -38,17 +38,15 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
                     throw new Exception("Token in blacklist");
                 }
                 jwtUtils.validateJwtToken(token);
-                String email = jwtUtils.getEmailFromJwtToken(token);
+                String userId = jwtUtils.getUserIdFromJwtToken(token);
                 String userRole = jwtUtils.getRoleFromJwtToken(token);
-                Long userId = jwtUtils.getUserIdFromJwtToken(token);
 
                 List<GrantedAuthority> authorities = Collections.singletonList(
                         new SimpleGrantedAuthority("ROLE_" + userRole)
                 );
 
                 UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(email, null, authorities);
-                authentication.setDetails(userId);
+                        new UsernamePasswordAuthenticationToken(userId, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
             filterChain.doFilter(request, response);
