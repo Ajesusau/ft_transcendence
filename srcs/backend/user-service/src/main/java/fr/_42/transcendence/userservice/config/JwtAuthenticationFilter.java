@@ -31,7 +31,7 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         try {
-            String token = extraerToken(request);
+            String token = extractToken(request);
 
             if (token != null) {
                 if (blacklistService.isBlacklisted(token)) {
@@ -58,7 +58,7 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
-    private String extraerToken(HttpServletRequest request) {
+    private String extractToken(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
         if (headerAuth != null && headerAuth.startsWith("Bearer ")) {
             return headerAuth.substring(7);
