@@ -20,6 +20,7 @@ function getInitialLanguage(): SupportedLanguage {
 void i18n
     .use(initReactI18next)
     .init({
+        showSupportNotice: false,
         resources: {
             en: { translation: en },
             es: { translation: es },
