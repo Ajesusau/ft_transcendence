@@ -82,6 +82,26 @@ services:
       - ./backend/tournament-service/pom.xml:/app/pom.xml
       - vault_approle:/vault/approle:ro
 
+  websockets-service:
+    container_name: backend_websockets_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      database:
+        condition: service_started
+      vault:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    build:
+      context: ./backend/websockets-service
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend/websockets-service/src:/app/src
+      - ./backend/websockets-service/pom.xml:/app/pom.xml
+      - vault_approle:/vault/approle:ro
+
   frontend:
     build: ./frontend
     container_name: front_react_jscript
@@ -92,6 +112,7 @@ services:
       - user-service
       - social-service
       - tournament-service
+      - websockets-service
     # --- AÑADIDO PARA MODO DESARROLLO ---
     volumes:
       - ./frontend/src:/app/src:ro
@@ -118,6 +139,7 @@ services:
       - user-service
       - social-service
       - tournament-service
+      - websockets-service
 
   vault:
     build: ./vault
