@@ -99,7 +99,7 @@ public class AuthService {
 
     public void requestPasswordReset (String email){
         User user = userRepository.findByEmail(email);
-        if(user != null){
+        if(user != null && user.getPassword() != null){
             String token = UUID.randomUUID().toString();
             String resetLink = appUrl + "/reset-password?token=" + token;
             redisTemplate.opsForValue().set("reset:" + token, String.valueOf(user.getId()), 15, TimeUnit.MINUTES);
@@ -108,9 +108,10 @@ public class AuthService {
     }
 
     public void resetPassword(String token, String password){
-        String userId = redisTemplate.opsForValue().get("reset:" + token).toString();
-        if(userId == null)
+        Object value = redisTemplate.opsForValue().get("reset:" + token);
+        if(value == null)
             throw new InvalidCredentialsException("Token invalido");
+        String userId = value.toString();
         redisTemplate.delete("reset:" + token);
         User user = userRepository.findById(Long.parseLong(userId))
                 .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
