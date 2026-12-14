@@ -1,17 +1,27 @@
 package fr._42.transcendence.socialservice.controller;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 import java.security.Principal;
+import java.util.List;
 
-import fr._42.transcendence.socialservice.dto.*;
-import fr._42.transcendence.socialservice.service.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import fr._42.transcendence.socialservice.dto.TournamentDto;
+import fr._42.transcendence.socialservice.service.TournamentService;
 import lombok.AllArgsConstructor;
 
+
 /**
- * TournamentController
+ * REST controller for tournament inscriptions.
+ * Exposed by nginx under /social/inscription/.
+ *
  */
 @RestController
 @RequestMapping("/inscription")

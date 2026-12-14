@@ -1,17 +1,25 @@
 package fr._42.transcendence.socialservice.service;
 
-import java.util.List;
 import java.time.Instant;
+import java.util.List;
 
+import jakarta.transaction.Transactional;
+
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import fr._42.transcendence.socialservice.dto.TournamentDto;
+import fr._42.transcendence.socialservice.dto.TournamentWebsocketEvent;
 import fr._42.transcendence.socialservice.entity.Tournament;
 import fr._42.transcendence.socialservice.entity.TournamentUsers;
+import fr._42.transcendence.socialservice.exception.CapacityIsFullException;
+import fr._42.transcendence.socialservice.exception.InscriptionClosedException;
+import fr._42.transcendence.socialservice.exception.InvalidData;
+import fr._42.transcendence.socialservice.exception.TournamentAlreadyStartedException;
+import fr._42.transcendence.socialservice.exception.TournamentNotFoundException;
+import fr._42.transcendence.socialservice.exception.UserIsAlreadyJoinedException;
 import fr._42.transcendence.socialservice.repository.TournamentRepository;
 import fr._42.transcendence.socialservice.repository.TournamentUsersRepository;
-import fr._42.transcendence.socialservice.exception.*;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service 
@@ -40,6 +48,7 @@ public class TournamentService {
 
 	public final TournamentRepository		tournamentRepository;
 	public final TournamentUsersRepository	tournamentUsersRepository;
+	public final ApplicationEventPublisher	events;
 
 	private TournamentDto mapToDto(Tournament tournament)
 	{
@@ -68,6 +77,8 @@ public class TournamentService {
 		newTournament.setCapacity(0);
 
 		Tournament saved = tournamentRepository.save(newTournament);
+
+		events.publishEvent(new TournamentWebsocketEvent("CREATED", mapToDto(saved)));
 		return mapToDto(saved);
 	}
 
@@ -93,6 +104,7 @@ public class TournamentService {
 		Tour.setCapacity(Tour.getCapacity() + 1);
 
 		tournamentUsersRepository.save(newParticipant);
+		events.publishEvent(new TournamentWebsocketEvent("UPDATE", mapToDto(Tour)));
 	}
 
 	@Transactional 
@@ -111,6 +123,7 @@ public class TournamentService {
 
 		tour.setCapacity(tour.getCapacity() - 1 );
 		tournamentUsersRepository.delete(participant);
+		events.publishEvent(new TournamentWebsocketEvent("UPDATE", mapToDto(tour)));
 	}
 
 	public TournamentDto	getTournament(Long id)
@@ -134,6 +147,7 @@ public class TournamentService {
 	{
 		Tournament Tour = tournamentRepository.findById(id).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
 		tournamentRepository.delete(Tour);
+		events.publishEvent(new TournamentWebsocketEvent("DELETE", mapToDto(Tour)));
 	}
 
 	public List<TournamentDto>	getAllTournaments()
@@ -166,6 +180,7 @@ public class TournamentService {
 		tour.setInscriptionEventFinalTime(data.inscriptionEventTime());
 		tour.setInitEventTime(data.initEventTime());
 		tournamentRepository.save(tour);
+		events.publishEvent(new TournamentWebsocketEvent("UPDATE", null));
 
 	}
 }
