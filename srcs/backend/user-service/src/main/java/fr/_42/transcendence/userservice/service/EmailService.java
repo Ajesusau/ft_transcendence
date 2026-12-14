@@ -73,4 +73,16 @@ public class EmailService {
         );
         mailSender.send(message);
     }
+
+    public void sendPasswordReset(String to, String resetLink) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(to);
+        message.setSubject("Transcendencitos — reset password\n");
+        message.setText(
+                "Use this link to change your password (valid 15 min):\n\n"
+                        + resetLink + "\n\nIf you didn't ask for this, ignore the email."
+        );
+        mailSender.send(message);
+    }
 }
