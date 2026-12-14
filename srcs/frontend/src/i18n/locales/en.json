@@ -48,11 +48,14 @@
   },
   "tournaments": {
     "active": "Active Tournaments",
-    "create": "New Tournament",
+    "new": "New Tournament",
     "inscription": "Inscription",
-    "inscription-finish": "Inscription Finish Date",
+    "inscription-end": "Inscription Finish Date",
     "date": "Tournament Init Date",
     "players": "Players",
-    "blank": "Any tournament registered"
+    "blank": "Any tournament registered",
+    "save": "Save Tournament",
+    "new-text": "Provide all information related to the tournament",
+    "description": "Description"
   }
 }

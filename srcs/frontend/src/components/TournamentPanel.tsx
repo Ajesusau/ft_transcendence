@@ -91,7 +91,7 @@ function TournamentPanel(){
                             {tournament.name}
                         </span>
                         <span className="text-xs ml-2 opacity-70">
-                            {tournament.initEventTime}
+                            {new Date(tournament.initEventTime).toLocaleDateString('es-ES')}
                         </span>
                     </li>
                 ))}
