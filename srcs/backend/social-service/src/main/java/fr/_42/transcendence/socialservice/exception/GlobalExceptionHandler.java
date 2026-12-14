@@ -10,14 +10,6 @@ import java.util.Map;
 @RestControllerAdvice
 class GlobalExceptionHandler {
 
-    @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<Map<String, String>> handleInvalidCredentialsException(InvalidCredentialsException ex) {
-        return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
-                "error", "Error de logueo",
-                "mensaje", ex.getMessage()
-        ));
-    }
-
 	@ExceptionHandler(TournamentNotFoundException.class)
 	public ResponseEntity<Map<String, String>> handleTournametNotFoundException(RuntimeException ex)
 	{
