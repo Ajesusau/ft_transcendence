@@ -24,11 +24,13 @@ public class UserService {
 
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
-	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
-	}
+	    this.emailService = emailService;
+    }
 
 	public String saveImgAvatar(Long userId, MultipartFile file) {
 		validateAvatarFile(file);
@@ -238,7 +240,22 @@ public class UserService {
 	public void exportUserData(Long userId) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
-		new UserDataResponse(
+		byte[] avatarBytes = null;
+		String avatarFilename = null;
+
+		if (user.getAvatarUrl() != null && !user.getAvatarUrl().isBlank()) {
+			Path path = Path.of(user.getAvatarUrl());
+			if (Files.exists(path)) {
+				try {
+					avatarBytes = Files.readAllBytes(path);
+					avatarFilename = "avatar" + extensionFromPath(path);
+				} catch (IOException ex) {
+					throw new FileUploadFailedException("...");
+				}
+			}
+		}
+
+		UserDataResponse data = new UserDataResponse(
 				user.getId(),
 				user.getName(),
 				user.getUsername(),
@@ -246,19 +263,24 @@ public class UserService {
 				user.isTwoFactorEnabled(),
 				user.isAdmin()
 		);
+		emailService.sendDataExport(user.getEmail(), data, avatarBytes, avatarFilename);
 	}
 
 	public void deleteUser(Long userId, String confirmation){
 
-	User user = userRepository.findById(userId)
-			.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
-	if (!user.getUsername().equals(confirmation)) {
-		throw new InvalidCredentialsException("Confirmación inválida");
-	}
-	exportUserData(user.getId());
-	deleteAvatarFile(user.getId());
-	userRepository.deleteById(userId);
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+		if (!user.getUsername().equals(confirmation)) {
+			throw new InvalidCredentialsException("Confirmación inválida");
+		}
 
+		String email = user.getEmail();
+		String username = user.getUsername();
+
+		exportUserData(user.getId());
+		deleteAvatarFile(user.getId());
+		userRepository.deleteById(userId);
+		emailService.sendDeletionConfirmation(email, username);
 	}
 
 	private AdminUserDataResponse toAdminUserDataResponse(User user) {
@@ -281,6 +303,14 @@ public class UserService {
 		if (contentType == null || !Set.of("image/jpeg", "image/png", "image/webp").contains(contentType)) {
 			throw new InvalidFileException("Solo se permiten imágenes JPEG, PNG o WebP");
 		}
+	}
+
+	private String extensionFromPath(Path path) {
+		String name = path.getFileName().toString().toLowerCase();
+		if (name.endsWith(".png")) return ".png";
+		if (name.endsWith(".webp")) return ".webp";
+		if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return ".jpg";
+		throw new InvalidFileException("Formato de avatar no soportado");
 	}
 
 	private String extensionFromContentType(String contentType) {
