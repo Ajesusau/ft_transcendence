@@ -46,7 +46,13 @@
     "editProfile": "Edit Profile",
     "logout": "Log Out"
   },
-  "tournament-list": {
-    "active": "Active Tournaments"
+  "tournaments": {
+    "active": "Active Tournaments",
+    "create": "New Tournament",
+    "inscription": "Inscription",
+    "inscription-finish": "Inscription Finish Date",
+    "date": "Tournament Init Date",
+    "players": "Players",
+    "blank": "Any tournament registered"
   }
 }
