@@ -31,7 +31,7 @@ public class AdminUserInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
         if(!userRepository.existsByAdminTrue()){
-            if(!userRepository.existsByEmail(email) && userRepository.existsByUsername(username)) {
+            if(!userRepository.existsByEmail(email) && !userRepository.existsByUsername(username)) {
                 User admin = new User();
                 admin.setName(name);
                 admin.setEmail(email);
