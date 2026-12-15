@@ -40,7 +40,8 @@
   "language": {
     "language": "Idioma",
     "english": "Inglés",
-    "spanish": "Español"
+    "spanish": "Español",
+    "arabic": "Árabe"
   },
   "settingsDropdown": {
     "editProfile": "Editar Perfil",
