@@ -45,7 +45,15 @@ encrypter_password="${ENCRYPTER_PASSWORD:-encrypter_password}" \
 encrypter_salthex="${ENCRYPTER_SALTHEX:-5c0744940b5c369b}" \
 intra42_uid="${INTRA42_UID:-u-s4t2ud-1234567890}" \
 intra42_secret="${INTRA42_SECRET:-u-s4t2ud-1234567890}" \
-intra42_redirect="${INTRA42_REDIRECT:-https://localhost/redirect}"
+intra42_redirect="${INTRA42_REDIRECT:-https://localhost/redirect}" \
+email_sender_username="${EMAIL_SENDER_USERNAME:-mail@mail.com}" \
+email_sender_password="${EMAIL_SENDER_PASSWORD:-email_pass}" \
+app_name="${APP_NAME:-Transcendencitos}" \
+app_url="${APP_URL:-https://localhost}" \
+admin_email="${ADMIN_EMAIL:-admin@localhost}" \
+admin_username="${ADMIN_USERNAME:-admin}" \
+admin_password="${ADMIN_PASSWORD:-admin_pass}" \
+admin_name="${ADMIN_NAME:-Admin}"
 
 vault policy write app-read-policy - <<EOF
 path "secret/data/db" {

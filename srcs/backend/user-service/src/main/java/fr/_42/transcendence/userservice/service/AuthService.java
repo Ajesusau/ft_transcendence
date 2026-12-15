@@ -7,8 +7,13 @@ import fr._42.transcendence.userservice.dto.UserDTO;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
 import fr._42.transcendence.userservice.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class AuthService {
@@ -20,8 +25,13 @@ public class AuthService {
     private final TwoFactorService twoFactorService;
     private final EncryptionService encryptionService;
     private final UserService userService;
+    private final RedisTemplate<Object, Object> redisTemplate;
+    private final EmailService emailService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, TokenBlacklistService blacklistService, JwtUtils jwtUtils, TwoFactorService twoFactorService, EncryptionService encryptionService, UserService userService){
+    @Value("${app.appUrl}")
+    String appUrl;
+
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, TokenBlacklistService blacklistService, JwtUtils jwtUtils, TwoFactorService twoFactorService, EncryptionService encryptionService, UserService userService, RedisTemplate<Object, Object> redisTemplate, EmailService emailService){
         this.userRepository = userRepository;
         this. passwordEncoder = passwordEncoder;
         this.blacklistService = blacklistService;
@@ -29,6 +39,8 @@ public class AuthService {
         this.twoFactorService = twoFactorService;
         this.encryptionService = encryptionService;
         this.userService = userService;
+        this.redisTemplate = redisTemplate;
+        this.emailService = emailService;
     }
 
     public void registerUser(RegisterRequest registerRequest){
@@ -83,5 +95,27 @@ public class AuthService {
     public void  logoutUser (String token){
         long remainingTime = jwtUtils.getRemainingTime(token);
         blacklistService.blacklistToken(token, remainingTime);
+    }
+
+    public void requestPasswordReset (String email){
+        User user = userRepository.findByEmail(email);
+        if(user != null && user.getPassword() != null){
+            String token = UUID.randomUUID().toString();
+            String resetLink = appUrl + "/reset-password?token=" + token;
+            redisTemplate.opsForValue().set("reset:" + token, String.valueOf(user.getId()), 15, TimeUnit.MINUTES);
+            emailService.sendPasswordReset(user.getEmail(), resetLink);
+        }
+    }
+
+    public void resetPassword(String token, String password){
+        Object value = redisTemplate.opsForValue().get("reset:" + token);
+        if(value == null)
+            throw new InvalidCredentialsException("Token invalido");
+        String userId = value.toString();
+        redisTemplate.delete("reset:" + token);
+        User user = userRepository.findById(Long.parseLong(userId))
+                .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+        user.setPassword(passwordEncoder.encode(password));
+        userRepository.save(user);
     }
 }

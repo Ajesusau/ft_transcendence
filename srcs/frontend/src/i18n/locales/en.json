@@ -5,7 +5,8 @@
     "email": "Email",
     "password": "Password",
     "loading": "Loading...",
-    "settings": "Settings"
+    "settings": "Settings",
+    "tournaments": "Tournaments"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
@@ -44,5 +45,17 @@
   "settingsDropdown": {
     "editProfile": "Edit Profile",
     "logout": "Log Out"
+  },
+  "tournaments": {
+    "registered": "Tournaments Registered",
+    "new": "New Tournament",
+    "inscription": "Inscription",
+    "inscription-end": "Inscription Finish Date",
+    "date": "Tournament Init Date",
+    "players": "Players",
+    "blank": "Any tournament registered",
+    "save": "Save Tournament",
+    "new-text": "Provide all information related to the tournament",
+    "description": "Description"
   }
 }
