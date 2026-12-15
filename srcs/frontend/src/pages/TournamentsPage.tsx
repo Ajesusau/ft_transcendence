@@ -1,0 +1,183 @@
+import { useState, useEffect, useCallback } from 'react';
+//import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from "react-i18next";
+import Header from "../components/Header.tsx";
+import Footer from "../components/Footer";
+import NewTournament from "../components/NewTournament.tsx";
+
+type Tournament = {
+    id: number;
+    name: string;
+    description: string;
+    inscriptionEventTime: string;
+    initEventTime: string;
+    capacity: number;
+    maxCapacity: number;
+};
+
+function TournamentPanel(){
+    const { t } = useTranslation();
+    const { token, logout, isAdmin } = useAuth();
+    const [tournaments, setTournaments] = useState<Tournament[]>([]);
+    const [errorMessage, setErrorMessage] = useState<string>('');
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [NewTourOpen, setNewTourOpen] = useState(false);
+
+    const loadTournaments = useCallback(async () => {
+        setIsLoading(true);
+        setErrorMessage('');
+        try {
+            if (token) {
+                const response = await fetch('/social/inscription/list', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                    },
+                });
+                if (!response.ok) {
+                    setIsLoading(false);
+                    //const errorData = await response.json();
+                    if (response.status == 401) {
+                        logout();
+                        //throw new Error(errorData.message);
+                        throw new Error('Unathorized, token invalid or expired.');
+                    }
+                    throw new Error('Loading error');
+                }
+                const data: Tournament[] = await response.json();
+                setTournaments(data);
+            }
+            else {
+                setIsLoading(false);
+                logout();
+                throw new Error('Unathorized');
+            }
+        }
+        catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            setIsLoading(false);
+        }
+    }, [token]);
+
+    useEffect(() => {
+        loadTournaments();
+    }, [loadTournaments]);
+
+    return (
+        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col min-h-screen">
+
+            <Header />
+
+            <div className="flex flex-1 items-center justify-center font-mono">
+
+                <div className="p-2 m-2 w-full max-w-2xl md:max-w-5xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA] [zoom:0.9] [@media(min-height:950px)]:[zoom:1]">
+
+                    {/* TITLE */}
+                    <div className="m-2 items-center text-center text-[#0059E4] text-2xl md:text-4xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
+                        {t('common.tournaments')}
+                    </div>
+
+                    {/* LIST */}
+                    <div className="m-4 overflow-auto max-h-[50vh] border border-black rounded bg-white">
+                        <table className="w-full border-collapse text-left text-black">
+                            <thead className="w-full sticky top-0 bg-lime-600/50 text-center text-sm md:text-lg text-neutral-800 text-bold border-b border-black">
+                                <tr>
+                                    <th className="p-2 border-r border-black">
+                                        {t('common.name')}
+                                    </th>
+                                    <th className="p-2 border-r border-black">
+                                        {t('tournaments.inscription-end')}
+                                    </th>
+                                    <th className="p-2 border-r border-black">
+                                        {t('tournaments.date')}
+                                    </th>
+                                    <th className="p-2">
+                                        {t('tournaments.players')}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody className="text-sm">
+                            {tournaments.length === 0 ? (
+                                <tr>
+                                    <td
+                                        colSpan={4}
+                                        className="px-2 py-6 text-center text-xs md:text-sm opacity-75"
+                                    >
+                                        {!isLoading && t('tournaments.blank')}
+                                    </td>
+                                </tr>
+                            ) : (
+                                tournaments.map((tournament) => (
+                                    <tr
+                                        key={tournament.id}
+                                        className="border-t border-black hover:bg-white/40"
+                                    >
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg font-semibold border-r border-black">
+                                            {tournament.name}
+                                        </td>
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-r border-black">
+                                            {new Date(tournament.inscriptionEventTime).toLocaleDateString('es-ES')}
+                                        </td>
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-r border-black">
+                                            {new Date(tournament.initEventTime).toLocaleDateString('es-ES')}
+                                        </td>
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg">
+                                            {tournament.capacity} / {tournament.maxCapacity}
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {isLoading &&
+                        <p className="m-2 text-sm text-[#0059E4] text-center">
+                            {t('common.loading')}
+                        </p>
+                    }
+
+                    {errorMessage && (
+                        <p className="m-2 text-sm text-red-500 text-center">
+                            {errorMessage}
+                        </p>
+                    )}
+
+                    {/* BUTTON */}
+                    {isAdmin && (
+                        <div className="m-2 flex items-center justify-center">
+                            <button
+                                type="button"
+                                onClick={() => setNewTourOpen(true)}
+                                className="p-2 rounded-sm bg-[#0059E4] text-sm md:text-lg font-semibold text-gray-200 hover:bg-lime-600 hover:text-neutral-800">
+                                {t('tournaments.new')}
+                            </button>
+                        </div>
+                    )}
+
+                </div>
+
+            </div>
+
+            {/* NEW TOURNAMENT WINDOW */}
+            {isAdmin && (
+                <NewTournament
+                    isOpen={NewTourOpen}
+                    onClose={() => setNewTourOpen(false)}
+                    onSuccess={() => {
+                        setNewTourOpen(false);
+                        loadTournaments();
+                    }}
+                />
+            )}
+
+            <Footer />
+
+        </div>
+    );
+}
+
+export default TournamentPanel;
