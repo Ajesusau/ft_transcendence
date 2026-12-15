@@ -23,7 +23,7 @@ function TournamentPanel(){
         async function loadTournaments() {
             try {
                 if (token) {
-                    const response = await fetch('/social/inscription/list', {
+                    const response = await fetch('/social/inscription/get-mine', {
                         method: 'GET',
                         headers: {
                             'Authorization': `Bearer ${token}`,
@@ -66,7 +66,7 @@ function TournamentPanel(){
     return (
         <div className="p-2 flex flex-1 flex-col items-center justify-center font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
             <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/40 text-shadow-lg">
-                {t('tournaments.active')}
+                {t('tournaments.registered')}
             </div>
 
             {isLoading &&

@@ -47,7 +47,7 @@
     "logout": "Log Out"
   },
   "tournaments": {
-    "active": "Active Tournaments",
+    "registered": "Tournaments Registered",
     "new": "New Tournament",
     "inscription": "Inscription",
     "inscription-end": "Inscription Finish Date",
