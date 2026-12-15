@@ -5,7 +5,8 @@
     "email": "Correo electrónico",
     "password": "Contraseña",
     "loading": "Cargando...",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "tournaments": "Torneos"
   },
   "errors": {
     "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
@@ -44,5 +45,17 @@
   "settingsDropdown": {
     "editProfile": "Editar Perfil",
     "logout": "Cerrar Sesión"
+  },
+  "tournaments": {
+    "registered": "Torneos Registrado",
+    "new": "Nuevo Torneo",
+    "inscription": "Inscripción",
+    "inscription-end": "Fecha Final de Inscripción",
+    "date": "Fecha de Inicio del Torneo",
+    "players": "Jugadores",
+    "blank": "No hay torneos",
+    "save": "Guardar Torneo",
+    "new-text": "Proporciona toda la información relacionada con el torneo",
+    "description": "Descripción"
   }
 }
