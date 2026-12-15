@@ -1,6 +1,6 @@
 package fr._42.transcendence.socialservice.dto;
 
-import java.time.*;
+import java.time.Instant;
 
 public record TournamentDto(
 		Long	id,

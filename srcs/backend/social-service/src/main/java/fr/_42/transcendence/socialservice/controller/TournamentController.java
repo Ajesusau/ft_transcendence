@@ -1,13 +1,24 @@
 package fr._42.transcendence.socialservice.controller;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 import java.security.Principal;
+import java.util.List;
 
-import fr._42.transcendence.socialservice.dto.*;
-import fr._42.transcendence.socialservice.service.*;
+import jakarta.validation.Valid;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import fr._42.transcendence.socialservice.dto.InscriptionDto;
+import fr._42.transcendence.socialservice.dto.TournamentDto;
+import fr._42.transcendence.socialservice.dto.UpdateTournamentRequest;
+import fr._42.transcendence.socialservice.service.TournamentService;
 import lombok.AllArgsConstructor;
 
 /**
@@ -23,26 +34,26 @@ public class TournamentController
 //======================== POST ENDPOINTS ===========================
 
 	@PostMapping("/create")
-	public ResponseEntity<?>	CreateTournament(@RequestBody TournamentDto data)
+	public ResponseEntity<?>	createTournament(@Valid @RequestBody InscriptionDto data)
 	{
 		TournamentDto createdTournament = tournamentService.tournamentInit(data);
 		return ResponseEntity.ok().body(createdTournament);
 	}
 
 	@PostMapping("/join")
-	public ResponseEntity<?>	JoinTournament(Principal principal, @RequestBody TournamentDto data)
+	public ResponseEntity<?>	joinTournament(Principal principal,@RequestParam long id)
 	{
 		Long userId = Long.parseLong(principal.getName());
-		tournamentService.petitionJoin(userId, data.id());
+		tournamentService.petitionJoin(userId, id);
 		return ResponseEntity.ok().body("Join");
 	}
 
 //======================== PUT ENDPOINTS =============================
 	@PutMapping("/change-config")
-	public ResponseEntity<?>	changeDataTournament(@RequestBody TournamentDto data)
+	public ResponseEntity<?>	changeDataTournament(@RequestParam long id, @Valid @RequestBody UpdateTournamentRequest data)
 	{
-		tournamentService.changeDataTournament(data);
-		return ResponseEntity.ok().body(tournamentService.getTournament(data.id()));
+		tournamentService.changeDataTournament(id, data);
+		return ResponseEntity.ok().body(tournamentService.getTournament(id));
 	}
 
 
@@ -80,10 +91,10 @@ public class TournamentController
 //========================= DELETE ENDPOINTS ========================
 
 	@DeleteMapping("/leave")
-	public ResponseEntity<?>	leaveTournament(Principal principal, @RequestBody TournamentDto data)
+	public ResponseEntity<?>	leaveTournament(Principal principal, @RequestParam Long id)
 	{
 		Long userId = Long.parseLong(principal.getName());
-		tournamentService.petitionLeave(userId, data);
+		tournamentService.petitionLeave(userId, id);
 		return ResponseEntity.ok().body("leave");
 	}
 
