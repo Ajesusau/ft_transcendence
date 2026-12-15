@@ -113,15 +113,15 @@ function TournamentPanel(){
                                 tournaments.map((tournament) => (
                                     <tr
                                         key={tournament.id}
-                                        className="border-t border-[#0059E4]/40 hover:bg-white/40"
+                                        className="border-t border-black hover:bg-white/40"
                                     >
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg font-semibold border-r border-[#0059E4]/40">
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg font-semibold border-r border-black">
                                             {tournament.name}
                                         </td>
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-r border-[#0059E4]/40">
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-r border-black">
                                             {new Date(tournament.inscriptionEventTime).toLocaleDateString('es-ES')}
                                         </td>
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-r border-[#0059E4]/40">
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-r border-black">
                                             {new Date(tournament.initEventTime).toLocaleDateString('es-ES')}
                                         </td>
                                         <td className="px-2 py-1 text-center text-xs md:text-lg">
