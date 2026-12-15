@@ -1,4 +1,4 @@
- package fr._42.transcendence.userservice.dto;
+package fr._42.transcendence.userservice.dto;
 
-public record UserDataResponse(String name, String	username, String email, String avatarUrl, boolean	twoFactor){
+public record UserDataResponse(Long id, String name, String	username, String email, boolean twoFactorEnabled, boolean admin) {
 }

@@ -29,15 +29,14 @@ class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exc -> exc
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                            response.setContentType("application/json");
-                            response.setCharacterEncoding("UTF-8");
-                            response.getWriter().write("{\"error\": \"No autenticado\", \"mensaje\": \"Debes enviar un token de acceso válido.\"}");
-                        })
+                        .authenticationEntryPoint((request, response, authException) ->
+                                AuthErrors.unauthorized(response))
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                AuthErrors.forbidden(response))
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/user/auth/login", "/user/auth/register", "/user/auth/42/callback").permitAll()
+                        .requestMatchers("/user/auth/login", "/user/auth/register", "/user/auth/42/callback", "/user/auth/forgot-password",
+                                "/user/auth/reset-password").permitAll()
                         .requestMatchers("/user/auth/verify-2fa").hasRole("2FA")
                         .requestMatchers("/user/admin/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("USER", "ADMIN")
