@@ -7,7 +7,8 @@
     "loading": "Loading...",
     "settings": "Settings",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "tournaments": "Tournaments"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
@@ -41,7 +42,8 @@
   "language": {
     "language": "Language",
     "english": "English",
-    "spanish": "Spanish"
+    "spanish": "Spanish",
+    "arabic": "Arabic"
   },
   "settingsDropdown": {
     "editProfile": "Edit Profile",
@@ -71,5 +73,17 @@
     "enterCode": "Enter the code from your two-factor authenticator app",
     "enableButton": "Enable 2FA",
     "disableButton": "Disable 2FA"
+  },
+  "tournaments": {
+    "registered": "Tournaments Registered",
+    "new": "New Tournament",
+    "inscription": "Inscription",
+    "inscription-end": "Inscription Finish Date",
+    "date": "Tournament Init Date",
+    "players": "Players",
+    "blank": "Any tournament registered",
+    "save": "Save Tournament",
+    "new-text": "Provide all information related to the tournament",
+    "description": "Description"
   }
 }

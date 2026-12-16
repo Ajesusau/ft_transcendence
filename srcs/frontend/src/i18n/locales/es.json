@@ -7,7 +7,8 @@
     "loading": "Cargando...",
     "settings": "Ajustes",
     "save": "Guardar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "tournaments": "Torneos"
   },
   "errors": {
     "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
@@ -41,7 +42,8 @@
   "language": {
     "language": "Idioma",
     "english": "Inglés",
-    "spanish": "Español"
+    "spanish": "Español",
+    "arabic": "Árabe"
   },
   "settingsDropdown": {
     "editProfile": "Editar Perfil",
@@ -71,5 +73,17 @@
     "enterCode": "Introduce el código de tu aplicación de autenticación de dos factores",
     "enableButton": "Habilitar 2FA",
     "disableButton": "Desactivar 2FA"
+  },
+  "tournaments": {
+    "registered": "Torneos Registrado",
+    "new": "Nuevo Torneo",
+    "inscription": "Inscripción",
+    "inscription-end": "Fecha Final de Inscripción",
+    "date": "Fecha de Inicio del Torneo",
+    "players": "Jugadores",
+    "blank": "No hay torneos",
+    "save": "Guardar Torneo",
+    "new-text": "Proporciona toda la información relacionada con el torneo",
+    "description": "Descripción"
   }
 }

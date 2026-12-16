@@ -1,0 +1,178 @@
+import React, { useState } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from "react-i18next";
+
+type NewTourProps = {
+    isOpen: boolean;
+    onClose: () => void;
+    onSuccess?: () => void;
+};
+
+export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourProps) {
+    const { t } = useTranslation();
+    const { token, logout } = useAuth();
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [errorMessage, setErrorMessage] = useState<string>('');
+
+    const [name, setName] = useState<string>('');
+    const [description, setDescription] = useState<string>('');
+    const [inscription, setInscription] = useState<string>('');
+    const [init, setInit] = useState<string>('');
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!token) {
+            setErrorMessage('You are not authenticated. Please sign in again.');
+            logout();
+            return;
+        }
+        setIsLoading(true);
+        setErrorMessage('');
+
+        try {
+            const response = await fetch('/social/inscription/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    name,
+                    description,
+                    inscriptionEventTime: new Date(inscription).toISOString(),
+                    initEventTime: new Date(init).toISOString()
+                }),
+            });
+            if (!response.ok) {
+                setIsLoading(false);
+                const errorData = await response.json();
+                if (response.status === 401){
+                    logout();
+                    throw new Error('Invalid or expired code. Please try again with a fresh code.');
+                }
+                throw new Error(errorData?.message || 'Failed to create tournament');
+            }
+            setName('');
+            setDescription('');
+            setInscription('');
+            setInit('');
+            setIsLoading(false);
+            setErrorMessage('');
+            onSuccess?.();
+        }
+        catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : 'Authentication error');
+        }
+        finally {
+            setIsLoading(false);
+        }
+    }
+
+    if (!isOpen) return null;
+
+    return (
+        <div className="fixed inset-0 z-50 flex flex-1 flex-col items-center justify-center bg-black/50 font-mono">
+
+            <div className="p-2 m-2 w-full max-w-2xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
+
+                <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
+                    {t('tournaments.new')}
+                </div>
+
+                <div>
+                    <p className="m-2 text-center text-neutral-800 text-xs italic">
+                        {t('tournaments.new-text')}
+                    </p>
+                </div>
+
+                <form
+                    onSubmit={handleSubmit}
+                    className="m-4 border-none text-black"
+                >
+
+                    <div className="mb-2 w-full">
+                        <label htmlFor="name" className="text-xs font-medium text-left">
+                            {t('common.name')}
+                        </label>
+                        <input
+                            id="name"
+                            type="text"
+                            value={name}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+                            className="p-2 w-full bg-white border border-black rounded-sm text-left text-xs"
+                            required
+                        />
+                    </div>
+
+                    <div className="mb-2 w-full">
+                        <label htmlFor="description" className="text-xs font-medium text-left">
+                            {t('tournaments.description')}
+                        </label>
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows={10}
+                            cols={30}
+                            value={description}
+                            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
+                            className="p-2 w-full bg-white border border-black rounded-sm text-left text-xs"
+                            required
+                        />
+                    </div>
+
+                    <div className="mb-2 w-full">
+                        <label htmlFor="inscription" className="text-xs font-medium text-left">
+                            {t('tournaments.inscription-end')}
+                        </label>
+                        <input
+                            id="inscription"
+                            type="datetime-local"
+                            value={inscription}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInscription(e.target.value)}
+                            className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
+                            required
+                        />
+                    </div>
+
+                    <div className="mb-2 w-full">
+                        <label htmlFor="init" className="text-xs font-medium text-left">
+                            {t('tournaments.date')}
+                        </label>
+                        <input
+                            id="init"
+                            type="datetime-local"
+                            value={init}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInit(e.target.value)}
+                            className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
+                            required
+                        />
+                    </div>
+
+                    {errorMessage && (
+                        <p className="text-sm text-red-500 text-center">
+                            {errorMessage}
+                        </p>
+                    )}
+
+                    <div className="w-full flex items-center justify-center">
+                        <button
+                            type="submit"
+                            disabled={isLoading}
+                            className="p-2 m-2 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
+                            {isLoading ? t('common.loading') : t('tournaments.save')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="p-2 m-2 rounded-sm bg-red-500 text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
+                            Cancel
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    );
+}

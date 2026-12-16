@@ -71,6 +71,16 @@ function Language({ variant, onSelect }: LanguageProps) {
                     >
                         🇬🇧 {t('language.english')}
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            i18n.changeLanguage('ar');
+                            select();
+                        }}
+                        className="flex text-white items-start gap-2 w-full px-4 py-2 hover:bg-neutral-800"
+                    >
+                        🇸🇦 {t('language.arabic')}
+                    </button>
                 </div>
             )}
 

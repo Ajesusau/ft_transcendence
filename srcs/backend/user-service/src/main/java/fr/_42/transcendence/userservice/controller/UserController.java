@@ -1,6 +1,7 @@
 package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.*;
+import fr._42.transcendence.userservice.service.AuthService;
 import fr._42.transcendence.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -16,16 +17,18 @@ class UserController {
 
 	
 	private final UserService userService;
+    private final AuthService authService;
 
-	public UserController(UserService userService){
+    UserController(UserService userService, AuthService authService){
 		this.userService = userService;
-	}
+	    this.authService = authService;
+    }
 	
 	@GetMapping("/me")
-	public ResponseEntity<UserDataResponse> getUserData(Principal principal)
+	public ResponseEntity<UserMeResponse> getUserData(Principal principal)
 	{
 		Long userId = Long.parseLong(principal.getName());
-		UserDataResponse userData = userService.getUserData(userId);
+		UserMeResponse userData = userService.getUserData(userId);
 		return ResponseEntity.ok(userData);
 	}
 
@@ -45,9 +48,9 @@ class UserController {
 	}
 
 	@PatchMapping("me")
-	public ResponseEntity<UserDataResponse>    updateProfile(Principal principal, @Valid @RequestBody UserUpdateRequest request){
+	public ResponseEntity<UserMeResponse>    updateProfile(Principal principal, @Valid @RequestBody UserUpdateRequest request){
 		Long userId = Long.parseLong(principal.getName());
-		UserDataResponse userData = userService.updateUserData(userId, request);
+		UserMeResponse userData = userService.updateUserData(userId, request);
 		return ResponseEntity.ok(userData);
 	}
 
@@ -68,6 +71,26 @@ class UserController {
 	public ResponseEntity<Void> deleteAvatar(Principal principal){
 		Long userId = Long.parseLong(principal.getName());
 		userService.deleteAvatarFile(userId);
+		return ResponseEntity.noContent().build();
+	}
+
+	@DeleteMapping("/me")
+	public ResponseEntity<Void> deleteUser(Principal principal,
+										   @RequestHeader(value = "Authorization", required = false) String authHeader,
+										   @Valid @RequestBody DeleteUserRequest request){
+		Long userId = Long.parseLong(principal.getName());
+		userService.deleteUser(userId, request.confirmation());
+		if (authHeader != null && authHeader.startsWith("Bearer ")) {
+			String token = authHeader.substring(7);
+			authService.logoutUser(token);
+		}
+		return ResponseEntity.noContent().build();
+	}
+
+	@GetMapping("/me/export")
+	public ResponseEntity<Void> exportUserData(Principal principal){
+		Long userId = Long.parseLong(principal.getName());
+		userService.exportUserData(userId);
 		return ResponseEntity.noContent().build();
 	}
 }

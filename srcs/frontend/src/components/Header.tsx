@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
 import SettingsDropdown from "./SettingsDropdown.tsx";
 import Language from "./Language.tsx";
 
@@ -45,6 +45,15 @@ function Header() {
                     <button
                         ref={settingsButtonRef}
                         type="button"
+                        onClick={() => navigate('/tournaments')}
+                        className="m-2 font-semibold cursor-pointer hover:text-lime-400"
+                    >
+                        🎾 {t('common.tournaments')}
+                    </button>
+
+                    <button
+                        ref={settingsButtonRef}
+                        type="button"
                         onClick={() => setSettingsOpen(!settingsOpen)}
                         className={`m-2 font-semibold cursor-pointer ${settingsOpen ? 'text-lime-400' : 'hover:text-lime-400'}`}
                     >
@@ -72,6 +81,15 @@ function Header() {
                     ref={menuRef}
                     className="md:hidden absolute top-full right-0 w-fit min-w-max z-50 flex flex-col items-start text-sm bg-neutral-800/80 border-none"
                 >
+
+                    <button
+                        ref={settingsButtonRef}
+                        type="button"
+                        onClick={() => {navigate('/tournaments'); setMenuOpen(false); }}
+                        className="m-2 font-semibold cursor-pointer hover:text-lime-400"
+                    >
+                        🎾 {t('common.tournaments')}
+                    </button>
 
                     <button
                         ref={settingsButtonRef}

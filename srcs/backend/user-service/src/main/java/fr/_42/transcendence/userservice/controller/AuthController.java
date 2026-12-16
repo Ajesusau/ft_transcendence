@@ -1,9 +1,6 @@
 package fr._42.transcendence.userservice.controller;
 
-import fr._42.transcendence.userservice.dto.LoginRequest;
-import fr._42.transcendence.userservice.dto.LoginResponse;
-import fr._42.transcendence.userservice.dto.RegisterRequest;
-import fr._42.transcendence.userservice.dto.TwoFactorRequest;
+import fr._42.transcendence.userservice.dto.*;
 import fr._42.transcendence.userservice.service.AuthService;
 import fr._42.transcendence.userservice.service.OAuth42Service;
 import jakarta.validation.Valid;
@@ -60,5 +57,17 @@ class AuthController {
     public ResponseEntity<?> callback42(@RequestParam("code") String code) {
         LoginResponse loguinResponse = oAuth42Service.login42(code);
         return ResponseEntity.ok(loguinResponse);
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.requestPasswordReset(request.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("reset-password")
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request.token(), request.newPassword());
+        return ResponseEntity.noContent().build();
     }
 }
