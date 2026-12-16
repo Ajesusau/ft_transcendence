@@ -29,7 +29,7 @@ export default function ChangePasswordPage() {
         else {
             try {
                 setErrorMessage('');
-                const response = await fetch('/user/change-password', {
+                const response = await fetch('/user/auth/reset-password', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({ token, newPassword: password }),
