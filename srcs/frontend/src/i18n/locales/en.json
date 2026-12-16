@@ -11,7 +11,8 @@
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
-    "connectionError": "Connection error"
+    "connectionError": "Connection error",
+    "unequalPasswords": "Passwords do not match"
   },
   "login": {
     "title": "Welcome back",
@@ -38,7 +39,10 @@
     "description1": "Please enter your email address linked to your account.",
     "description2": "We will send you an email to reset your password.",
     "sendEmail": "Send Email",
-    "go2Email": "Go to your email inbox"
+    "go2Email": "Go to your email inbox",
+    "change": "Change Password",
+    "enterPassword": "Enter your new password:",
+    "repeatPassword": "Repeat your new password:"
   },
   "footer": {
     "allRightsReserved": "All rights reserved.",

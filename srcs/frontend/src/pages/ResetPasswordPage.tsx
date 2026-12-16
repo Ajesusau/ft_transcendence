@@ -33,9 +33,8 @@ export default function ResetPasswordPage() {
                 throw new Error('Incorrect email');
                 //}
             }
-            if (response.status === 203) {
-                setMessage(t('reset.go2Email'));
-            }
+            setEmail('');
+            setMessage(t('reset.go2Email'));
         }
         catch (error) {
             setErrorMessage(error instanceof Error ? error.message : 'Connection error');
