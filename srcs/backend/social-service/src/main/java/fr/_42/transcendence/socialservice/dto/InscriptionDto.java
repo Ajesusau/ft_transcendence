@@ -12,14 +12,14 @@ public record InscriptionDto(
 		@NotBlank @Size(max = 50)	String	name,
 		@NotBlank @Size(max = 250)	String	description,
 		@NotNull @Future 			Instant	initEventTime,
-		@NotNull @Future			Instant	inscriptionEnd
+		@NotNull @Future			Instant	inscriptionEventTime
 		)
 {
 	@AssertTrue(message = "Inscription must end before tournament stars")
 	public boolean isbefore()
 	{
-		if (inscriptionEnd == null || initEventTime == null)
+		if (inscriptionEventTime == null || initEventTime == null)
 			return true;
-		return inscriptionEnd.isBefore(initEventTime());
+		return inscriptionEventTime.isBefore(initEventTime());
 	}
 }

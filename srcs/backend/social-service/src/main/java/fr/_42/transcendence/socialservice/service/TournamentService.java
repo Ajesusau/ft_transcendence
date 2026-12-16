@@ -1,6 +1,7 @@
 package fr._42.transcendence.socialservice.service;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import jakarta.transaction.Transactional;
@@ -52,7 +53,7 @@ public class TournamentService {
 		newTournament.setDescription(dto.description());
 		newTournament.setCreationEventTime(Instant.now());
 		newTournament.setInitEventTime(dto.initEventTime());
-		newTournament.setInscriptionEventFinalTime(dto.inscriptionEnd());
+		newTournament.setInscriptionEventFinalTime(dto.inscriptionEventTime());
 		newTournament.setCapacity(0);
 
 		Tournament saved = tournamentRepository.save(newTournament);
@@ -146,9 +147,21 @@ public class TournamentService {
 		
 		tour.setName(data.name());
 		tour.setDescription(data.description());
-		tour.setInscriptionEventFinalTime(data.inscriptionEnd());
+		tour.setInscriptionEventFinalTime(data.inscriptionEventTime());
 		tour.setInitEventTime(data.initEventTime());
 		tournamentRepository.save(tour);
 
+	}
+
+	public List<TournamentDto>	getInscriptionTimeEnd()
+	{
+		Instant					present = Instant.now();
+		Instant					past = present.minus(24, ChronoUnit.HOURS);
+		List <TournamentDto>	ended = tournamentRepository
+								.findByInscriptionEventFinalTimeBetween(past, present)
+								.stream().map(this::mapToDto)
+								.toList();
+
+		return  ended;
 	}
 }
