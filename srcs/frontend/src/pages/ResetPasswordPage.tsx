@@ -1,5 +1,4 @@
 import React,{ useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import Footer from '../components/Footer.tsx';
 import Language from "../components/Language.tsx";
@@ -10,8 +9,6 @@ export default function ResetPasswordPage() {
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [message, setMessage] = useState<string>('');
-
-    const navigate = useNavigate();
 
     const handleEmail = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -90,7 +87,7 @@ export default function ResetPasswordPage() {
                         />
                     </div>
 
-                    {errorMessage && (
+                    {message && (
                         <div className="m-2 bg-red-800 w-full rounded-lg">
                             <p className="text-lg text-white text-center font-bold animate-pulse [animation-duration:0.5s]">
                                 {message}
