@@ -124,6 +124,7 @@ export default function RegisterForm() {
                     <input
                         id="email"
                         type="email"
+                        dir="ltr"
                         value={email}
                         placeholder={t('loginRegister.emailPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
@@ -139,6 +140,7 @@ export default function RegisterForm() {
                     <input
                         id="password"
                         type="password"
+                        dir="ltr"
                         value={password}
                         placeholder={t('loginRegister.passwordPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
