@@ -2,7 +2,9 @@ Páginas traducidas:
 - LoginPage
 - RegistrerPage
 - HomePage -> No tiene textos
-- SettingsPage
+- TournamentsPage
+- ResetPasswordPage
+- ChangePasswordPage
 
 Páginas por traducir:
 - PrivacyPage
