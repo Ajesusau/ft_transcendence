@@ -1,0 +1,706 @@
+import { useEffect, useState, type CSSProperties } from 'react';
+import { useParams } from 'react-router-dom'; //para leer id de la URL
+import Header from '../components/Header'; // componente header
+import Footer from '../components/Footer'; // componente pie de pagina
+import { useAuth } from '../hooks/useAuth'; // para el token
+
+const REFRESH_INTERVAL_MS = 30000; // refresca la pagina cada 30s
+
+// interfacer Api* describen lo que devuelve el backend: detalles, cuadro, ranking y estado.
+interface TournamentMatch { // modelo interno que usa la pagina para partidos
+    id: string;
+    participant1Id: string;
+    participant2Id: string;
+    winnerId?: string;
+}
+
+interface TournamentRound { // modelo interno para rondas
+    name: string;
+    matches: TournamentMatch[];
+}
+
+interface ApiParticipant {
+    id: string;
+    name: string;
+}
+
+interface ApiDetails {
+    name: string;
+    description: string;
+    location: string;
+    creationTime: string;
+    initTime: string;
+    inscriptionFinalTime: string;
+    capacity: number;
+    participants: ApiParticipant[];
+}
+
+interface ApiBracket {
+    rounds: {
+        roundNumber: number;
+        matches: {
+            id: number;
+            participant1: ApiParticipant | null;
+            participant2: ApiParticipant | null;
+            winnerId?: string | null;
+        }[];
+    }[];
+}
+
+interface ApiRanking {
+    entries: { participantId: string; points: number; pointsEntered: boolean; pointsRound: number | null; rank: number }[];
+}
+
+interface ApiState {
+    status: string;
+}
+
+interface TournamentView { //modelo interno
+    name: string;
+    description: string;
+    location: string;
+    creationTime: string;
+    initTime: string;
+    inscriptionFinalTime: string;
+    capacity: number;
+    enrolled: string[];
+    ranking: { id: string; points: number; pointsEntered: boolean, pointsRound: number | null; rank: number }[];
+    bracket: TournamentRound[] | null;
+    cancelled: boolean;
+    started: boolean;
+    openRound: number | null;
+}
+
+interface PointsChange { //cambios de puntos que se envían
+    participantId: string;
+    points: number;
+}
+
+// Revisa si la petición fue correcta.
+async function closeRound(
+    id: number,
+    round: number,
+    token: string | null,
+): Promise<boolean> {
+    try {
+        const response = await fetch(`/tournament/${id}/rounds/${round}/close`, {
+            method: 'POST',
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        return response.ok;
+    } catch {
+        return false;
+    }
+}
+
+// El rol viaja en el claim "role" del JWT; solo oculta botones, el backend es quien autoriza
+function isAdminToken(token: string | null): boolean {
+    if (!token) return false;
+    try {
+        const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return (JSON.parse(atob(payload)) as { role?: string }).role === 'ADMIN';
+    } catch {
+        return false;
+    }
+}
+
+class TournamentNotFoundError extends Error {}
+
+//Lanza TournamentNotFoundError si recibe un 404 y un error normal para otros fallos.
+async function fetchJson<T>(url: string, token: string | null): Promise<T> {
+    const response = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (response.status === 404) throw new TournamentNotFoundError();
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json() as Promise<T>;
+}
+
+// Devuelve null si todo fue bien, o un mapa participantId -> mensaje de error.
+async function savePoints(
+    id: number,
+    round: number,
+    changes: PointsChange[],
+    token: string | null,
+): Promise<Record<string, string> | null> {
+    let response: Response;
+    try {
+        response = await fetch(`/tournament/${id}/points`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({ round, points: changes }),
+        });
+    } catch {
+        return Object.fromEntries(changes.map((c) => [c.participantId, 'Error de conexión.']));
+    }
+    if (response.ok) return null;
+
+    let serverErrors: Record<string, string> | null = null;
+    try {
+        const body = (await response.json()) as { errors?: Record<string, string> };
+        if (body.errors && typeof body.errors === 'object') serverErrors = body.errors;
+    } catch {
+        // el cuerpo no es JSON
+    }
+    const fallback = response.status === 401 ? 'No autorizado.' : `Error ${response.status}.`;
+        return Object.fromEntries(
+            changes.map((change) => [
+                change.participantId,
+                serverErrors?.[change.participantId] ?? serverErrors?.general ?? fallback,
+            ]),
+        );
+    }
+
+// Puesto según la ronda en la que cae: final 1/2, semifinal 3, cuartos 4, octavos 8...
+function getEliminationRanks(rounds: TournamentRound[]): Map<string, number> {
+    const ranks = new Map<string, number>();
+    rounds.forEach((round, index) => {
+        const fromEnd = rounds.length - 1 - index;
+        const loserRank = fromEnd === 0 ? 2 : fromEnd === 1 ? 3 : fromEnd === 2 ? 4 : 2 ** fromEnd;
+        for (const match of round.matches) {
+            if (!match.winnerId) continue;
+            if (fromEnd === 0) ranks.set(match.winnerId, 1);
+            for (const id of [match.participant1Id, match.participant2Id]) {
+                if (id && id !== match.winnerId) ranks.set(id, loserRank);
+            }
+        }
+    });
+    return ranks;
+}
+
+async function loadTournament(id: number, token: string | null): Promise<TournamentView> {
+    const base = `/tournament/${id}`;
+    const [details, bracket, ranking, state] = await Promise.all([
+        fetchJson<ApiDetails>(base, token),
+        fetchJson<ApiBracket>(`${base}/bracket`, token),
+        fetchJson<ApiRanking>(`${base}/ranking`, token),
+        fetchJson<ApiState>(`${base}/state`, token),
+    ]);
+    const cancelled = state.status === 'CANCELLED';
+
+    const rounds: TournamentRound[] = bracket.rounds.map((round) => ({
+        name: `Ronda ${round.roundNumber}`,
+        matches: round.matches.map((match) => ({
+            id: String(match.id),
+            participant1Id: match.participant1?.id ?? '',
+            participant2Id: match.participant2?.id ?? '',
+            winnerId: match.winnerId ?? undefined,
+        })),
+    }));
+
+    const eliminationRanks = getEliminationRanks(rounds);
+
+    const openRound = [...bracket.rounds]
+        .sort((a, b) => a.roundNumber - b.roundNumber)
+        .find((round) => round.matches.some((match) => !match.winnerId))?.roundNumber ?? null;
+
+    return {
+        name: details.name,
+        description: details.description,
+        location: details.location,
+        creationTime: details.creationTime,
+        initTime: details.initTime,
+        inscriptionFinalTime: details.inscriptionFinalTime,
+        capacity: details.capacity,
+        enrolled: details.participants.map((participant) => participant.id),
+        ranking: cancelled
+            ? []
+            : ranking.entries.map((entry) => ({ id: entry.participantId, points: entry.points, pointsEntered: entry.pointsEntered, pointsRound: entry.pointsRound, rank: eliminationRanks.get(entry.participantId) ?? entry.rank })),
+        bracket: !cancelled && rounds.length ? rounds : null,
+        cancelled,
+        started: new Date(details.initTime).getTime() <= Date.now(),
+        openRound,
+    };
+}
+
+//calcula la altura central de un partido en el tablero
+function getMatchCenterY(index: number, matchCount: number, capacity: number): number {
+    return ((index + 0.5) * (capacity * 20)) / matchCount;
+}
+
+//genera los trazos SVG que unen cada partido con el de la ronda siguiente, a izq. y dcha., con la final en el centro
+function getBracketConnectors(
+    leftRounds: TournamentMatch[][],
+    rightRounds: TournamentMatch[][],
+    finalRound: TournamentRound,
+    capacity: number,
+): string[] {
+    const paths: string[] = [];
+    const finalColumn = leftRounds.length;
+
+    const addRoundConnectors = (rounds: TournamentMatch[][], side: 'left' | 'right') => {
+        rounds.forEach((round, stage) => {
+            const nextRound = rounds[stage + 1];
+            const childMatches = round;
+
+            if (nextRound) {
+                const childColumn = side === 'left' ? stage : finalColumn + 1 + (rounds.length - 1 - stage);
+                const parentColumn = side === 'left' ? stage + 1 : childColumn - 1;
+                const fromX = childColumn * 100 + (side === 'left' ? 90 : 10);
+                const toX = parentColumn * 100 + (side === 'left' ? 10 : 90);
+                const middleX = (fromX + toX) / 2;
+
+                nextRound.forEach((_, parentIndex) => {
+                    const firstChild = parentIndex * 2;
+                    const secondChild = firstChild + 1;
+                    const firstY = getMatchCenterY(firstChild, childMatches.length, capacity);
+                    const parentY = getMatchCenterY(parentIndex, nextRound.length, capacity);
+
+                    if (secondChild < childMatches.length) {
+                        const secondY = getMatchCenterY(secondChild, childMatches.length, capacity);
+                        paths.push(`M ${fromX} ${firstY} H ${middleX}`);
+                        paths.push(`M ${fromX} ${secondY} H ${middleX}`);
+                        paths.push(`M ${middleX} ${firstY} V ${secondY}`);
+                        paths.push(`M ${middleX} ${parentY} H ${toX}`);
+                    } else {
+                        paths.push(`M ${fromX} ${firstY} H ${toX}`);
+                    }
+                });
+            }
+        });
+    };
+
+    addRoundConnectors(leftRounds, 'left');
+    addRoundConnectors(rightRounds, 'right');
+
+    const leftSemi = leftRounds.at(-1)?.[0];
+    const rightSemi = rightRounds.at(-1)?.[0];
+    const finalMatch = finalRound.matches[0];
+    if (leftSemi && finalMatch) {
+        const fromX = (finalColumn - 1) * 100 + 90;
+        const toX = finalColumn * 100 + 10;
+        const y = getMatchCenterY(0, leftRounds.at(-1)!.length, capacity);
+        paths.push(`M ${fromX} ${y} H ${toX}`);
+    }
+    if (rightSemi && finalMatch) {
+        const fromX = (finalColumn + 1) * 100 + 10;
+        const toX = finalColumn * 100 + 90;
+        const y = getMatchCenterY(0, rightRounds.at(-1)!.length, capacity);
+        paths.push(`M ${fromX} ${y} H ${toX}`);
+    }
+
+    return paths;
+}
+
+//divide las rondas en mitad izq. y mitad dcha., con la final en medio, monta una regilla CSS con los partidos y un SGV encima para las lineas
+function TournamentBracket({ tournament }: { tournament: TournamentView }) {
+    const rounds = tournament.bracket;
+    const finalRound = rounds.at(-1);
+    if (!rounds || !finalRound) {
+    return (
+        <div className="grid min-h-48 place-items-center border border-black rounded bg-white p-4 text-center">
+            El cuadro se generará al cerrar la inscripción.
+        </div>
+    );
+}
+
+    const roundsBeforeFinal = rounds.slice(0, -1);
+    const leftRounds = roundsBeforeFinal.map((round) =>
+        round.matches.slice(0, Math.ceil(round.matches.length / 2)),
+    );
+    const rightRounds = roundsBeforeFinal.map((round) =>
+        round.matches.slice(Math.ceil(round.matches.length / 2)),
+    );
+    const finalColumn = leftRounds.length;
+    const columnCount = leftRounds.length + 1 + rightRounds.length;
+    const boardHeight = tournament.capacity * 20;
+    const connectors = getBracketConnectors(
+        leftRounds,
+        rightRounds,
+        finalRound,
+        tournament.capacity,
+    );
+    const boardStyle: CSSProperties = {
+        gridTemplateColumns: `repeat(${columnCount}, 100px)`,
+        gridTemplateRows: `repeat(${tournament.capacity}, 20px)`,
+        width: `${columnCount * 100}px`,
+        height: `${boardHeight}px`,
+    };
+
+    // Partido jugado: caja gris. En la final solo se apaga el perdedor
+    const renderMatch = (
+        match: TournamentRound['matches'][number],
+        column: number,
+        row: number,
+        span: number,
+        isFinal = false,
+    ) => {
+        const played = !!match.winnerId;
+        const slotClass = (participantId: string) =>
+            isFinal && played && participantId && participantId !== match.winnerId
+                ? 'bg-gray-300 text-gray-500'
+                : '';
+
+        return (
+            <div
+                className={`z-[1] flex min-h-[36px] w-[84px] flex-col justify-center self-center justify-self-center border text-[0.65rem] leading-[1.2] ${
+                    played && !isFinal
+                        ? 'border-gray-400 bg-gray-300 text-gray-500'
+                        : 'border-black bg-lime-600/50'
+                }`}
+                key={match.id}
+                style={{
+                    gridColumn: column + 1,
+                    gridRow: `${row + 1} / span ${span}`,
+                }}
+            >
+                <span className={`overflow-hidden text-ellipsis whitespace-nowrap px-1 py-[0.2rem] ${slotClass(match.participant1Id)}`}>
+                    {match.participant1Id || 'Por definir'}
+                </span>
+                <span className={`overflow-hidden text-ellipsis whitespace-nowrap border-t px-1 py-[0.2rem] ${
+                    played && !isFinal ? 'border-gray-400' : 'border-black'
+                } ${slotClass(match.participant2Id)}`}>
+                    {match.participant2Id || 'Por definir'}
+                </span>
+            </div>
+        );
+    };
+
+    const renderSideRounds = (sideRounds: TournamentMatch[][], side: 'left' | 'right') =>
+        sideRounds.flatMap((matches, stage) => {
+            const column = side === 'left'
+                ? stage
+                : finalColumn + 1 + (sideRounds.length - 1 - stage);
+            const span = Math.max(1, Math.floor(tournament.capacity / matches.length));
+
+            return matches.map((match, index) =>
+                renderMatch(match, column, index * span, span),
+            );
+        });
+
+    const finalMatch = finalRound.matches[0];
+    const finalSpan = Math.max(1, tournament.capacity);
+
+    return (
+        <div className="w-full overflow-auto border border-black rounded bg-white p-3">
+            <div className="relative grid items-center" style={boardStyle}>
+                <svg
+                    className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+                    viewBox={`0 0 ${columnCount * 100} ${boardHeight}`}
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                >
+                    {connectors.map((path, index) => (
+                        <path
+                            key={index}
+                            d={path}
+                            className="fill-none stroke-[#0059E4] [stroke-width:1.5] [vector-effect:non-scaling-stroke]"
+                        />
+                    ))}
+                </svg>
+                {renderSideRounds(leftRounds, 'left')}
+                {renderSideRounds(rightRounds, 'right')}
+                {finalMatch && renderMatch(finalMatch, finalColumn, 0, finalSpan, true)}
+            </div>
+        </div>
+    );
+}
+
+export default function TournamentRankingPage() {
+    const { id } = useParams();
+    const { token } = useAuth();
+    const tournamentId = Number(id);
+    const isValidId = Number.isInteger(tournamentId) && tournamentId > 0;
+    const [tournament, setTournament] = useState<TournamentView | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [editing, setEditing] = useState(false);
+    const [editingRound, setEditingRound] = useState<number | null>(null);
+    const [drafts, setDrafts] = useState<Record<string, string>>({});
+    const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+    const [saving, setSaving] = useState(false);
+    const [reloadTick, setReloadTick] = useState(0);
+    const [closing, setClosing] = useState(false);
+
+    //llama a loadTournament al entrar y cada 30s. limpia temporizador al salir y distingue "torneo no encontrado"
+    useEffect(() => {
+        if (!isValidId) return;
+
+        let cancelled = false;
+        let loaded = false;
+
+        const refresh = () => {
+            loadTournament(tournamentId, token)
+                .then((data) => {
+                    if (cancelled) return;
+                    loaded = true;
+                    setTournament(data);
+                    setErrorMessage(null);
+                })
+                .catch((error: unknown) => {
+                    if (cancelled) return;
+                    if (error instanceof TournamentNotFoundError) {
+                        loaded = false;
+                        setTournament(null);
+                        setErrorMessage('No se encontró el torneo.');
+                    } else if (!loaded) {
+                        setErrorMessage('No se pudo cargar el torneo. Inténtalo de nuevo más tarde.');
+                    }
+                })
+                .finally(() => {
+                    if (!cancelled) setIsLoading(false);
+                });
+        };
+
+        refresh();
+        const timer = window.setInterval(refresh, REFRESH_INTERVAL_MS);
+
+        return () => {
+            cancelled = true;
+            window.clearInterval(timer);
+        };
+    }, [tournamentId, isValidId, token, reloadTick]);
+
+    const visibleError = isValidId ? errorMessage : 'El identificador del torneo no es válido.';
+
+    const getToken = () => localStorage.getItem('token') ?? token;
+
+    // entra en modo edicion y precarga los puntos de quien ya los tiene introducidos
+   const startEditing = () => {
+        if (!tournament || tournament.openRound === null) return;
+
+        setEditingRound(tournament.openRound);
+        const initialDrafts: Record<string, string> = {};
+            for (const entry of tournament.ranking) {
+                if (entry.pointsEntered) {
+                    initialDrafts[entry.id] = String(entry.points);
+                }
+            }
+            setDrafts(initialDrafts);
+        setRowErrors({});
+        setEditing(true);
+    };
+
+    //valida que el valor sea entero y mayor a 0. Envia solo lo que cambio o aun no tenia en esa ronda.
+    const handleSave = async () => {
+        if (!tournament || editingRound === null || saving) return;
+
+        if (tournament.openRound !== editingRound) {
+            setEditing(false);
+            setDrafts({});
+            setRowErrors({});
+            return;
+        }
+
+        const invalid: Record<string, string> = {};
+        const changes: PointsChange[] = [];
+        for (const entry of tournament.ranking) {
+            const raw = drafts[entry.id];
+            if (raw === undefined) continue;
+            const value = Number(raw);
+            if (raw.trim() === '' || !Number.isInteger(value) || value < 0) {
+                invalid[entry.id] = 'Introduce un número entero mayor o igual que 0.';
+            } else if (entry.pointsRound !== tournament.openRound || value !== entry.points) {
+                changes.push({ participantId: entry.id, points: value });
+            }
+        }
+        if (Object.keys(invalid).length > 0) {
+            setRowErrors(invalid);
+            return;
+        }
+        if (changes.length === 0) {
+            setRowErrors({});
+            setEditing(false);
+            return;
+        }
+
+        setSaving(true);
+        setRowErrors({});
+        const errors = await savePoints(tournamentId, editingRound, changes, getToken());
+        setSaving(false);
+
+        if (errors) {
+            setRowErrors(errors);
+            return;
+        }
+        setEditing(false);
+        setDrafts({});
+        setReloadTick((tick) => tick + 1);
+    };
+
+    // llama a closeRound sobre la ronda abierta, y recarga si salio bien.
+    const handleCloseRound = async () => {
+        if (!tournament || tournament.openRound === null || closing) return;
+        setClosing(true);
+        const result = await closeRound(tournamentId, tournament.openRound, getToken());
+        setClosing(false);
+        if (result) setReloadTick((tick) => tick + 1);
+    };
+
+    const isAdmin = isAdminToken(getToken()); //controlador de botones
+    const canEdit = !!tournament && !tournament.cancelled && tournament.openRound !== null && tournament.started; //controlador de botones
+    const hasBracket = !!tournament?.bracket?.length;
+    const rankingRows = hasBracket //usa el ranking real si hay cuadro. si no, lista a los inscritos con 0 puntos y sin puesto.
+    ? tournament?.ranking ?? []
+    : (tournament?.enrolled ?? []).map((id) => ({ id, points: 0, pointsEntered: false, pointsRound: null, rank: 0 }));
+
+    return (
+        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col min-h-screen font-mono text-black">
+            <Header />
+            <main className="w-full flex-1 p-2 min-[761px]:p-4">
+                <div className="flex min-h-full w-full max-w-[1440px] flex-col mx-auto border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
+                    {isValidId && isLoading ? (
+                        <p className="m-auto p-8 text-center text-[#0059E4]" role="status">Cargando torneo...</p>
+                    ) : visibleError || !tournament ? (
+                        <p className="m-auto p-8 text-center text-red-500" role="alert">
+                            {visibleError ?? 'No se encontró el torneo.'}
+                        </p>
+                    ) : (
+                        <>
+                            <section className="grid flex-1 grid-cols-1 border-b-4 border-[#0059E4] min-[761px]:[grid-template-columns:minmax(260px,0.8fr)_minmax(0,1.2fr)]">
+                                <div className="tournament-details relative flex flex-col gap-[0.8rem] border-b-2 border-[#0059E4] p-4 min-[761px]:border-b-0 min-[761px]:border-r-2 min-[761px]:p-6">
+                                    <h1 className="mb-2 break-words font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">{tournament.name}</h1>
+                                    <p className="m-0 leading-[1.5]"><strong>Description:</strong> {tournament.description}</p>
+                                    <p className="m-0 leading-[1.5]"><strong>Location:</strong> {tournament.location}</p>
+                                    <p className="m-0 leading-[1.5]">
+                                        <strong>Date:</strong>{' '}
+                                        {new Date(tournament.initTime).toLocaleDateString('es-ES')}
+                                    </p>
+                                    <p className="m-0 leading-[1.5]">
+                                        <strong>Inicio de inscripción:</strong>{' '}
+                                        {new Date(tournament.creationTime).toLocaleDateString('es-ES')}
+                                    </p>
+                                    <p className="m-0 leading-[1.5]">
+                                        <strong>Fin de inscripción:</strong>{' '}
+                                        {new Date(tournament.inscriptionFinalTime).toLocaleDateString('es-ES')}
+                                    </p>
+                                    <div className="participant-count mt-2 flex w-fit min-w-36 flex-col gap-[0.35rem] border border-black rounded bg-white px-4 py-[0.7rem]">
+                                        <span>Participants</span>
+                                        <strong className="text-[1.25rem]">{tournament.enrolled.length} / {tournament.capacity}</strong>
+                                    </div>
+                                    {tournament.cancelled && (
+                                        <p className="m-0 p-8 text-center leading-[1.5] text-red-500">
+                                            Torneo cancelado: no se completó el cupo de participantes.
+                                        </p>
+                                    )}
+
+                                    <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                                        <div className="flex gap-2">
+                                            <button
+                                                type="button"
+                                                className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+                                                disabled={new Date(tournament.inscriptionFinalTime).getTime() <= Date.now() || tournament.cancelled}
+                                            >
+                                                Inscribirse
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+                                                disabled={new Date(tournament.inscriptionFinalTime).getTime() <= Date.now() || tournament.cancelled}
+                                            >
+                                                Cancelar inscripción
+                                            </button>
+                                        </div>
+                                        
+                                        {/* {isAdmin && ( */}
+                                        <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-lime-600 hover:text-neutral-800"
+                                        >
+                                            Editar
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer rounded-sm bg-red-600 p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-red-800"
+                                        >
+                                            Borrar
+                                        </button>
+                                        </div>
+                                        {/* )} */}
+                                    </div>
+                                </div>
+
+                                {hasBracket && (
+                                <section className="tournament-bracket-panel flex min-w-0 flex-col p-4 min-[761px]:p-5" aria-label="Cuadro de eliminatorias">
+                                    <h2 className="mb-3 font-bold text-[#0059E4] [font-size:1rem]">
+                                        Cuadro de eliminatorias
+                                    </h2>
+                                    <TournamentBracket tournament={tournament} />
+                                </section>
+                                )}
+                            </section>
+
+                            <section className="ranking-panel m-3 border border-black rounded bg-white p-3 min-[761px]:m-4 min-[761px]:p-4">
+                                <div className="ranking-header mb-3 flex items-center justify-between gap-4">
+                                    <h2 className="m-0 font-bold text-[#0059E4] [font-size:1rem]">
+                                        Ranking
+                                    </h2>
+                                    {/* {isAdmin && canEdit && ( */}
+                                    {canEdit && (
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:opacity-60"
+                                            disabled={saving}
+                                            onClick={editing ? handleSave : startEditing}
+                                        >
+                                            {saving ? 'Guardando…' : editing ? 'Guardar puntos' : 'Editar puntos'}
+                                        </button>
+                                    )}
+                                    {/*} {isAdmin && canEdit && !editing && ( */}
+                                    {canEdit && !editing && (
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:opacity-60"
+                                            disabled={closing}
+                                            onClick={handleCloseRound}
+                                        >
+                                            {closing ? 'Cerrando…' : `Cerrar fase (ronda ${tournament.openRound})`}
+                                        </button>
+                                    )}
+                                </div>
+                                
+                                <div className="w-full overflow-x-auto">
+                                    <table className="w-full border-collapse text-left">
+                                        <tbody>
+                                            {rankingRows.map((entry) => (
+                                                <tr key={entry.id}>
+                                                    <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem] text-center font-semibold">
+                                                        {hasBracket ? entry.rank : '-'}
+                                                    </td>
+                                                    <td className="border-b border-black px-3 py-[0.6rem]">{entry.id}</td>
+                                                    <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem]">
+                                                      {/* {editing && isAdmin && canEdit ? ( */}
+                                                      {editing && canEdit ? (
+                                                            <>
+                                                                <input
+                                                                    type="number"
+                                                                    min="0"
+                                                                    className="w-24 border border-black rounded bg-white px-[0.4rem] py-1 text-black [font:inherit]"
+                                                                    value={drafts[entry.id] ?? (entry.pointsRound === tournament.openRound ? String(entry.points) : '')}
+                                                                    placeholder="Puntos"
+                                                                    disabled={saving}
+                                                                    onChange={(event) =>
+                                                                        setDrafts((prev) => ({
+                                                                            ...prev,
+                                                                            [entry.id]: event.target.value,
+                                                                        }))
+                                                                    }
+                                                                />
+                                                                {rowErrors[entry.id] && (
+                                                                    <div className="mt-1 whitespace-normal text-[0.8rem] text-red-500">
+                                                                        {rowErrors[entry.id]}
+                                                                    </div>
+                                                                )}
+                                                            </>
+                                                        ) : (
+                                                            entry.pointsEntered ? entry.points : 'Puntos'
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                        </>
+                    )}
+                </div>
+            </main>
+            <Footer />
+        </div>
+    );
+}
