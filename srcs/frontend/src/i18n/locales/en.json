@@ -17,14 +17,14 @@
     "description": "Please enter your details",
     "forgotPassword": "Forgot password?",
     "submit": "Sign in",
-    "googleOauth": "Sign in with Google",
+    "42Oauth": "Sign in with ",
     "noAccount": "Don't have an account?"
   },
   "register": {
     "title": "Create Account",
     "namePlaceholder": "Choose your username",
     "usernamePlaceholder": "Enter your name",
-    "googleOauth": "Sign up with Google"
+    "42Oauth": "Sign up with "
   },
   "loginRegister": {
     "emailPlaceholder": "Enter your email address",

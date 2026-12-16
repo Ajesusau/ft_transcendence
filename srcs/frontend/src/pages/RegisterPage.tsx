@@ -1,11 +1,11 @@
 import React,{ useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
 import Footer from '../components/Footer.tsx';
-import { PiAvocadoFill } from "react-icons/pi";
-import { FaGoogle } from "react-icons/fa";
-import { TfiLayoutLineSolid } from "react-icons/tfi";
 import Language from "../components/Language.tsx";
+import { PiAvocadoFill } from "react-icons/pi";
+import { Si42 } from "react-icons/si";
+import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 export default function RegisterForm() {
     const { t } = useTranslation();
@@ -162,10 +162,11 @@ export default function RegisterForm() {
 
                 <button
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
-                    <FaGoogle className="mr-2"/> {t('register.googleOauth')}
+                    {t('register.42Oauth')} <Si42 className="ml-2"/>
                 </button>
 
             </form>
+
         </div>
 
         <Footer />
