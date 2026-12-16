@@ -43,7 +43,6 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     useEffect(() => {
         if (!isOpen || !token) return;
         const controller = new AbortController();
-        let createdObjectUrl: string | null = null;
 
         async function loadUserData() {
             try {

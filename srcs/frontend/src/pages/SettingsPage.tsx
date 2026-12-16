@@ -1,48 +1,86 @@
-// import React,{ useState } from 'react'
-import { useState, useEffect } from 'react';
+import React,{ useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
-// import './components/loginButton.tsx'
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
 import Enable2FA from "../components/Enable2FA.tsx";
 
 export default function SettingsPage() {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const { token } = useAuth();
+    const [isLoading, setIsLoading] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [name, setName] = useState<string>('');
     const [username, setUsername] = useState<string>('');
     const [email, setEmail] = useState<string>('');
-    const [password, setPassword] = useState<string>('');
-    const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+    const [avatarUrl, setAvatarUrl] = useState<string>('');
+    const [twoFactor, setTwoFactor] = useState(false);
     const [enable2FA, setEnable2FA] = useState(false);
     const [twoFAMode, setTwoFAMode] = useState<'enable' | 'disable'>('enable');
 
-    const navigate = useNavigate();
-
     useEffect(() => {
         if (!token) return;
+        const controller = new AbortController();
 
         const getUserData = async () => {
             try {
+                setErrorMessage('');
                 const response = await fetch('/user/me', {
                     method: 'GET',
                     headers: { Authorization: `Bearer ${token}` },
                 });
-                if (!response.ok) return;
+                if (!response.ok) {
+                    throw new Error('Failed to load user data');
+                }
                 const data = await response.json();
-                setName(data.name);
-                setUsername(data.username);
-                setEmail(data.email);
-                setIs2FAEnabled(data.twoFactorEnabled);
+                setName(data.name ?? '');
+                setUsername(data.username ?? '');
+                setEmail(data.email ?? '');
+                setTwoFactor(Boolean(data.twoFactor));
             }
             catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');            }
+                if (error instanceof DOMException && error.name === 'AbortError') return;
+                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            }
         };
         getUserData();
+        return () => controller.abort();
     }, [token]);
+
+    const handleProfileSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!token) return;
+        setIsLoading(true);
+        setErrorMessage('');
+
+        try {
+            const response = await fetch('/user/me', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ name, username, email }),
+            });
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => null);
+                throw new Error(errorData?.message || 'Failed to update profile');
+            }
+            const data = await response.json();
+            setName(data.name ?? '');
+            setUsername(data.username ?? '');
+            setEmail(data.email ?? '');
+            setTwoFactor(Boolean(data.twoFactor));
+        }
+        catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            setIsLoading(false);
+        }
+    };
 
     return (
         <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col min-h-screen">
@@ -51,7 +89,7 @@ export default function SettingsPage() {
 
             <div className="flex flex-1 items-start sm:items-center justify-center font-mono">
 
-                <div className="p-2 m-2 w-full max-w-2xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA] [zoom:0.9] [@media(min-height:950px)]:[zoom:1]">
+                <div className="p-2 m-2 w-full max-w-4xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA] [zoom:0.9] [@media(min-height:950px)]:[zoom:1]">
                     <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                         {t('settingsPage.title')}
                     </div>
@@ -69,7 +107,7 @@ export default function SettingsPage() {
                         </div>
 
                         <form
-                            //onSubmit={handleSubmit}
+                            onSubmit={handleProfileSubmit}
                             className=""
                         >
 
@@ -81,8 +119,8 @@ export default function SettingsPage() {
                                 <input
                                     id="name"
                                     type="text"
-                                    //value={name}
-                                    //onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                                    value={name}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
                                     required
                                 />
@@ -96,8 +134,8 @@ export default function SettingsPage() {
                                 <input
                                     id="username"
                                     type="text"
-                                    //value={username}
-                                    //onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                                    value={username}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
                                     required
                                 />
@@ -111,16 +149,20 @@ export default function SettingsPage() {
                                 <input
                                     id="email"
                                     type="email"
-                                    //value={email}
-                                    //onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                                    value={email}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
                                     required
                                 />
                             </div>
 
+                            {errorMessage && (
+                                <p className="text-xs text-red-700 mt-1">{errorMessage}</p>
+                            )}
+
                             <button
                                 type="submit"
-                                //disabled={isLoading}
+                                disabled={isLoading}
                                 className="p-2 mt-2 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
                                 {t('common.save')}
                             </button>
@@ -149,7 +191,6 @@ export default function SettingsPage() {
                                 <input
                                     id="currentPassword"
                                     type="password"
-                                    //value={currentPassword}
                                     //onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
                                     required
@@ -163,7 +204,6 @@ export default function SettingsPage() {
                                 <input
                                     id="newPassword"
                                     type="password"
-                                    //value={newPassword}
                                     //onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
                                     required
@@ -172,7 +212,7 @@ export default function SettingsPage() {
 
                             <button
                                 type="submit"
-                                //disabled={isLoading}
+                                disabled={isLoading}
                                 className="p-2 mt-2 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
                                 {t('common.save')}
                             </button>
@@ -196,7 +236,7 @@ export default function SettingsPage() {
                             <button
                                 type="button"
                                 onClick={() => {
-                                    if (is2FAEnabled) {
+                                    if (twoFactor) {
                                         setTwoFAMode('disable');
                                         setEnable2FA(true);
                                     } else {
@@ -205,7 +245,7 @@ export default function SettingsPage() {
                                     }
                                 }}
                                 className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
-                                {is2FAEnabled ? t('settingsPage.disable') : t('settingsPage.enable')}
+                                {twoFactor ? t('settingsPage.disable') : t('settingsPage.enable')}
                             </button>
 
                         </div>
@@ -242,7 +282,7 @@ export default function SettingsPage() {
                 mode={twoFAMode}
                 onClose={() => setEnable2FA(false)}
                 onSuccess={() => {
-                    setIs2FAEnabled(twoFAMode === 'enable');
+                    setTwoFactor(twoFAMode === 'enable');
                     setEnable2FA(false);
                 }}
             />
