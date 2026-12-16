@@ -186,6 +186,11 @@ public class UserService {
 		return userRepository.findByEmail(email);
 	}
 
+	public User findById(Long userId) {
+		return userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+	}
+
 	public List<AdminUserDataResponse> adminGetUsers() {
 		return userRepository.findAll().stream()
 				.map(this::toAdminUserDataResponse)

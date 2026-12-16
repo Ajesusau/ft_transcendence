@@ -5,7 +5,9 @@ import fr._42.transcendence.userservice.dto.UserDTO;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.IncompleteProfileException;
 import fr._42.transcendence.userservice.exception.Intra42UnavailableException;
+import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
@@ -16,6 +18,7 @@ import org.springframework.web.client.RestClientException;
 import java.util.UUID;
 
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class OAuth42Service {
@@ -26,21 +29,23 @@ public class OAuth42Service {
     private final AuthService authService;
     private final RestClient restClient;
     private final UserService userService;
+    private final RedisTemplate<Object, Object> redisTemplate;
 
     public OAuth42Service(@Value("${oAuth42.client-id}")  String clientId,
                           @Value("${oAuth42.client-secret}")  String clientSecret,
                           @Value("${oAuth42.redirect-uri}")  String redirectUri,
-                          AuthService authService, UserService userService) {
+                          AuthService authService, UserService userService, RedisTemplate<Object, Object> redisTemplate) {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.redirectUri = redirectUri;
         this.authService = authService;
+        this.redisTemplate = redisTemplate;
         this.restClient = RestClient.create();
         this.userService = userService;
     }
 
 
-    public LoginResponse login42(String code){
+    public String login42(String code){
         Map<String, Object> userData;
         try {
             String accessToken = request42Token(code);
@@ -50,10 +55,22 @@ public class OAuth42Service {
         }
         String email = (String) userData.get("email");
         User user = userService.findByEmail(email);
-        if (user != null) {
-            return authService.loginUser(user);
+        if (user == null) {
+            user = register42user(userData);
         }
-        user = register42user(userData);
+
+        String precode = UUID.randomUUID().toString();
+        redisTemplate.opsForValue().set("oauth:" + precode, String.valueOf(user.getId()), 30, TimeUnit.SECONDS);
+        return precode;
+    }
+
+    public LoginResponse exchange42oauthcode(String ticket){
+        Object value = redisTemplate.opsForValue().get("oauth:" + ticket);
+        if(value == null)
+            throw new InvalidCredentialsException("Token invalido");
+        redisTemplate.delete("oauth:" + ticket);
+        String userId = value.toString();
+        User user = userService.findById(Long.parseLong(userId));
         return authService.loginUser(user);
     }
 
