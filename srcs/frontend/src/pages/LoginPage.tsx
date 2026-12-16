@@ -15,6 +15,7 @@ export default function LoginForm() {
     const [password, setPassword] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
+    const oauthRedirect = "https://api.intra.42.fr/oauth/authorize?client_id=u-s4t2ud-de936421813c9a26c3942f0dc7ddbc9f783f60e7aa08065efd4c1f664936510b&redirect_uri=https%3A%2F%2Flocalhost%2Fuser%2Fauth%2F42%2Fcallback&response_type=code";
 
     const navigate = useNavigate();
 
