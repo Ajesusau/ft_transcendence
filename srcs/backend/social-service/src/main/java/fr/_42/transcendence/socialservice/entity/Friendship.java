@@ -31,4 +31,8 @@ public class Friendship {
 
     @Column(name = "addressee_id", nullable = false)
     private Long addresseeId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private FriendshipStatus status;
 }
