@@ -8,7 +8,7 @@ import jakarta.transaction.Transactional;
 
 import org.springframework.stereotype.Service;
 
-import fr._42.transcendence.socialservice.dto.InscriptionDto;
+import fr._42.transcendence.socialservice.dto.InscriptionRequest;
 import fr._42.transcendence.socialservice.dto.TournamentDto;
 import fr._42.transcendence.socialservice.dto.UpdateTournamentRequest;
 import fr._42.transcendence.socialservice.entity.Tournament;
@@ -44,7 +44,7 @@ public class TournamentService {
 		);
 	}
 
-	public TournamentDto	tournamentInit(InscriptionDto dto)
+	public TournamentDto	tournamentInit(InscriptionRequest dto)
 	{
 
 		Tournament	newTournament = new Tournament();
@@ -85,7 +85,7 @@ public class TournamentService {
 	}
 
 	@Transactional 
-	public void	petitionLeave(Long userId, long id)
+	public void	petitionLeave(Long userId, Long id)
 	{
 		Tournament tour = tournamentRepository.findById(id).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
 
@@ -138,7 +138,7 @@ public class TournamentService {
 	}
 
 	@Transactional
-	public void	changeDataTournament(long id,UpdateTournamentRequest data)
+	public void	changeDataTournament(Long id,UpdateTournamentRequest data)
 	{
 		Tournament	tour = tournamentRepository.findById(id).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
 		

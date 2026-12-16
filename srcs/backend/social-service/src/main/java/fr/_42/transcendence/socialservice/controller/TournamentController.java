@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr._42.transcendence.socialservice.dto.InscriptionDto;
+import fr._42.transcendence.socialservice.dto.InscriptionRequest;
 import fr._42.transcendence.socialservice.dto.TournamentDto;
 import fr._42.transcendence.socialservice.dto.UpdateTournamentRequest;
 import fr._42.transcendence.socialservice.service.TournamentService;
@@ -34,14 +34,14 @@ public class TournamentController
 //======================== POST ENDPOINTS ===========================
 
 	@PostMapping("/create")
-	public ResponseEntity<?>	createTournament(@Valid @RequestBody InscriptionDto data)
+	public ResponseEntity<?>	createTournament(@Valid @RequestBody InscriptionRequest data)
 	{
 		TournamentDto createdTournament = tournamentService.tournamentInit(data);
 		return ResponseEntity.ok().body(createdTournament);
 	}
 
 	@PostMapping("/{id}/join")
-	public ResponseEntity<?>	joinTournament(Principal principal,@PathVariable long id)
+	public ResponseEntity<?>	joinTournament(Principal principal,@PathVariable Long id)
 	{
 		Long userId = Long.parseLong(principal.getName());
 		tournamentService.petitionJoin(userId, id);
@@ -50,7 +50,7 @@ public class TournamentController
 
 //======================== PUT ENDPOINTS =============================
 	@PutMapping("/{id}/change-config")
-	public ResponseEntity<?>	changeDataTournament(@PathVariable long id, @Valid @RequestBody UpdateTournamentRequest data)
+	public ResponseEntity<?>	changeDataTournament(@PathVariable Long id, @Valid @RequestBody UpdateTournamentRequest data)
 	{
 		tournamentService.changeDataTournament(id, data);
 		return ResponseEntity.ok().body(tournamentService.getTournament(id));

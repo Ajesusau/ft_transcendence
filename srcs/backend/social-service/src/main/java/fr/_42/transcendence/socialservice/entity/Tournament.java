@@ -35,7 +35,7 @@ public class Tournament
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private long id;
+	private Long id;
 
 	@OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<TournamentUsers> participants = new ArrayList<>();
