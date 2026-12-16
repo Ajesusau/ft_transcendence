@@ -7,6 +7,8 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './routes/ProtectedRoute'
 import LoginForm from "./pages/LoginPage.tsx"
 import RegisterForm from "./pages/RegisterPage.tsx"
+import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
+import ChangePasswordPage from "./pages/ChangePasswordPage.tsx";
 import TWOFAPage from "./pages/TWOFAPage.tsx"
 import HomePage from "./pages/HomePage.tsx"
 import TermsPage from "./pages/TermsPage.tsx";
@@ -22,7 +24,8 @@ createRoot(document.getElementById('root')!).render(
                   {/* Public */}
                   <Route path="/" element={<LoginForm />} />
 				  <Route path="/register" element={<RegisterForm />} />
-                  <Route path="/2fa" element={<TWOFAPage />} />
+                  <Route path="/reset-password" element={<ResetPasswordPage />} />
+                  <Route path="/change-password" element={<ChangePasswordPage />} />
                   <Route path="/terms" element={<TermsPage />} />
                   <Route path="/policy" element={<PrivacyPage />} />
                   {/* Protected with login */}
@@ -30,6 +33,7 @@ createRoot(document.getElementById('root')!).render(
                       <Route path="/home" element={<HomePage />} />
                       <Route path="/settings" element={<SettingsPage />} />
                       <Route path="/tournaments" element={<TournamentsPage />} />
+                      <Route path="/2fa" element={<TWOFAPage />} />
                   </Route>
               </Routes>
           </AuthProvider>

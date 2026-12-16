@@ -137,7 +137,7 @@ export default function LoginForm() {
                 <div className="m-2 w-full text-right">
                     <button
                         type="button"
-                        onClick={() => navigate('/')}
+                        onClick={() => navigate('/reset-password')}
                         className="text-xs font-medium text-lime-600 text-right"
                     >
                         {t('login.forgotPassword')}

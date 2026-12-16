@@ -12,7 +12,8 @@
   },
   "errors": {
     "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
-    "connectionError": "Error de conexión"
+    "connectionError": "Error de conexión",
+    "unequalPasswords": "Las contraseñas no coinciden"
   },
   "login": {
     "title": "Bienvenido de nuevo",
@@ -33,6 +34,16 @@
     "passwordPlaceholder": "********",
     "separator": "o",
     "signUp": "Registrarse"
+  },
+  "reset": {
+    "title": "Restablecer Contraseña",
+    "description1": "Por favor, introduzca la dirección de correo asociada a su cuenta.",
+    "description2": "Le enviaremos un correo para resetear su contraseña.",
+    "sendEmail": "Enviar Correo",
+    "go2Email": "Dirígete a tu bandeja de entrada del correo",
+    "change": "Cambiar Contraseña",
+    "enterPassword": "Introduce la nueva contraseña:",
+    "repeatPassword": "Repite la nueva contraseña:"
   },
   "footer": {
     "allRightsReserved": "Todos los derechos reservados.",

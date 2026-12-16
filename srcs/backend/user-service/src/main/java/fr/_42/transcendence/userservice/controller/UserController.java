@@ -39,7 +39,7 @@ class UserController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(route);
 	}
 
-	@GetMapping("{id}/avatar")
+	@GetMapping("/{id}/avatar")
 	public ResponseEntity<byte[]>	getImgAvatar(@PathVariable Long id) {
 		AvatarFileResponse avatar = userService.getImgAvatar(id);
 		return ResponseEntity.ok()
@@ -47,20 +47,20 @@ class UserController {
 				.body(avatar.bytes());
 	}
 
-	@PatchMapping("me")
+	@PatchMapping("/me")
 	public ResponseEntity<UserMeResponse>    updateProfile(Principal principal, @Valid @RequestBody UserUpdateRequest request){
 		Long userId = Long.parseLong(principal.getName());
 		UserMeResponse userData = userService.updateUserData(userId, request);
 		return ResponseEntity.ok(userData);
 	}
 
-	@GetMapping("{id}")
+	@GetMapping("/{id}")
 	public ResponseEntity<UserProfileResponse>	getUserProfile(@PathVariable Long id){
 		UserProfileResponse userData = userService.getUserProfile(id);
 		return ResponseEntity.ok(userData);
 	}
 
-	@PatchMapping("changePassword")
+	@PatchMapping("/change-password")
 	public ResponseEntity<Void> changeUserPassword(Principal principal, @Valid @RequestBody ChangeUserPasswordRequest request){
 		Long userId = Long.parseLong(principal.getName());
 		userService.changeUserPassword(userId, request);
