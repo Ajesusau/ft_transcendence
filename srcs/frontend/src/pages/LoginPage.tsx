@@ -97,6 +97,7 @@ export default function LoginForm() {
                         id="email"
                         type="email"
                         value={email}
+                        dir="ltr"
                         placeholder={t('loginRegister.emailPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
@@ -111,6 +112,7 @@ export default function LoginForm() {
                     <input
                         id="password"
                         type="password"
+                        dir="ltr"
                         value={password}
                         placeholder={t('loginRegister.passwordPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
@@ -126,7 +128,7 @@ export default function LoginForm() {
                 <div className="m-2 w-full text-right">
                     <button
                         type="button"
-                        onClick={() => navigate('/')}
+                        onClick={() => navigate('/reset-password')}
                         className="text-xs font-medium text-lime-600 text-right"
                     >
                         {t('login.forgotPassword')}
