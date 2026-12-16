@@ -32,6 +32,9 @@
     "separator": "o",
     "signUp": "Registrarse"
   },
+  "reset": {
+    "title": "Restablecer Contraseña"
+  },
   "footer": {
     "allRightsReserved": "Todos los derechos reservados.",
     "termsService": "Términos de Servicio",
