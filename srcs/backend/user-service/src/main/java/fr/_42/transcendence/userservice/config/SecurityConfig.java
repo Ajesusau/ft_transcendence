@@ -36,7 +36,7 @@ class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/user/auth/login", "/user/auth/register", "/user/auth/42/callback", "/user/auth/forgot-password",
-                                "/user/auth/reset-password", "/user/auth/42/exchange").permitAll()
+                                "/user/auth/reset-password", "/user/auth/42/exchange", "/user/auth/42/login").permitAll()
                         .requestMatchers("/user/auth/verify-2fa").hasRole("2FA")
                         .requestMatchers("/user/admin/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("USER", "ADMIN")
