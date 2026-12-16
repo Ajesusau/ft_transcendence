@@ -11,11 +11,11 @@ import { TfiLayoutLineSolid } from "react-icons/tfi";
 export default function LoginForm() {
     const { t } = useTranslation();
     const { login } = useAuth();
+    const oauthRedirect = "https://api.intra.42.fr/oauth/authorize?client_id=u-s4t2ud-de936421813c9a26c3942f0dc7ddbc9f783f60e7aa08065efd4c1f664936510b&redirect_uri=https%3A%2F%2Flocalhost%2Fuser%2Fauth%2F42%2Fcallback&response_type=code";
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
-    const oauthRedirect = "https://api.intra.42.fr/oauth/authorize?client_id=u-s4t2ud-de936421813c9a26c3942f0dc7ddbc9f783f60e7aa08065efd4c1f664936510b&redirect_uri=https%3A%2F%2Flocalhost%2Fuser%2Fauth%2F42%2Fcallback&response_type=code";
 
     const navigate = useNavigate();
 
@@ -146,6 +146,8 @@ export default function LoginForm() {
                 </div>
 
                 <button
+                    type="button"
+                    onClick={() => { window.location.href = oauthRedirect; }}
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
                     {t('login.42Oauth')} <Si42 className="ml-2"/>
                 </button>
