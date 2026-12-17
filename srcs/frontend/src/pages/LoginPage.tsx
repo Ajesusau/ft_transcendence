@@ -1,7 +1,7 @@
-import React,{ useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React,{ useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
 import Footer from '../components/Footer.tsx';
 import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";
@@ -17,6 +17,15 @@ export default function LoginForm() {
     const [errorMessage, setErrorMessage] = useState<string>('');
 
     const navigate = useNavigate();
+    const location = useLocation();
+
+    useEffect(() => {
+        const redirectedError = location.state?.error as string | undefined;
+        if (redirectedError) {
+            setErrorMessage(redirectedError);
+            navigate(location.pathname, { replace: true, state: null });
+        }
+    }, [location.state, location.pathname, navigate]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -128,7 +137,7 @@ export default function LoginForm() {
                 <div className="m-2 w-full text-right">
                     <button
                         type="button"
-                        onClick={() => navigate('/')}
+                        onClick={() => navigate('/reset-password')}
                         className="text-xs font-medium text-lime-600 text-right"
                     >
                         {t('login.forgotPassword')}

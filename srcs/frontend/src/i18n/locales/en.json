@@ -2,15 +2,19 @@
   "common": {
     "name": "Name",
     "username": "Username",
-    "email": "Email",
+    "email": "Email address",
     "password": "Password",
+    "newPassword": "New Password",
     "loading": "Loading...",
     "settings": "Settings",
+    "save": "Save",
+    "cancel": "Cancel",
     "tournaments": "Tournaments"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
-    "connectionError": "Connection error"
+    "connectionError": "Connection error",
+    "unequalPasswords": "Passwords do not match"
   },
   "login": {
     "title": "Welcome back",
@@ -32,6 +36,16 @@
     "separator": "or",
     "signUp": "Sign up"
   },
+  "reset": {
+    "title": "Reset Password",
+    "description1": "Please enter your email address linked to your account.",
+    "description2": "We will send you an email to reset your password.",
+    "sendEmail": "Send Email",
+    "go2Email": "Go to your email inbox",
+    "change": "Change Password",
+    "enterPassword": "Enter your new password:",
+    "repeatPassword": "Repeat your new password:"
+  },
   "footer": {
     "allRightsReserved": "All rights reserved.",
     "termsService": "Terms of Service",
@@ -46,6 +60,31 @@
   "settingsDropdown": {
     "editProfile": "Edit Profile",
     "logout": "Log Out"
+  },
+  "settingsPage": {
+    "title": "User Settings",
+    "profile": "Profile Information",
+    "updateProfile": "Update your profile information",
+    "updatePassword": "Update your password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "twoFA": "Two-factor authentication",
+    "twoFASubtitle": "Add an extra layer of security",
+    "twoFADescription": "Two-factor authentication is a security system that requires more than one form of authentication from independent categories of credentials.",
+    "enable": "Enable",
+    "disable": "Disable",
+    "danger": "Danger Zone",
+    "deleteSubtitle": "Delete your account",
+    "deleteDescription": "Once you delete your account, there is no going back. All of your information will be lost. Before you go, please download your information.",
+    "deleteButton": "Delete account"
+  },
+  "twoFA": {
+    "enableTitle": "Enable two-factor authentication",
+    "disableTitle": "Disable two-factor authentication",
+    "scanQR": "Scan the QR code below",
+    "enterCode": "Enter the code from your two-factor authenticator app",
+    "enableButton": "Enable 2FA",
+    "disableButton": "Disable 2FA"
   },
   "tournaments": {
     "registered": "Tournaments Registered",

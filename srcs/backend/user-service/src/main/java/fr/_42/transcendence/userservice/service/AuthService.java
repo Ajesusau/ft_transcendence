@@ -101,7 +101,7 @@ public class AuthService {
         User user = userRepository.findByEmail(email);
         if(user != null && user.getPassword() != null){
             String token = UUID.randomUUID().toString();
-            String resetLink = appUrl + "/reset-password?token=" + token;
+            String resetLink = appUrl + "/change-password?token=" + token;
             redisTemplate.opsForValue().set("reset:" + token, String.valueOf(user.getId()), 15, TimeUnit.MINUTES);
             emailService.sendPasswordReset(user.getEmail(), resetLink);
         }
