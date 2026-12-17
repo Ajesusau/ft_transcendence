@@ -1,6 +1,7 @@
 package fr._42.transcendence.socialservice.service;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import jakarta.transaction.Transactional;
@@ -8,8 +9,10 @@ import jakarta.transaction.Transactional;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
+import fr._42.transcendence.socialservice.dto.InscriptionRequest;
 import fr._42.transcendence.socialservice.dto.TournamentDto;
 import fr._42.transcendence.socialservice.dto.TournamentWebsocketEvent;
+import fr._42.transcendence.socialservice.dto.UpdateTournamentRequest;
 import fr._42.transcendence.socialservice.entity.Tournament;
 import fr._42.transcendence.socialservice.entity.TournamentUsers;
 import fr._42.transcendence.socialservice.exception.CapacityIsFullException;
@@ -25,25 +28,6 @@ import lombok.RequiredArgsConstructor;
 @Service 
 @RequiredArgsConstructor
 public class TournamentService {
-
-//=========================== auxiliary functions
-
-	private static void checkFieldsDto(TournamentDto	dto)
-	{
-		if (dto.description() == null || dto.description().isBlank()
-				|| dto.description().isEmpty()|| dto.name() == null || dto.name().isEmpty()
-				|| dto.initEventTime() == null || dto.inscriptionEventTime() == null
-				|| dto.initEventTime().isBefore(Instant.now()) 
-				|| dto.inscriptionEventTime().isBefore(Instant.now()))
-			throw new InvalidData("Fields wrong or not completed");
-
-		if (dto.inscriptionEventTime().isAfter(dto.initEventTime()))
-			throw new InvalidData("Inscription must end before tournament starts");
-
-		if (dto.description().length() > 250)
-			throw new InvalidData("Description too long");
-	}
-//==========================
 
 
 	public final TournamentRepository		tournamentRepository;
@@ -63,9 +47,8 @@ public class TournamentService {
 		);
 	}
 
-	public TournamentDto	tournamentInit(TournamentDto dto)
+	public TournamentDto	tournamentInit(InscriptionRequest dto)
 	{
-		checkFieldsDto(dto);
 
 		Tournament	newTournament = new Tournament();
 
@@ -108,17 +91,15 @@ public class TournamentService {
 	}
 
 	@Transactional 
-	public void	petitionLeave(Long userId, TournamentDto data)
+	public void	petitionLeave(Long userId, Long id)
 	{
-		if (data.id() == null)
-			throw new InvalidData("Tournament null id");
-		Tournament tour = tournamentRepository.findById(data.id()).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
+		Tournament tour = tournamentRepository.findById(id).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
 
 		if (Instant.now().isAfter(tour.getInitEventTime()))
 			throw new TournamentAlreadyStartedException("Tournament just started");
 
 		TournamentUsers participant = tournamentUsersRepository
-			.findByTournamentIdAndUserId(data.id(), userId)
+			.findByTournamentIdAndUserId(id, userId)
 			.orElseThrow(() -> new TournamentNotFoundException("User not found"));
 
 		tour.setCapacity(tour.getCapacity() - 1 );
@@ -165,16 +146,13 @@ public class TournamentService {
 	}
 
 	@Transactional
-	public void	changeDataTournament(TournamentDto data)
+	public void	changeDataTournament(Long id,UpdateTournamentRequest data)
 	{
-		if (data.id() == null)
-			throw  new InvalidData("Tournament null id");
-		Tournament	tour = tournamentRepository.findById(data.id()).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
+		Tournament	tour = tournamentRepository.findById(id).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
 		
 		if (Instant.now().isAfter(tour.getInitEventTime()))
 			throw new TournamentAlreadyStartedException("Tournament in progress");
 		
-		checkFieldsDto(data);
 		tour.setName(data.name());
 		tour.setDescription(data.description());
 		tour.setInscriptionEventFinalTime(data.inscriptionEventTime());
@@ -182,5 +160,17 @@ public class TournamentService {
 		tournamentRepository.save(tour);
 		events.publishEvent(new TournamentWebsocketEvent("UPDATE", null));
 
+	}
+
+	public List<TournamentDto>	getInscriptionTimeEnd()
+	{
+		Instant					present = Instant.now();
+		Instant					past = present.minus(24, ChronoUnit.HOURS);
+		List <TournamentDto>	ended = tournamentRepository
+								.findByInscriptionEventFinalTimeBetween(past, present)
+								.stream().map(this::mapToDto)
+								.toList();
+
+		return  ended;
 	}
 }
