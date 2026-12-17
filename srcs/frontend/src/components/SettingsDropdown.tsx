@@ -1,5 +1,5 @@
 import React,{ useState, useEffect, useRef, type RefObject } from 'react';
-import {useTranslation} from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 
@@ -9,12 +9,81 @@ interface SettingsModalProps {
     anchorRef: RefObject<HTMLButtonElement | null>;
 }
 
+type User = {
+    name: string;
+    username: string;
+    email: string;
+    avatarUrl: string;
+    twoFactor: boolean;
+};
+
+const BASE_AVATAR = "../../public/user_image.jpeg";
+
 function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     const { t } = useTranslation();
     const modalRef = useRef<HTMLDivElement>(null);
     const { token, logout } = useAuth();
     const navigate = useNavigate();
     const [errorMessage, setErrorMessage] = useState<string>('');
+    const [user, setUser] = useState<User[]>([]);
+
+    async function convertImage(imageUrl: string): Promise<string> {
+        const response = await fetch(`/${imageUrl}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            },
+        })
+        if (!response.ok) {
+            throw new Error('Failed to load avatar');
+        }
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
+    }
+
+    useEffect(() => {
+        if (!isOpen || !token) return;
+        const controller = new AbortController();
+
+        async function loadUserData() {
+            try {
+                setErrorMessage('');
+                const response = await fetch('/user/me', {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    }
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to load user data');
+                }
+                const data = await response.json();
+                let avatarUrl = BASE_AVATAR;
+
+                if (data.avatarUrl) {
+                    try {
+                        avatarUrl = await convertImage(data.avatarUrl);
+                    }
+                    catch (error) {
+                        if (error instanceof DOMException && error.name === 'AbortError') throw error;
+                        avatarUrl = BASE_AVATAR;
+                    }
+                }
+                setUser({
+                    name: data.name,
+                    username: data.username,
+                    email: data.email,
+                    avatarUrl,
+                    twoFactor: data.twoFactor
+                });
+            }
+            catch (error) {
+                if (error instanceof DOMException && error.name === 'AbortError') return;
+                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            }
+        }
+        loadUserData();
+        return () => controller.abort();
+    }, [isOpen, token]);
 
     // Close menu clicking outside the box
     useEffect(() => {
@@ -65,7 +134,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     return (
         <div
             ref={modalRef}
-            className="fixed top-14 right-4 z-[9999] w-72 bg-blue-400/80 border border-black/50 rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
+            className="fixed top-14 right-4 z-[9999] w-72 bg-[#AFCEFA]/50 border border-[#0059E4] rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
         >
 
             <div className="my-2 mx-4 flex items-center justify-end">
@@ -78,21 +147,24 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                 </button>
             </div>
 
-            {/* AQUI TIENE QUE LLAMAR AL BACK CON LOS DATOS DEL USUARIO -----------------------------------------------------------------------------------*/}
-
             <div className="mx-8 mb-8 flex flex-col items-center justify-center">
 
                 <img
-                    src="../../public/user_image.jpeg"
+                    src={user.avatarUrl}
                     className="m-2 w-15 h-15 rounded-full object-contain"
                 />
 
-                <h1 className="text-m font-semibold">Username</h1>
-                <p className="mb-2 text-sm">user@transcendence.dev</p>
+                <h1 className="text-m font-semibold">
+                    {user.username}
+                </h1>
+                <p className="mb-2 text-sm">
+                    {user.email}
+                </p>
 
                 <button
                     type="button"
-                    className="m-2 w-full text-center text-xs text-blue-800 font-bold px-2 py-1.5 rounded border border-blue-800 bg-blue-800/30 hover:text-white hover:bg-blue-800/80 cursor-pointer"
+                    onClick={() => navigate('/settings')}
+                    className="m-2 w-full text-center text-xs text-[#0059E4] font-bold px-2 py-1.5 rounded border border-[#0059E4] bg-[#0059E4]/30 hover:text-white hover:bg-blue-800/80 cursor-pointer"
                 >
                     {t('settingsDropdown.editProfile')}
                 </button>
