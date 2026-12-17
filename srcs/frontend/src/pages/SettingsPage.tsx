@@ -138,7 +138,7 @@ export default function SettingsPage() {
                         {t('settingsPage.title')}
                     </div>
 
-                    <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 grid-rows-[repeat(4,auto)]">
+                    <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 grid-rows-[repeat(5,auto)]">
 
 {/*CHANGE INFORMATION*/}
                         <div className="pr-4 ">
@@ -300,9 +300,31 @@ export default function SettingsPage() {
 
                         </div>
 
-{/*DELETE ACCOUNT*/}
+{/*EXPORT DATA*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
+                                {t('settingsPage.export')}
+                            </b>
+                            <p className="text-xs">
+                                {t('settingsPage.exportSubtitle')}
+                            </p>
+                        </div>
+
+                        <div className="w-full ">
+                            <p className="text-xs text-justify">
+                                {t('settingsPage.exportDescription')}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => navigate('/')}
+                                className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-red-800 hover:text-black">
+                                {t('settingsPage.exportButton')}
+                            </button>
+                        </div>
+
+{/*DELETE ACCOUNT*/}
+                        <div className="pr-4 ">
+                            <b className="text-sm text-red-500">
                                 {t('settingsPage.danger')}
                             </b>
                             <p className="text-xs">
@@ -321,6 +343,7 @@ export default function SettingsPage() {
                                 {t('settingsPage.deleteButton')}
                             </button>
                         </div>
+
                     </div>
 
                 </div>
