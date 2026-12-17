@@ -1,0 +1,107 @@
+package fr._42.transcendence.tournamentservice.service;
+
+import fr._42.transcendence.tournamentservice.domain.Participant;
+import fr._42.transcendence.tournamentservice.domain.ParticipantId;
+import fr._42.transcendence.tournamentservice.domain.Position;
+import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.PointEntry;
+import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
+import fr._42.transcendence.tournamentservice.repository.PositionRepository;
+import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import fr._42.transcendence.tournamentservice.repository.MatchRepository;
+import java.util.OptionalInt;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Service
+public class TournamentPointsEditService {
+
+    private final TournamentRepository tournamentRepository;
+    private final ParticipantRepository participantRepository;
+    private final PositionRepository positionRepository;
+    private final MatchRepository matchRepository;
+
+    public TournamentPointsEditService(
+            TournamentRepository tournamentRepository,
+            ParticipantRepository participantRepository,
+            PositionRepository positionRepository,
+            MatchRepository matchRepository
+    ) {
+        this.tournamentRepository = Objects.requireNonNull(tournamentRepository);
+        this.participantRepository = Objects.requireNonNull(participantRepository);
+        this.positionRepository = Objects.requireNonNull(positionRepository);
+        this.matchRepository = Objects.requireNonNull(matchRepository);
+    }
+
+    @Transactional
+    public Outcome updatePoints(long tournamentId, Integer round, List<PointEntry> entries) {
+        if (tournamentRepository.findById(tournamentId).isEmpty()) {
+            return new Outcome(Status.TOURNAMENT_NOT_FOUND, Map.of());
+        }
+        if (entries.isEmpty()) {
+            return invalid(Map.of("general", "No hay puntos que actualizar"));
+        }
+
+        OptionalInt openRound = matchRepository.findByTournamentIdForUpdate(tournamentId).stream()
+                .filter(match -> match.winner().isEmpty())
+                .mapToInt(match -> match.roundNumber())
+                .min();
+
+        if (round == null || openRound.isEmpty() || round != openRound.getAsInt()) {
+            return invalid(Map.of("general", "La fase ya no está abierta"));
+        }
+
+        Set<ParticipantId> members = participantRepository.findByTournamentId(tournamentId).stream()
+                .map(Participant::id)
+                .collect(Collectors.toSet());
+        Map<ParticipantId, Position> positions = positionRepository.findByTournamentId(tournamentId).stream()
+                .collect(Collectors.toMap(Position::participantId, position -> position, (a, b) -> a));
+
+        Map<String, String> errors = new LinkedHashMap<>();
+        Map<ParticipantId, Integer> newPoints = new LinkedHashMap<>();
+        for (PointEntry entry : entries) {
+            if (entry == null || entry.participantId() == null || entry.participantId().isBlank()) {
+                errors.put("general", "Cada entrada debe indicar un participante");
+                continue;
+            }
+            String key = entry.participantId();
+            ParticipantId participantId = new ParticipantId(key);
+            if (!members.contains(participantId)) {
+                errors.put(key, "El participante no pertenece al torneo");
+            } else if (!positions.containsKey(participantId)) {
+                errors.put(key, "El participante aún no tiene posición en el torneo");
+            } else if (entry.points() == null || entry.points() < 0) {
+                errors.put(key, "Los puntos deben ser un entero mayor o igual que 0");
+            } else if (newPoints.putIfAbsent(participantId, entry.points()) != null) {
+                errors.put(key, "Participante repetido en la petición");
+            }
+        }
+        if (!errors.isEmpty()) {
+            return invalid(errors);
+        }
+
+        List<Position> updated = new ArrayList<>(newPoints.size());
+        newPoints.forEach((participantId, points) -> {
+            Position old = positions.get(participantId);
+            updated.add(new Position(old.id(), old.tournamentId(), old.participantId(), old.indexPlace(), points, true, round));
+        });
+        positionRepository.saveAll(updated);
+        return new Outcome(Status.UPDATED, Map.of());
+    }
+
+    private Outcome invalid(Map<String, String> errors) {
+        return new Outcome(Status.INVALID, errors);
+    }
+
+    public enum Status { UPDATED, TOURNAMENT_NOT_FOUND, INVALID }
+
+    public record Outcome(Status status, Map<String, String> errors) {
+    }
+}
