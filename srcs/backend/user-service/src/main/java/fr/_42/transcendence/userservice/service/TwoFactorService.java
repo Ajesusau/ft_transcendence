@@ -25,11 +25,10 @@ public class TwoFactorService {
     }
 
     private String qrImageUri(String email, String secret) {
-        String otpAuthUri = String.format("otpauth://totp/%s:%s?secret=%s&issuer=%s",
-                appName, email, secret, appName);
-        return "https://quickchart.io/qr?text="
-                + URLEncoder.encode(otpAuthUri, StandardCharsets.UTF_8)
-                + "&size=200";
+        String encodedIssuer = URLEncoder.encode(appName, StandardCharsets.UTF_8).replace("+", "%20");
+        String encodedEmail = URLEncoder.encode(email, StandardCharsets.UTF_8);
+        return String.format("otpauth://totp/%s:%s?secret=%s&issuer=%s",
+                encodedIssuer, encodedEmail, secret, encodedIssuer);
     }
 
     public String fac2Generator(Long userId) {
@@ -53,6 +52,8 @@ public class TwoFactorService {
     public void  fac2Enable (Long userId, int code){
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+        if (user.getTwoFactorSecret() == null)
+            throw new InvalidCredentialsException("2fa no generado");
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
             boolean isValid = fac2Verify(secret, code);
             if(!isValid)
@@ -66,6 +67,8 @@ public class TwoFactorService {
     public void  fac2Disable (Long userId, int code) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+        if (user.getTwoFactorSecret() == null)
+            throw new InvalidCredentialsException("2fa no generado");
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
         boolean isValid = fac2Verify(secret, code);
         if (!isValid)

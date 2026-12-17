@@ -222,11 +222,11 @@ public class UserService {
 			}
 			user.setEmail(request.email());
 		}
-		if (request.admin() != user.isAdmin()) {
+		if (request.role() != user.getRole()) {
 			if (userId.equals(adminId)) {
 				throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
 			}
-			user.setAdmin(request.admin());
+			user.setRole(request.role());
 		}
 		userRepository.save(user);
 		return adminGetUserData(userId);
@@ -266,7 +266,7 @@ public class UserService {
 				user.getUsername(),
 				user.getEmail(),
 				user.isTwoFactorEnabled(),
-				user.isAdmin()
+				user.getRole()
 		);
 		emailService.sendDataExport(user.getEmail(), data, avatarBytes, avatarFilename);
 	}
@@ -296,7 +296,7 @@ public class UserService {
 				user.getEmail(),
 				resolveAvatarUrl(user),
 				user.isTwoFactorEnabled(),
-				user.isAdmin()
+				user.getRole()
 		);
 	}
 
