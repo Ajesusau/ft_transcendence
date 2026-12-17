@@ -127,18 +127,18 @@ export default function SettingsPage() {
     };
 
     return (
-        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col min-h-screen">
+        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
 
             <Header />
 
-            <div className="flex flex-1 items-start sm:items-center justify-center font-mono">
+            <div className="p-4 flex flex-1 min-h-0 items-center justify-center font-mono">
 
-                <div className="p-2 m-2 w-full max-w-4xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA] [zoom:0.9] [@media(min-height:950px)]:[zoom:1]">
-                    <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
+                <div className="p-2 w-full max-w-4xl max-h-full flex flex-col border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
+                    <div className="m-2 shrink-0 text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                         {t('settingsPage.title')}
                     </div>
 
-                    <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 grid-rows-[repeat(5,auto)]">
+                    <div className="p-4 flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 grid-rows-[repeat(5,auto)]">
 
 {/*CHANGE INFORMATION*/}
                         <div className="pr-4 ">
