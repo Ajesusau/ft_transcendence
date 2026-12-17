@@ -2,6 +2,9 @@ Páginas traducidas:
 - LoginPage
 - RegistrerPage
 - HomePage -> No tiene textos
+- TournamentsPage
+- ResetPasswordPage
+- ChangePasswordPage
 
 Páginas por traducir:
 - PrivacyPage
@@ -15,6 +18,9 @@ Componentes traducidos:
 
 Componentes por traducir:
 - SettingsDropdown
+- Enable2FA
+
+Componentes por traducir:
 - InitButton -> No se usa, se eliminará
 
 ERRORES
