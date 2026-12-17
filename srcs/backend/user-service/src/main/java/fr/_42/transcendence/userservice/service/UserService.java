@@ -68,7 +68,7 @@ public class UserService {
 
 	public AvatarFileResponse getImgAvatar(Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 
 		if (user.getAvatarUrl() == null || user.getAvatarUrl().isBlank()) {
 			throw new FileNotFoundException("Avatar image not found");
@@ -88,7 +88,7 @@ public class UserService {
 
 	public void deleteAvatarFile(Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		String avatarUrl = user.getAvatarUrl();
 		if (avatarUrl == null || avatarUrl.isBlank()) {
 			return;
@@ -156,7 +156,7 @@ public class UserService {
 
 	public UserProfileResponse getUserProfile(Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 
 		return new UserProfileResponse(
 				user.getName(),
@@ -199,14 +199,14 @@ public class UserService {
 
 	public AdminUserDataResponse adminGetUserData(Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 
 		return toAdminUserDataResponse(user);
 	}
 
 	public AdminUserDataResponse adminUpdateUserData(Long adminId, Long userId, AdminUserUpdateRequest request) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		if (!request.name().equals(user.getName())) {
 			user.setName(request.name());
 		}
@@ -234,7 +234,7 @@ public class UserService {
 
 	public void adminDeleteUser(Long adminId, Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		if (userId.equals(adminId)) {
 			throw new ForbiddenOperationException("No puedes eliminar tu usuario");
 		}
