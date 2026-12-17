@@ -1,6 +1,7 @@
 package fr._42.transcendence.userservice.config;
 
 import fr._42.transcendence.userservice.entity.User;
+import fr._42.transcendence.userservice.entity.UserRole;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
@@ -30,14 +31,14 @@ public class AdminUserInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        if(!userRepository.existsByAdminTrue()){
+        if(!userRepository.existsByRole(UserRole.ADMIN)){
             if(!userRepository.existsByEmail(email) && !userRepository.existsByUsername(username)) {
                 User admin = new User();
                 admin.setName(name);
                 admin.setEmail(email);
                 admin.setUsername(username);
                 admin.setPassword(passwordEncoder.encode(password));
-                admin.setAdmin(true);
+                admin.setRole(UserRole.ADMIN);
                 userRepository.save(admin);
             }
         }

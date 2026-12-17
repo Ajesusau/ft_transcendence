@@ -39,6 +39,7 @@ public class User {
     @Column
     private String twoFactorSecret;
 
-    @Column
-    private boolean admin = false;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(255) default 'USER'")
+    private UserRole role = UserRole.USER;
 }
