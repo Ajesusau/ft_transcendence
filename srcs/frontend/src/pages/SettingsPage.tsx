@@ -56,7 +56,7 @@ export default function SettingsPage() {
         e.preventDefault();
         if (!token) return;
         setIsLoading(true);
-        errorProfileMessage('');
+        setErrorProfileMessage('');
 
         try {
             const response = await fetch('/user/me', {
@@ -78,7 +78,7 @@ export default function SettingsPage() {
             setTwoFactor(Boolean(data.twoFactor));
         }
         catch (error) {
-            errorProfileMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
         }
         finally {
             setIsLoading(false);
