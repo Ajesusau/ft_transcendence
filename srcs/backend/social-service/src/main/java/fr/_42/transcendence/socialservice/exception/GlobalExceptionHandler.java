@@ -19,12 +19,30 @@ class GlobalExceptionHandler {
 					));
 	}
 
+	@ExceptionHandler(FriendshipNotFoundException.class)
+	public ResponseEntity<Map<String, String>> handleFriendshipNotFoundException(FriendshipNotFoundException ex)
+	{
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+					"error", "FRIENDSHIP_NOT_FOUND",
+					"message", ex.getMessage()
+					));
+	}
+
 	@ExceptionHandler({UserIsAlreadyJoinedException.class,
 						CapacityIsFullException.class})
 	public ResponseEntity<Map<String, String>> handleUserIsAlreadyJoinException(RuntimeException ex)
 	{
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
 					"error", "Join tournament error",
+					"message", ex.getMessage()
+					));
+	}
+
+	@ExceptionHandler(FriendshipAlreadyExistsException.class)
+	public ResponseEntity<Map<String, String>> handleFriendshipAlreadyExists(FriendshipAlreadyExistsException ex)
+	{
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+					"error", "FRIENDSHIP_ALREADY_EXISTS",
 					"message", ex.getMessage()
 					));
 	}

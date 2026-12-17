@@ -4,13 +4,12 @@ import fr._42.transcendence.socialservice.dto.FriendResponse;
 import fr._42.transcendence.socialservice.service.FriendshipService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
 
-@Controller
+@RestController
 @RequestMapping("/friends")
 public class FriendshipController {
 

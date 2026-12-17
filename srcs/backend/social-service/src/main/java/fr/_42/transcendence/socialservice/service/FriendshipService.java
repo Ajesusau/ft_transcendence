@@ -3,8 +3,10 @@ package fr._42.transcendence.socialservice.service;
 import fr._42.transcendence.socialservice.dto.FriendResponse;
 import fr._42.transcendence.socialservice.entity.Friendship;
 import fr._42.transcendence.socialservice.entity.FriendshipStatus;
+import fr._42.transcendence.socialservice.exception.FriendshipAlreadyExistsException;
+import fr._42.transcendence.socialservice.exception.FriendshipNotFoundException;
+import fr._42.transcendence.socialservice.exception.InvalidData;
 import fr._42.transcendence.socialservice.repository.FriendshipRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,6 +22,15 @@ public class FriendshipService {
     }
 
     public void sendRequest(Long requesterId, Long addresseeId){
+        if (requesterId.equals(addresseeId)) {
+            throw new InvalidData("No puedes enviarte una solicitud a ti mismo");
+        }
+
+        if (friendshipRepository.existsByRequesterIdAndAddresseeId(requesterId, addresseeId)
+                || friendshipRepository.existsByRequesterIdAndAddresseeId(addresseeId, requesterId)) {
+            throw new FriendshipAlreadyExistsException("Ya existe una relación de amistad");
+        }
+
         Friendship friendship = new Friendship();
         friendship.setRequesterId(requesterId);
         friendship.setAddresseeId(addresseeId);
@@ -30,7 +41,7 @@ public class FriendshipService {
     public void acceptRequest(Long addresseeId, Long requesterId){
         Friendship friendship = friendshipRepository
                 .findByRequesterIdAndAddresseeIdAndStatus(requesterId, addresseeId, FriendshipStatus.PENDING)
-                .orElseThrow(() -> new EntityNotFoundException("Friend request not found"));
+                .orElseThrow(() -> new FriendshipNotFoundException("Friend request not found"));
 
         friendship.setStatus(FriendshipStatus.ACCEPTED);
         friendshipRepository.save(friendship);
@@ -39,7 +50,7 @@ public class FriendshipService {
     public void rejectRequest(Long addresseeId, Long requesterId){
         Friendship friendship = friendshipRepository
                 .findByRequesterIdAndAddresseeIdAndStatus(requesterId, addresseeId, FriendshipStatus.PENDING)
-                .orElseThrow(() -> new EntityNotFoundException("Friend request not found"));
+                .orElseThrow(() -> new FriendshipNotFoundException("Friend request not found"));
 
         friendshipRepository.delete(friendship);
     }
@@ -47,7 +58,7 @@ public class FriendshipService {
     public void cancelRequest(Long requesterId, Long addresseeId){
         Friendship friendship = friendshipRepository
                 .findByRequesterIdAndAddresseeIdAndStatus(requesterId, addresseeId, FriendshipStatus.PENDING)
-                .orElseThrow(() -> new EntityNotFoundException("Friend request not found"));
+                .orElseThrow(() -> new FriendshipNotFoundException("Friend request not found"));
 
         friendshipRepository.delete(friendship);
     }
@@ -57,7 +68,7 @@ public class FriendshipService {
                 .findByRequesterIdAndAddresseeIdAndStatus(userId, friendId, FriendshipStatus.ACCEPTED)
                 .or(() -> friendshipRepository.findByRequesterIdAndAddresseeIdAndStatus(
                         friendId, userId, FriendshipStatus.ACCEPTED))
-                .orElseThrow(() -> new EntityNotFoundException("Friendship not found"));
+                .orElseThrow(() -> new FriendshipNotFoundException("Friendship not found"));
 
         friendshipRepository.delete(friendship);
     }
