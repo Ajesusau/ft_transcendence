@@ -1,6 +1,6 @@
 // Guarda el token, los datos del usuario y la función de logout
 
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useEffect, useCallback } from 'react';
 
 interface AuthContextType {
     token: string | null;
@@ -37,44 +37,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const role = getRoleFromToken(token);
     const isAdmin = role === 'ADMIN';
 
-    const [isCheckingAuth, setIsCheckingAuth] = useState<boolean>(
-        () => !!localStorage.getItem('token')
-    );
+    const [checkedToken, setCheckedToken] = useState<string | null>(null);
+    const isCheckingAuth = Boolean(token) && checkedToken !== token;
 
-    const login = (newToken: string) => {
+    const login = useCallback((newToken: string) => {
         localStorage.setItem('token', newToken);
         setToken(newToken);
-    };
+    }, []);
 
-    const logout = () => {
+    const logout = useCallback(() => {
         localStorage.removeItem('token');
         setToken(null);
-    };
+        setCheckedToken(null);
+    }, []);
 
     useEffect(() => {
-        if (!token) {
-            setIsCheckingAuth(false);
-            return;
-        }
+        if (!token) return;
 
-        let cancelled = false;
-        setIsCheckingAuth(true);
+        const controller = new AbortController();
+        let invalidated = false;
 
         fetch('/user/me', {
-            headers: {Authorization: `Bearer ${token}`},
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal,
         })
             .then((res) => {
-                if (!res.ok && (res.status === 401 || res.status === 403)) {
-                    if (!cancelled) logout();
+                if (!controller.signal.aborted && (res.status === 401 || res.status === 403)) {
+                    invalidated = true;
+                    logout();
                 }
             })
             .catch(() => {
                 // Opcional: si hay error de red no borras el token, o sí según prefieras
             })
             .finally(() => {
-                if (!cancelled) setIsCheckingAuth(false);
+                if (!controller.signal.aborted && !invalidated) {
+                    setCheckedToken(token);
+                }
             });
-    });
+
+        return () => {
+            controller.abort();
+        };
+    }, [token, logout]);
 
     return (
         <AuthContext.Provider value={{ token, role, isAdmin, isAuthenticated: !!token, isCheckingAuth, login, logout }}>
