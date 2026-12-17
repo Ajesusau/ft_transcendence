@@ -1,12 +1,17 @@
 package fr._42.transcendence.socialservice.controller;
 
+import fr._42.transcendence.socialservice.dto.FriendResponse;
 import fr._42.transcendence.socialservice.service.FriendshipService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
+import java.util.List;
 
 @Controller
-@RequestMapping("/friendship")
+@RequestMapping("/friends")
 public class FriendshipController {
 
     private final FriendshipService friendshipService;
@@ -15,4 +20,50 @@ public class FriendshipController {
         this.friendshipService = friendshipService;
     }
 
+    @PostMapping("/request/{id}")
+    public ResponseEntity<Void> sendRequest(Principal principal, @PathVariable Long id) {
+        Long meId = Long.parseLong(principal.getName());
+        friendshipService.sendRequest(meId, id);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PostMapping("/accept/{id}")
+    public ResponseEntity<Void> acceptRequest(Principal principal, @PathVariable Long id) {
+        Long meId = Long.parseLong(principal.getName());
+        friendshipService.acceptRequest(meId, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/reject/{id}")
+    public ResponseEntity<Void> rejectRequest(Principal principal, @PathVariable Long id) {
+        Long meId = Long.parseLong(principal.getName());
+        friendshipService.rejectRequest(meId, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/request/{id}")
+    public ResponseEntity<Void> cancelRequest(Principal principal, @PathVariable Long id) {
+        Long meId = Long.parseLong(principal.getName());
+        friendshipService.cancelRequest(meId, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> removeFriend(Principal principal, @PathVariable Long id) {
+        Long meId = Long.parseLong(principal.getName());
+        friendshipService.removeFriend(meId, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/list")
+    public ResponseEntity<List<FriendResponse>> listFriends(Principal principal) {
+        Long meId = Long.parseLong(principal.getName());
+        return ResponseEntity.ok(friendshipService.listFriends(meId));
+    }
+
+    @GetMapping("/requests")
+    public ResponseEntity<List<FriendResponse>> listRequests(Principal principal) {
+        Long meId = Long.parseLong(principal.getName());
+        return ResponseEntity.ok(friendshipService.listIncomingRequests(meId));
+    }
 }
