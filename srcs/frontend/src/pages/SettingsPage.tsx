@@ -11,10 +11,13 @@ export default function SettingsPage() {
     const navigate = useNavigate();
     const { token } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [errorMessage, setErrorMessage] = useState<string>('');
+    const [errorProfileMessage, setErrorProfileMessage] = useState<string>('');
+    const [errorPasswordMessage, setErrorPasswordMessage] = useState<string>('');
     const [name, setName] = useState<string>('');
     const [username, setUsername] = useState<string>('');
     const [email, setEmail] = useState<string>('');
+    const [currentPassword, setCurrentPassword] = useState<string>('');
+    const [newPassword, setNewPassword] = useState<string>('');
     const [avatarUrl, setAvatarUrl] = useState<string>('');
     const [twoFactor, setTwoFactor] = useState(false);
     const [enable2FA, setEnable2FA] = useState(false);
@@ -26,7 +29,7 @@ export default function SettingsPage() {
 
         const getUserData = async () => {
             try {
-                setErrorMessage('');
+                setErrorProfileMessage('');
                 const response = await fetch('/user/me', {
                     method: 'GET',
                     headers: { Authorization: `Bearer ${token}` },
@@ -42,7 +45,7 @@ export default function SettingsPage() {
             }
             catch (error) {
                 if (error instanceof DOMException && error.name === 'AbortError') return;
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
             }
         };
         getUserData();
@@ -53,7 +56,7 @@ export default function SettingsPage() {
         e.preventDefault();
         if (!token) return;
         setIsLoading(true);
-        setErrorMessage('');
+        errorProfileMessage('');
 
         try {
             const response = await fetch('/user/me', {
@@ -65,7 +68,7 @@ export default function SettingsPage() {
                 body: JSON.stringify({ name, username, email }),
             });
             if (!response.ok) {
-                const errorData = await response.json().catch(() => null);
+                const errorData = await response.json();
                 throw new Error(errorData?.message || 'Failed to update profile');
             }
             const data = await response.json();
@@ -75,10 +78,51 @@ export default function SettingsPage() {
             setTwoFactor(Boolean(data.twoFactor));
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            errorProfileMessage(error instanceof Error ? error.message : 'Connection error');
         }
         finally {
             setIsLoading(false);
+        }
+    };
+
+    const handlePasswordSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!token) return;
+        setIsLoading(true);
+        setErrorPasswordMessage('');
+
+        if (newPassword != null) {
+            try {
+                const response = await fetch('/user/change-password', {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ currentPassword, newPassword }),
+                });
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    if (response.status === 401) {
+                        throw new Error('Invalid Credentials');
+                    }
+                    throw new Error(errorData?.message || 'Failed to update password');
+                }
+                setCurrentPassword('');
+                setNewPassword('');
+            }
+            catch (error) {
+                setErrorPasswordMessage(error instanceof Error ? error.message : 'Connection error');
+            }
+            finally {
+                setCurrentPassword('');
+                setNewPassword('');
+                setIsLoading(false);
+            }
+        }
+        else {
+            setIsLoading(false);
+            setErrorPasswordMessage('New Password cannot be empty');
         }
     };
 
@@ -156,8 +200,8 @@ export default function SettingsPage() {
                                 />
                             </div>
 
-                            {errorMessage && (
-                                <p className="text-xs text-red-700 mt-1">{errorMessage}</p>
+                            {errorProfileMessage && (
+                                <p className="text-xs text-red-700 mt-1">{errorProfileMessage}</p>
                             )}
 
                             <button
@@ -180,7 +224,7 @@ export default function SettingsPage() {
                         </div>
 
                         <form
-                            //onSubmit={handleSubmit}
+                            onSubmit={handlePasswordSubmit}
                             className=""
                         >
 
@@ -191,7 +235,8 @@ export default function SettingsPage() {
                                 <input
                                     id="currentPassword"
                                     type="password"
-                                    //onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                                    value={currentPassword}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCurrentPassword(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
                                     required
                                 />
@@ -204,11 +249,16 @@ export default function SettingsPage() {
                                 <input
                                     id="newPassword"
                                     type="password"
-                                    //onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                                    value={newPassword}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPassword(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
                                     required
                                 />
                             </div>
+
+                            {errorPasswordMessage && (
+                                <p className="text-xs text-red-700 mt-1">{errorPasswordMessage}</p>
+                            )}
 
                             <button
                                 type="submit"
