@@ -95,7 +95,7 @@ export default function TWOFAPage() {
                         </p>
                     </div>
 
-                    <div className="mb-2 w-full">
+                    <div dir="ltr" className="mb-2 w-full">
                         <div className="flex gap-2 justify-center mt-1">
                             {code.map((digit, index) => (
                                 <input
