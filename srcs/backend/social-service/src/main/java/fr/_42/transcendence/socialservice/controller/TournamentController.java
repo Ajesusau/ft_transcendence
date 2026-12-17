@@ -33,7 +33,7 @@ public class TournamentController
 
 //======================== POST ENDPOINTS ===========================
 
-	@PostMapping("/create")
+	@PostMapping("/admin/create")
 	public ResponseEntity<?>	createTournament(@Valid @RequestBody InscriptionRequest data)
 	{
 		TournamentDto createdTournament = tournamentService.tournamentInit(data);
@@ -49,7 +49,7 @@ public class TournamentController
 	}
 
 //======================== PUT ENDPOINTS =============================
-	@PutMapping("/{id}/change-config")
+	@PutMapping("/admin/{id}/change-config")
 	public ResponseEntity<?>	changeDataTournament(@PathVariable Long id, @Valid @RequestBody UpdateTournamentRequest data)
 	{
 		tournamentService.changeDataTournament(id, data);
@@ -105,7 +105,7 @@ public class TournamentController
 		return ResponseEntity.ok().body("leave");
 	}
 
-	@DeleteMapping("/{id}/delete")
+	@DeleteMapping("/admin/{id}/delete")
 	public ResponseEntity<?>	tournamentDelete(@PathVariable Long id)
 	{
 		tournamentService.deleteTournament(id);
