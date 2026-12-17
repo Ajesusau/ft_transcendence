@@ -24,6 +24,7 @@ createRoot(document.getElementById('root')!).render(
                   {/* Public */}
                   <Route path="/" element={<LoginForm />} />
 				  <Route path="/register" element={<RegisterForm />} />
+                  <Route path="/2fa" element={<TWOFAPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   <Route path="/change-password" element={<ChangePasswordPage />} />
                   <Route path="/terms" element={<TermsPage />} />
@@ -33,7 +34,6 @@ createRoot(document.getElementById('root')!).render(
                       <Route path="/home" element={<HomePage />} />
                       <Route path="/settings" element={<SettingsPage />} />
                       <Route path="/tournaments" element={<TournamentsPage />} />
-                      <Route path="/2fa" element={<TWOFAPage />} />
                   </Route>
               </Routes>
           </AuthProvider>
