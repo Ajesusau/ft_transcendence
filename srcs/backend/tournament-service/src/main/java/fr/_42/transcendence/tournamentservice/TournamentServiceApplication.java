@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class InscriptionServiceApplication {
+public class TournamentServiceApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(InscriptionServiceApplication.class, args);
+		SpringApplication.run(TournamentServiceApplication.class, args);
 	}
 
 }
