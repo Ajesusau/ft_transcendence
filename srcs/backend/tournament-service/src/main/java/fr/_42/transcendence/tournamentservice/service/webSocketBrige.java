@@ -1,4 +1,4 @@
-package fr._42.transcendence.socialservice.service;
+package fr._42.transcendence.tournamentservice.service;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -7,7 +7,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import fr._42.transcendence.socialservice.dto.TournamentWebsocketEvent;
+import fr._42.transcendence.tournamentservice.dto.TournamentWebsocketEvent;
 import lombok.RequiredArgsConstructor;
 
 @Component

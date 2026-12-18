@@ -1,4 +1,4 @@
-package fr._42.transcendence.socialservice.dto;
+package fr._42.transcendence.tournamentservice.dto;
 
 import java.time.Instant;
 

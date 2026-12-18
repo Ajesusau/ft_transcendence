@@ -1,4 +1,4 @@
-package fr._42.transcendence.socialservice.entity;
+package fr._42.transcendence.tournamentservice.entity;
 
 import java.time.Instant;
 import java.util.ArrayList;

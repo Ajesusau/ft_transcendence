@@ -1,4 +1,4 @@
-package fr._42.transcendence.socialservice.exception;
+package fr._42.transcendence.tournamentservice.exception;
 
 public class UserIsAlreadyJoinedException extends RuntimeException {
 

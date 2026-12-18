@@ -1,4 +1,4 @@
-package fr._42.transcendence.socialservice.service;
+package fr._42.transcendence.tournamentservice.service;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -9,20 +9,20 @@ import jakarta.transaction.Transactional;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
-import fr._42.transcendence.socialservice.dto.InscriptionRequest;
-import fr._42.transcendence.socialservice.dto.TournamentDto;
-import fr._42.transcendence.socialservice.dto.TournamentWebsocketEvent;
-import fr._42.transcendence.socialservice.dto.UpdateTournamentRequest;
-import fr._42.transcendence.socialservice.entity.Tournament;
-import fr._42.transcendence.socialservice.entity.TournamentUsers;
-import fr._42.transcendence.socialservice.exception.CapacityIsFullException;
-import fr._42.transcendence.socialservice.exception.InscriptionClosedException;
-import fr._42.transcendence.socialservice.exception.InvalidData;
-import fr._42.transcendence.socialservice.exception.TournamentAlreadyStartedException;
-import fr._42.transcendence.socialservice.exception.TournamentNotFoundException;
-import fr._42.transcendence.socialservice.exception.UserIsAlreadyJoinedException;
-import fr._42.transcendence.socialservice.repository.TournamentRepository;
-import fr._42.transcendence.socialservice.repository.TournamentUsersRepository;
+import fr._42.transcendence.tournamentservice.dto.InscriptionRequest;
+import fr._42.transcendence.tournamentservice.dto.TournamentDto;
+import fr._42.transcendence.tournamentservice.dto.TournamentWebsocketEvent;
+import fr._42.transcendence.tournamentservice.dto.UpdateTournamentRequest;
+import fr._42.transcendence.tournamentservice.entity.Tournament;
+import fr._42.transcendence.tournamentservice.entity.TournamentUsers;
+import fr._42.transcendence.tournamentservice.exception.CapacityIsFullException;
+import fr._42.transcendence.tournamentservice.exception.InscriptionClosedException;
+import fr._42.transcendence.tournamentservice.exception.InvalidData;
+import fr._42.transcendence.tournamentservice.exception.TournamentAlreadyStartedException;
+import fr._42.transcendence.tournamentservice.exception.TournamentNotFoundException;
+import fr._42.transcendence.tournamentservice.exception.UserIsAlreadyJoinedException;
+import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
+import fr._42.transcendence.tournamentservice.repository.TournamentUsersRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service 

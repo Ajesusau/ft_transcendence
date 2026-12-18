@@ -1,4 +1,4 @@
-package fr._42.transcendence.socialservice.entity;
+package fr._42.transcendence.tournamentservice.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

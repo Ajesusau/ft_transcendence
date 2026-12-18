@@ -30,7 +30,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
         setErrorMessage('');
 
         try {
-            const response = await fetch('/social/inscription/admin/create', {
+            const response = await fetch('/tournament/inscription/admin/create', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

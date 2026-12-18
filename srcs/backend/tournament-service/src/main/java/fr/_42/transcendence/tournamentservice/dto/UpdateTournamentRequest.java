@@ -1,4 +1,4 @@
-package fr._42.transcendence.socialservice.dto;
+package fr._42.transcendence.tournamentservice.dto;
 
 import java.time.Instant;
 
@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public record InscriptionRequest(
+public record UpdateTournamentRequest(
 		@NotBlank @Size(max = 50)	String	name,
 		@NotBlank @Size(max = 250)	String	description,
 		@NotNull @Future 			Instant	initEventTime,

@@ -1,4 +1,4 @@
-package fr._42.transcendence.socialservice.controller;
+package fr._42.transcendence.tournamentservice.controller;
 
 import java.security.Principal;
 import java.util.List;
@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr._42.transcendence.socialservice.dto.InscriptionRequest;
-import fr._42.transcendence.socialservice.dto.TournamentDto;
-import fr._42.transcendence.socialservice.dto.UpdateTournamentRequest;
-import fr._42.transcendence.socialservice.service.TournamentService;
+import fr._42.transcendence.tournamentservice.dto.InscriptionRequest;
+import fr._42.transcendence.tournamentservice.dto.TournamentDto;
+import fr._42.transcendence.tournamentservice.dto.UpdateTournamentRequest;
+import fr._42.transcendence.tournamentservice.service.TournamentService;
 import lombok.AllArgsConstructor;
 
 
@@ -28,7 +28,7 @@ import lombok.AllArgsConstructor;
  *
  */
 @RestController
-@RequestMapping("/inscription")
+@RequestMapping("/tournament/inscription")
 @AllArgsConstructor
 public class TournamentController
 {

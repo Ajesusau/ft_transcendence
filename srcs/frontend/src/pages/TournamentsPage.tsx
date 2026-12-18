@@ -32,7 +32,7 @@ function TournamentPanel(){
         setErrorMessage('');
         try {
             if (token) {
-                const response = await fetch('/social/inscription/list', {
+                const response = await fetch('/tournament/inscription/list', {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,

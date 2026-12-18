@@ -1,7 +1,7 @@
 
-package fr._42.transcendence.socialservice.repository;
+package fr._42.transcendence.tournamentservice.repository;
 
-import fr._42.transcendence.socialservice.entity.TournamentUsers;
+import fr._42.transcendence.tournamentservice.entity.TournamentUsers;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
