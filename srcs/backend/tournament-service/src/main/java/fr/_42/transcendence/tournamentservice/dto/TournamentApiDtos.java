@@ -20,7 +20,6 @@ public final class TournamentApiDtos {
             long id,
             String name,
             String description,
-            String location,
             Instant creationTime,
             Instant initTime,
             Instant inscriptionFinalTime,
