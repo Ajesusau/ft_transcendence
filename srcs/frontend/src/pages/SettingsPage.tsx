@@ -121,8 +121,7 @@ export default function SettingsPage() {
             setName(data.name ?? '');
             setUsername(data.username ?? '');
             setExpectedUsername(data.username ?? '');
-            setAvatarUrl(data.avatarUrl ?? '');
-            setTwoFactor(Boolean(data.twoFactor));
+            setEmail(data.email ?? '');
             setProfileMessage('Profile updated successfully');
         }
         catch (error) {
@@ -235,6 +234,36 @@ export default function SettingsPage() {
         }
     };
 
+    const handleDeleteAvatar = async () => {
+        if (!token) return;
+        setIsLoading(true);
+        setAvatarMessage('');
+        setErrorAvatarMessage('');
+
+        try {
+            const response = await fetch('/user/avatar', {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                if (response.status === 401) {
+                    throw new Error('Invalid Credentials');
+                }
+                throw new Error(errorData?.message || 'Failed to delete avatar');
+            }
+            setAvatarUrl(BASE_AVATAR);
+            setAvatarMessage('Avatar deleted successfully');
+        }
+        catch (error) {
+            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            setIsLoading(false);
+        }
+    };
+
     const handleExportData = async () => {
         if (!token) return;
         setIsLoading(true);
@@ -319,7 +348,7 @@ export default function SettingsPage() {
                                     <button
                                         type="button"
                                         disabled={isLoading}
-                                        onClick={handleChangeAvatar}
+                                        onClick={handleDeleteAvatar}
                                         className="col-span-2 p-2 m-2 rounded-sm bg-red-700 text-xs font-semibold text-gray-200 hover:text-black">
                                         {t('settingsPage.deleteAvatar')}
                                     </button>
