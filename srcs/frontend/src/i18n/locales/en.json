@@ -80,7 +80,10 @@
     "danger": "Danger Zone",
     "deleteSubtitle": "Delete your account",
     "deleteDescription": "Once you delete your account, there is no going back. All of your information will be lost.",
-    "deleteButton": "Delete account"
+    "deleteButton": "Delete account",
+    "deleteUsername": "Confirm your username:",
+    "deleteConfirmation": "Are you sure you want to delete your account?",
+    "deleteConfirmationButton": "Confirm Deletion"
   },
   "twoFA": {
     "enableTitle": "Enable two-factor authentication",

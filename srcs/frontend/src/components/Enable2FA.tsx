@@ -1,6 +1,6 @@
-import React, {useState, useEffect} from "react";
-import {useTranslation} from "react-i18next";
-import {useAuth} from "../hooks/useAuth.ts";
+import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "../hooks/useAuth.ts";
 
 type Enable2FAProps = {
     isOpen: boolean;

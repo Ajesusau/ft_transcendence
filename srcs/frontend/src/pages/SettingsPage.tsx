@@ -5,11 +5,12 @@ import { useAuth } from '../hooks/useAuth';
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
 import Enable2FA from "../components/Enable2FA.tsx";
+import DeleteAccount from "../components/DeleteAccount.tsx";
 
 export default function SettingsPage() {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { token, logout } = useAuth();
+    const { token } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [profileMessage, setProfileMessage] = useState<string>('');
     const [errorProfileMessage, setErrorProfileMessage] = useState<string>('');
@@ -27,6 +28,7 @@ export default function SettingsPage() {
     const [twoFactor, setTwoFactor] = useState(false);
     const [enable2FA, setEnable2FA] = useState(false);
     const [twoFAMode, setTwoFAMode] = useState<'enable' | 'disable'>('enable');
+    const [deleteAccount, setDeleteAccount] = useState<boolean>(false);
 
     useEffect(() => {
         if (!token) return;
@@ -164,38 +166,6 @@ export default function SettingsPage() {
         }
     };
 
-    const handleDelete = async () => {
-        if (!token) return;
-        setIsLoading(true);
-        setErrorDeleteMessage('');
-
-        try {
-            const response = await fetch('/user/me', {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
-                },
-                body: JSON.stringify({ confirmation:  username }),
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                if (response.status === 401) {
-                    throw new Error('Invalid Credentials');
-                }
-                throw new Error(errorData?.message || 'Failed to delete user');
-            }
-            logout();
-        }
-        catch (error) {
-            setErrorDeleteMessage(error instanceof Error ? error.message : 'Connection error');
-        }
-        finally {
-            setIsLoading(false);
-        }
-    };
-
     return (
         <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
 
@@ -275,7 +245,7 @@ export default function SettingsPage() {
                             )}
 
                             {errorProfileMessage && (
-                                <p className="text-xs text-red-700 mt-1">{errorProfileMessage}</p>
+                                <p className="text-xs text-red-700 mt-2">{errorProfileMessage}</p>
                             )}
 
                             <button
@@ -335,7 +305,7 @@ export default function SettingsPage() {
                             )}
 
                             {errorPasswordMessage && (
-                                <p className="text-xs text-red-700 mt-1">{errorPasswordMessage}</p>
+                                <p className="text-xs text-red-700 mt-2">{errorPasswordMessage}</p>
                             )}
 
                             <button
@@ -431,8 +401,8 @@ export default function SettingsPage() {
 
                             <button
                                 type="button"
-                                onClick={handleDelete}
-                                className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-red-800 hover:text-black">
+                                onClick={() => setDeleteAccount(true)}
+                                className="p-2 mt-4 rounded-sm bg-red-600 text-sm font-semibold text-gray-200 hover:text-black">
                                 {t('settingsPage.deleteButton')}
                             </button>
                         </div>
@@ -451,6 +421,17 @@ export default function SettingsPage() {
                     setTwoFactor(twoFAMode === 'enable');
                     setEnable2FA(false);
                 }}
+            />
+
+            <DeleteAccount
+                isOpen={deleteAccount}
+                onClose={() => setDeleteAccount(false)}
+                onSuccess={() => setDeleteAccount(false)}
+                onFail={(message) => {
+                    setErrorDeleteMessage(message);
+                    setDeleteAccount(false);
+                }}
+                expectedUsername={username}
             />
 
             <Footer />
