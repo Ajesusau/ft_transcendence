@@ -21,6 +21,7 @@ export default function SettingsPage() {
     const [errorDeleteMessage, setErrorDeleteMessage] = useState<string>('');
     const [name, setName] = useState<string>('');
     const [username, setUsername] = useState<string>('');
+    const [expectedUsername, setExpectedUsername] = useState<string>('');
     const [email, setEmail] = useState<string>('');
     const [currentPassword, setCurrentPassword] = useState<string>('');
     const [newPassword, setNewPassword] = useState<string>('');
@@ -47,6 +48,7 @@ export default function SettingsPage() {
                 const data = await response.json();
                 setName(data.name ?? '');
                 setUsername(data.username ?? '');
+                setExpectedUsername(data.username ?? '');
                 setEmail(data.email ?? '');
                 setTwoFactor(Boolean(data.twoFactor));
             }
@@ -431,7 +433,7 @@ export default function SettingsPage() {
                     setErrorDeleteMessage(message);
                     setDeleteAccount(false);
                 }}
-                expectedUsername={username}
+                expectedUsername={expectedUsername}
             />
 
             <Footer />
