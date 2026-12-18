@@ -64,7 +64,6 @@ public class TournamentReadService {
                 tournament.id(),
                 tournament.name(),
                 tournament.description(),
-                tournament.location(),
                 tournament.creationTime(),
                 tournament.initTime(),
                 tournament.inscriptionFinalTime(),
