@@ -1,0 +1,245 @@
+package fr._42.transcendence.tournamentservice.repository.jpa;
+
+import fr._42.transcendence.tournamentservice.domain.Match;
+import fr._42.transcendence.tournamentservice.domain.ParticipantId;
+import fr._42.transcendence.tournamentservice.entity.MatchEntity;
+import fr._42.transcendence.tournamentservice.repository.MatchRepository;
+import org.springframework.context.annotation.Profile;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.annotation.Propagation;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalLong;
+
+@Repository
+@Profile("!dev & !mock")
+public class MatchJpaAdapter implements MatchRepository {
+
+    private final MatchJpaRepository repository;
+    private final TransactionTemplate transactionTemplate;
+
+    public MatchJpaAdapter(MatchJpaRepository repository, PlatformTransactionManager transactionManager) {
+        this.repository = Objects.requireNonNull(repository);
+        this.transactionTemplate = new TransactionTemplate(Objects.requireNonNull(transactionManager));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Match> findByTournamentId(long tournamentId) {
+        List<MatchEntity> entities =
+                repository.findByTournamentIdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
+        return toDomainList(entities);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Match> findByTournamentIdForUpdate(long tournamentId) {
+        return toDomainList(lockedBracket(tournamentId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Match> findById(long tournamentId, long matchId) {
+        return findByTournamentId(tournamentId).stream()
+                .filter(match -> match.id() == matchId)
+                .findFirst();
+    }
+
+    @Override
+    public boolean saveBracketIfAbsent(long tournamentId, List<Match> matches) {
+        Objects.requireNonNull(matches, "La lista de partidos es obligatoria");
+        if (matches.isEmpty()) {
+            throw new IllegalArgumentException("El cuadro debe contener al menos un partido");
+        }
+        for (Match match : matches) {
+            if (match.tournamentId() != tournamentId) {
+                throw new IllegalArgumentException("Todos los partidos deben pertenecer al torneo indicado");
+            }
+        }
+
+        try {
+            return Boolean.TRUE.equals(transactionTemplate.execute(status -> insertBracket(tournamentId, matches)));
+        } catch (DataIntegrityViolationException e) {
+            // Otra instancia generó el cuadro a la vez
+            return false;
+        }
+    }
+
+    private boolean insertBracket(long tournamentId, List<Match> matches) {
+        if (repository.existsByTournamentId(tournamentId)) {
+            return false;
+        }
+
+        // De la última ronda a la primera, para conocer el ID real del siguiente partido
+        List<Match> descending = matches.stream()
+                .sorted(Comparator.comparingInt(Match::roundNumber).reversed()
+                        .thenComparing(Comparator.comparingInt(Match::positionInRound).reversed()))
+                .toList();
+
+        Map<Long, Long> dbIdsByDomainId = new HashMap<>();
+        for (Match match : descending) {
+            Long nextDbId = match.nextMatchId().isPresent()
+                    ? dbIdsByDomainId.get(match.nextMatchId().getAsLong())
+                    : null;
+            if (match.nextMatchId().isPresent() && nextDbId == null) {
+                throw new IllegalArgumentException("El cuadro contiene un enlace a un partido inexistente");
+            }
+
+            MatchEntity saved = repository.saveAndFlush(new MatchEntity(
+                    tournamentId,
+                    match.roundNumber(),
+                    match.positionInRound(),
+                    match.participant1Id().map(ParticipantId::value).orElse(null),
+                    match.participant2Id().map(ParticipantId::value).orElse(null),
+                    null,
+                    nextDbId
+            ));
+            if (dbIdsByDomainId.put(match.id(), saved.getId()) != null) {
+                throw new IllegalArgumentException("El cuadro contiene IDs de partido duplicados");
+            }
+        }
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean saveResultIfUnplayed(Match match) {
+        Objects.requireNonNull(match, "El partido es obligatorio");
+        if (match.winner().isEmpty()) {
+            throw new IllegalArgumentException("El partido debe incluir un ganador");
+        }
+
+        List<MatchEntity> entities = lockedBracket(match.tournamentId());
+        Map<Long, Long> domainIds = domainIdsByDbId(entities);
+        MatchEntity current = entityByDomainId(entities, match.id());
+        if (current == null || current.getWinner() != null) {
+            return false;
+        }
+
+        Match currentMatch = toDomain(current, domainIds);
+        if (!hasSameMatchDetails(currentMatch, match)) {
+            return false;
+        }
+
+        current.setWinner(match.winner().orElseThrow().value());
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public ResultAdvanceOutcome recordResultAndAdvance(Match matchWithScore) {
+        Objects.requireNonNull(matchWithScore, "El partido con resultado es obligatorio");
+
+        List<MatchEntity> entities = lockedBracket(matchWithScore.tournamentId());
+        Map<Long, Long> domainIds = domainIdsByDbId(entities);
+        MatchEntity current = entityByDomainId(entities, matchWithScore.id());
+        if (current == null) {
+            return ResultAdvanceOutcome.MATCH_NOT_FOUND;
+        }
+        if (current.getWinner() != null) {
+            return ResultAdvanceOutcome.ALREADY_PLAYED;
+        }
+        if (current.getParticipantA() == null || current.getParticipantB() == null) {
+            return ResultAdvanceOutcome.NOT_READY_TO_PLAY;
+        }
+
+        Match currentMatch = toDomain(current, domainIds);
+        if (!hasSameMatchIdentity(currentMatch, matchWithScore)
+                || matchWithScore.winner().isEmpty()) {
+            return ResultAdvanceOutcome.NOT_READY_TO_PLAY;
+        }
+
+        ParticipantId winner = matchWithScore.winner().orElseThrow();
+
+        if (current.getNextMatchId() != null) {
+            MatchEntity next = entities.stream()
+                    .filter(entity -> entity.getId().equals(current.getNextMatchId()))
+                    .findFirst()
+                    .orElse(null);
+            if (next == null) {
+                return ResultAdvanceOutcome.NEXT_MATCH_NOT_FOUND;
+            }
+            if (next.getWinner() != null) {
+                return ResultAdvanceOutcome.NEXT_SLOT_OCCUPIED;
+            }
+
+            boolean advancesToA = current.getPositionInRound() % 2 == 1;
+            String target = advancesToA ? next.getParticipantA() : next.getParticipantB();
+            String other = advancesToA ? next.getParticipantB() : next.getParticipantA();
+            if (target != null || winner.value().equals(other)) {
+                return ResultAdvanceOutcome.NEXT_SLOT_OCCUPIED;
+            }
+
+            if (advancesToA) {
+                next.setParticipantA(winner.value());
+            } else {
+                next.setParticipantB(winner.value());
+            }
+        }
+
+        current.setWinner(winner.value());
+        return ResultAdvanceOutcome.RECORDED;
+    }
+
+    private List<MatchEntity> lockedBracket(long tournamentId) {
+        return repository.findWithLockByTournamentIdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
+    }
+
+    private MatchEntity entityByDomainId(List<MatchEntity> entities, long domainId) {
+        if (domainId < 1 || domainId > entities.size()) {
+            return null;
+        }
+        return entities.get((int) domainId - 1);
+    }
+
+    private Map<Long, Long> domainIdsByDbId(List<MatchEntity> entities) {
+        Map<Long, Long> domainIds = new HashMap<>();
+        for (int i = 0; i < entities.size(); i++) {
+            domainIds.put(entities.get(i).getId(), i + 1L);
+        }
+        return domainIds;
+    }
+
+    private List<Match> toDomainList(List<MatchEntity> entities) {
+        Map<Long, Long> domainIds = domainIdsByDbId(entities);
+        return entities.stream().map(entity -> toDomain(entity, domainIds)).toList();
+    }
+
+    private Match toDomain(MatchEntity entity, Map<Long, Long> domainIds) {
+        return new Match(
+                domainIds.get(entity.getId()),
+                entity.getTournamentId(),
+                entity.getRoundNumber(),
+                entity.getPositionInRound(),
+                Optional.ofNullable(entity.getParticipantA()).map(ParticipantId::new),
+                Optional.ofNullable(entity.getParticipantB()).map(ParticipantId::new),
+                Optional.ofNullable(entity.getWinner()).map(ParticipantId::new),
+                entity.getNextMatchId() == null
+                        ? OptionalLong.empty()
+                        : OptionalLong.of(domainIds.get(entity.getNextMatchId()))
+        );
+    }
+
+    private boolean hasSameMatchIdentity(Match current, Match candidate) {
+        return current.id() == candidate.id()
+                && current.tournamentId() == candidate.tournamentId()
+                && hasSameMatchDetails(current, candidate);
+    }
+
+    private boolean hasSameMatchDetails(Match current, Match candidate) {
+        return current.roundNumber() == candidate.roundNumber()
+                && current.positionInRound() == candidate.positionInRound()
+                && current.participant1Id().equals(candidate.participant1Id())
+                && current.participant2Id().equals(candidate.participant2Id())
+                && current.nextMatchId().equals(candidate.nextMatchId());
+    }
+}
