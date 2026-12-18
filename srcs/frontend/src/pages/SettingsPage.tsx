@@ -9,10 +9,15 @@ import Enable2FA from "../components/Enable2FA.tsx";
 export default function SettingsPage() {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { token } = useAuth();
+    const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [profileMessage, setProfileMessage] = useState<string>('');
     const [errorProfileMessage, setErrorProfileMessage] = useState<string>('');
+    const [passwordMessage, setPasswordMessage] = useState<string>('');
     const [errorPasswordMessage, setErrorPasswordMessage] = useState<string>('');
+    const [exportMessage, setExportMessage] = useState<string>('');
+    const [errorExportMessage, setErrorExportMessage] = useState<string>('');
+    const [errorDeleteMessage, setErrorDeleteMessage] = useState<string>('');
     const [name, setName] = useState<string>('');
     const [username, setUsername] = useState<string>('');
     const [email, setEmail] = useState<string>('');
@@ -56,6 +61,7 @@ export default function SettingsPage() {
         e.preventDefault();
         if (!token) return;
         setIsLoading(true);
+        setProfileMessage('');
         setErrorProfileMessage('');
 
         try {
@@ -76,6 +82,7 @@ export default function SettingsPage() {
             setUsername(data.username ?? '');
             setEmail(data.email ?? '');
             setTwoFactor(Boolean(data.twoFactor));
+            setProfileMessage('Profile updated successfully');
         }
         catch (error) {
             setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
@@ -89,6 +96,7 @@ export default function SettingsPage() {
         e.preventDefault();
         if (!token) return;
         setIsLoading(true);
+        setPasswordMessage('');
         setErrorPasswordMessage('');
 
         if (newPassword != null) {
@@ -110,6 +118,7 @@ export default function SettingsPage() {
                 }
                 setCurrentPassword('');
                 setNewPassword('');
+                setPasswordMessage('Password changed successfully');
             }
             catch (error) {
                 setErrorPasswordMessage(error instanceof Error ? error.message : 'Connection error');
@@ -123,6 +132,67 @@ export default function SettingsPage() {
         else {
             setIsLoading(false);
             setErrorPasswordMessage('New Password cannot be empty');
+        }
+    };
+
+    const handleExportData = async () => {
+        if (!token) return;
+        setIsLoading(true);
+        setExportMessage('');
+        setErrorExportMessage('');
+
+        try {
+            const response = await fetch('/user/me/export', {
+                method: 'GET',
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                if (response.status === 401) {
+                    throw new Error('Invalid Credentials');
+                }
+                throw new Error(errorData?.message || 'Failed to export user data');
+            }
+            setExportMessage('Export email sent');
+        }
+        catch (error) {
+            setErrorExportMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!token) return;
+        setIsLoading(true);
+        setErrorDeleteMessage('');
+
+        try {
+            const response = await fetch('/user/me', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ confirmation:  username }),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                if (response.status === 401) {
+                    throw new Error('Invalid Credentials');
+                }
+                throw new Error(errorData?.message || 'Failed to delete user');
+            }
+            logout();
+        }
+        catch (error) {
+            setErrorDeleteMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            setIsLoading(false);
         }
     };
 
@@ -200,6 +270,10 @@ export default function SettingsPage() {
                                 />
                             </div>
 
+                            {profileMessage && (
+                                <p className="text-xs text-lime-600 mt-2">{profileMessage}</p>
+                            )}
+
                             {errorProfileMessage && (
                                 <p className="text-xs text-red-700 mt-1">{errorProfileMessage}</p>
                             )}
@@ -255,6 +329,10 @@ export default function SettingsPage() {
                                     required
                                 />
                             </div>
+
+                            {passwordMessage && (
+                                <p className="text-xs text-lime-600 mt-2">{passwordMessage}</p>
+                            )}
 
                             {errorPasswordMessage && (
                                 <p className="text-xs text-red-700 mt-1">{errorPasswordMessage}</p>
@@ -314,10 +392,20 @@ export default function SettingsPage() {
                             <p className="text-xs text-justify">
                                 {t('settingsPage.exportDescription')}
                             </p>
+
+                            {exportMessage && (
+                                <p className="text-xs text-lime-600 mt-2">{exportMessage}</p>
+                            )}
+
+                            {errorExportMessage && (
+                                <p className="text-xs text-red-700 mt-2">{errorExportMessage}</p>
+                            )}
+
                             <button
                                 type="button"
-                                onClick={() => navigate('/')}
-                                className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-red-800 hover:text-black">
+                                disabled={isLoading}
+                                onClick={handleExportData}
+                                className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
                                 {t('settingsPage.exportButton')}
                             </button>
                         </div>
@@ -336,9 +424,14 @@ export default function SettingsPage() {
                             <p className="text-xs text-justify">
                                 {t('settingsPage.deleteDescription')}
                             </p>
+
+                            {errorDeleteMessage && (
+                                <p className="text-xs text-red-700 mt-2">{errorDeleteMessage}</p>
+                            )}
+
                             <button
                                 type="button"
-                                onClick={() => navigate('/')}
+                                onClick={handleDelete}
                                 className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-red-800 hover:text-black">
                                 {t('settingsPage.deleteButton')}
                             </button>
