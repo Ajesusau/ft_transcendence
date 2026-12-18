@@ -54,6 +54,9 @@ public class OAuth42Service {
             throw new Intra42UnavailableException("Error al autenticar con 42");
         }
         String email = (String) userData.get("email");
+        if (email == null || email.isBlank()) {
+            throw new IncompleteProfileException("Perfil de 42 incompleto");
+        }
         User user = userService.findByEmail(email);
         if (user == null) {
             user = register42user(userData);
@@ -65,10 +68,9 @@ public class OAuth42Service {
     }
 
     public LoginResponse exchange42oauthcode(String ticket){
-        Object value = redisTemplate.opsForValue().get("oauth:" + ticket);
+        Object value = redisTemplate.opsForValue().getAndDelete("oauth:" + ticket);
         if(value == null)
             throw new InvalidCredentialsException("Token invalido");
-        redisTemplate.delete("oauth:" + ticket);
         String userId = value.toString();
         User user = userService.findById(Long.parseLong(userId));
         return authService.loginUser(user);
