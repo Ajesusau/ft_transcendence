@@ -5,20 +5,23 @@ import { useTranslation } from "react-i18next";
 import Header from "../components/Header.tsx";
 import Footer from "../components/Footer";
 import NewTournament from "../components/NewTournament.tsx";
+import { useWebSocket, useSubscription } from '../hooks/useWebSocket';
+import type { Tournament, TournamentEvent } from '../types/tournament';
 
-type Tournament = {
-    id: number;
-    name: string;
-    description: string;
-    inscriptionEventTime: string;
-    initEventTime: string;
-    capacity: number;
-    maxCapacity: number;
-};
-
+// type Tournament = {
+//     id: number;
+//     name: string;
+//     description: string;
+//     inscriptionEventTime: string;
+//     initEventTime: string;
+//     capacity: number;
+//     maxCapacity: number;
+// };
+//
 function TournamentPanel(){
     const { t } = useTranslation();
     const { token, logout, isAdmin } = useAuth();
+	const client = useWebSocket();
     const [tournaments, setTournaments] = useState<Tournament[]>([]);
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -62,9 +65,19 @@ function TournamentPanel(){
         }
     }, [token]);
 
+	useSubscription<TournamentEvent>('/topic/tournaments', ({type, tournament}) => {
+		setTournaments((prev) => {
+			if (type === 'DELETE')
+				return prev.filter((item) => item.id !== tournament.id);
+			if(prev.some((item) => item.id === tournament.id))
+				return prev.map((item) => (item.id === tournament.id ? tournament : item));
+			return [...prev, tournament];
+		})
+	});
+
     useEffect(() => {
         loadTournaments();
-    }, [loadTournaments]);
+    }, [loadTournaments, client]);
 
     return (
         <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col min-h-screen">

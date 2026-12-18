@@ -158,7 +158,7 @@ public class TournamentService {
 		tour.setInscriptionEventFinalTime(data.inscriptionEventTime());
 		tour.setInitEventTime(data.initEventTime());
 		tournamentRepository.save(tour);
-		events.publishEvent(new TournamentWebsocketEvent("UPDATE", null));
+		events.publishEvent(new TournamentWebsocketEvent("UPDATE",mapToDto(tour)));
 
 	}
 
