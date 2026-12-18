@@ -8,7 +8,7 @@ package fr._42.transcendence.tournamentservice.dto;
  *  @param type			"CREATE", "UPDATE" or "DELETE"
  *  @param tournament	tournament data, null when type is "Deleted"
  */
-public record TournamentWebsocketEvent(
+public record InscriptionWebsocketEvent(
 				String			type,
-				TournamentDto	tournament
+				InscriptionDto	tournament
 		) {}

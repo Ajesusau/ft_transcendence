@@ -7,7 +7,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import fr._42.transcendence.tournamentservice.dto.TournamentWebsocketEvent;
+import fr._42.transcendence.tournamentservice.dto.InscriptionWebsocketEvent;
 import lombok.RequiredArgsConstructor;
 
 @Component
@@ -18,7 +18,7 @@ public class webSocketBrige {
 	private final ObjectMapper			objectMapper;
 
 	@TransactionalEventListener(fallbackExecution =  true)
-	public void TournamentInscription(TournamentWebsocketEvent event)
+	public void TournamentInscription(InscriptionWebsocketEvent event)
 	{
 		try 
 		{

@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 			columnNames = {"tournament_id", "user_id"}
 		)
 	)
-public class TournamentUsers
+public class InscriptionUsers
 {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,7 +23,7 @@ public class TournamentUsers
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "tournament_id", nullable = false)
-	private Tournament	tournament;
+	private Inscription	tournament;
 
 	@Column(name = "user_id", nullable = false)
 	private Long	userId;

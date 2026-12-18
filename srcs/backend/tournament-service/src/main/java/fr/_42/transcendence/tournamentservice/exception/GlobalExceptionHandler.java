@@ -45,7 +45,7 @@ class GlobalExceptionHandler {
 		));
 	}
 
-	@ExceptionHandler(TournamentNotFoundException.class)
+	@ExceptionHandler(InscriptionNotFoundException.class)
 	public ResponseEntity<Map<String, String>> handleTournametNotFoundException(RuntimeException ex)
 	{
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
@@ -64,7 +64,7 @@ class GlobalExceptionHandler {
 					));
 	}
 
-	@ExceptionHandler({TournamentAlreadyStartedException.class,
+	@ExceptionHandler({InscriptionAlreadyStartedException.class,
 						InvalidData.class,
 						InscriptionClosedException.class})
 	public ResponseEntity<Map<String, String>>	handleTournamentAlreadyStartedException(RuntimeException ex)

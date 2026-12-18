@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Tournament
+ * Inscription
  */
 
 @Getter
@@ -29,7 +29,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "Tournament")
-public class Tournament
+public class Inscription
 {
 	public static final int MAX_CAPACITY=16;
 
@@ -38,7 +38,7 @@ public class Tournament
 	private Long id;
 
 	@OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<TournamentUsers> participants = new ArrayList<>();
+	private List<InscriptionUsers> participants = new ArrayList<>();
 
 	@NotBlank 
 	private String	name;

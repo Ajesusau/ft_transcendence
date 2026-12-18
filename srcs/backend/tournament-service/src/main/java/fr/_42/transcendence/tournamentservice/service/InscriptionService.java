@@ -10,47 +10,47 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import fr._42.transcendence.tournamentservice.dto.InscriptionRequest;
-import fr._42.transcendence.tournamentservice.dto.TournamentDto;
-import fr._42.transcendence.tournamentservice.dto.TournamentWebsocketEvent;
-import fr._42.transcendence.tournamentservice.dto.UpdateTournamentRequest;
-import fr._42.transcendence.tournamentservice.entity.Tournament;
-import fr._42.transcendence.tournamentservice.entity.TournamentUsers;
+import fr._42.transcendence.tournamentservice.dto.InscriptionDto;
+import fr._42.transcendence.tournamentservice.dto.InscriptionWebsocketEvent;
+import fr._42.transcendence.tournamentservice.dto.UpdateInscriptionRequest;
+import fr._42.transcendence.tournamentservice.entity.Inscription;
+import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
 import fr._42.transcendence.tournamentservice.exception.CapacityIsFullException;
 import fr._42.transcendence.tournamentservice.exception.InscriptionClosedException;
 import fr._42.transcendence.tournamentservice.exception.InvalidData;
-import fr._42.transcendence.tournamentservice.exception.TournamentAlreadyStartedException;
-import fr._42.transcendence.tournamentservice.exception.TournamentNotFoundException;
+import fr._42.transcendence.tournamentservice.exception.InscriptionAlreadyStartedException;
+import fr._42.transcendence.tournamentservice.exception.InscriptionNotFoundException;
 import fr._42.transcendence.tournamentservice.exception.UserIsAlreadyJoinedException;
-import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
-import fr._42.transcendence.tournamentservice.repository.TournamentUsersRepository;
+import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
+import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service 
 @RequiredArgsConstructor
-public class TournamentService {
+public class InscriptionService {
 
 
-	public final TournamentRepository		tournamentRepository;
-	public final TournamentUsersRepository	tournamentUsersRepository;
+	public final InscriptionRepository		tournamentRepository;
+	public final InscriptionUsersRepository	tournamentUsersRepository;
 	public final ApplicationEventPublisher	events;
 
-	private TournamentDto mapToDto(Tournament tournament)
+	private InscriptionDto mapToDto(Inscription tournament)
 	{
-		return new TournamentDto(
+		return new InscriptionDto(
 			tournament.getId(),
 			tournament.getName(),
 			tournament.getDescription(),
 			tournament.getInscriptionEventFinalTime(),
 			tournament.getInitEventTime(),
 			tournament.getCapacity(),
-			Tournament.MAX_CAPACITY
+			Inscription.MAX_CAPACITY
 		);
 	}
 
-	public TournamentDto	tournamentInit(InscriptionRequest dto)
+	public InscriptionDto	tournamentInit(InscriptionRequest dto)
 	{
 
-		Tournament	newTournament = new Tournament();
+		Inscription	newTournament = new Inscription();
 
 		newTournament.setName(dto.name());
 		newTournament.setDescription(dto.description());
@@ -59,9 +59,9 @@ public class TournamentService {
 		newTournament.setInscriptionEventFinalTime(dto.inscriptionEventTime());
 		newTournament.setCapacity(0);
 
-		Tournament saved = tournamentRepository.save(newTournament);
+		Inscription saved = tournamentRepository.save(newTournament);
 
-		events.publishEvent(new TournamentWebsocketEvent("CREATED", mapToDto(saved)));
+		events.publishEvent(new InscriptionWebsocketEvent("CREATED", mapToDto(saved)));
 		return mapToDto(saved);
 	}
 
@@ -70,16 +70,16 @@ public class TournamentService {
 	{
 		if (id == null)
 			throw new InvalidData("Tournament null id");
-		Tournament		Tour = tournamentRepository.findById(id).orElseThrow(()-> new TournamentNotFoundException("Cannot join tournament:does not exist"));
+		Inscription		Tour = tournamentRepository.findById(id).orElseThrow(()-> new InscriptionNotFoundException("Cannot join tournament:does not exist"));
 
-		if (Tour.getCapacity() >= Tournament.MAX_CAPACITY)
+		if (Tour.getCapacity() >= Inscription.MAX_CAPACITY)
 			throw new CapacityIsFullException("Capacity of tournament complete");
 		if (Instant.now().isAfter(Tour.getInscriptionEventFinalTime()))
 			throw new InscriptionClosedException("time of inscription finished");
 		if (tournamentUsersRepository.existsByTournamentIdAndUserId(id, userId))
 			throw new UserIsAlreadyJoinedException("User already joined");
 
-		TournamentUsers newParticipant = new TournamentUsers();
+		InscriptionUsers newParticipant = new InscriptionUsers();
 
 		newParticipant.setTournament(Tour);
 		newParticipant.setUserId(userId);
@@ -87,29 +87,29 @@ public class TournamentService {
 		Tour.setCapacity(Tour.getCapacity() + 1);
 
 		tournamentUsersRepository.save(newParticipant);
-		events.publishEvent(new TournamentWebsocketEvent("UPDATE", mapToDto(Tour)));
+		events.publishEvent(new InscriptionWebsocketEvent("UPDATE", mapToDto(Tour)));
 	}
 
 	@Transactional 
 	public void	petitionLeave(Long userId, Long id)
 	{
-		Tournament tour = tournamentRepository.findById(id).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
+		Inscription tour = tournamentRepository.findById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
 
 		if (Instant.now().isAfter(tour.getInitEventTime()))
-			throw new TournamentAlreadyStartedException("Tournament just started");
+			throw new InscriptionAlreadyStartedException("Tournament just started");
 
-		TournamentUsers participant = tournamentUsersRepository
+		InscriptionUsers participant = tournamentUsersRepository
 			.findByTournamentIdAndUserId(id, userId)
-			.orElseThrow(() -> new TournamentNotFoundException("User not found"));
+			.orElseThrow(() -> new InscriptionNotFoundException("User not found"));
 
 		tour.setCapacity(tour.getCapacity() - 1 );
 		tournamentUsersRepository.delete(participant);
-		events.publishEvent(new TournamentWebsocketEvent("UPDATE", mapToDto(tour)));
+		events.publishEvent(new InscriptionWebsocketEvent("UPDATE", mapToDto(tour)));
 	}
 
-	public TournamentDto	getTournament(Long id)
+	public InscriptionDto	getTournament(Long id)
 	{
-		Tournament tour = tournamentRepository.findById(id).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
+		Inscription tour = tournamentRepository.findById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
 		return mapToDto(tour);
 	}
 
@@ -119,54 +119,54 @@ public class TournamentService {
 			throw new InvalidData("Tournament id does not exist");
 		List<Long> usuarios = tournamentUsersRepository.findByTournamentId(id)
 			.stream()
-			.map(TournamentUsers::getUserId)
+			.map(InscriptionUsers::getUserId)
 			.toList();
 		return usuarios;
 	}
 
 	public void deleteTournament(Long id)
 	{
-		Tournament Tour = tournamentRepository.findById(id).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
+		Inscription Tour = tournamentRepository.findById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
 		tournamentRepository.delete(Tour);
-		events.publishEvent(new TournamentWebsocketEvent("DELETE", mapToDto(Tour)));
+		events.publishEvent(new InscriptionWebsocketEvent("DELETE", mapToDto(Tour)));
 	}
 
-	public List<TournamentDto>	getAllTournaments()
+	public List<InscriptionDto>	getAllTournaments()
 	{
 		return tournamentRepository.findAll().stream().map(this::mapToDto).toList();
 	}
 
-	public List<TournamentDto>	getMyTournament(Long userId)
+	public List<InscriptionDto>	getMyTournament(Long userId)
 	{
 		return tournamentUsersRepository.findByUserId(userId)
 			.stream()
-			.map(TournamentUsers::getTournament)
+			.map(InscriptionUsers::getTournament)
 			.map(this::mapToDto)
 			.toList();
 	}
 
 	@Transactional
-	public void	changeDataTournament(Long id,UpdateTournamentRequest data)
+	public void	changeDataTournament(Long id,UpdateInscriptionRequest data)
 	{
-		Tournament	tour = tournamentRepository.findById(id).orElseThrow(() -> new TournamentNotFoundException("Tournament not found"));
+		Inscription	tour = tournamentRepository.findById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
 		
 		if (Instant.now().isAfter(tour.getInitEventTime()))
-			throw new TournamentAlreadyStartedException("Tournament in progress");
+			throw new InscriptionAlreadyStartedException("Tournament in progress");
 		
 		tour.setName(data.name());
 		tour.setDescription(data.description());
 		tour.setInscriptionEventFinalTime(data.inscriptionEventTime());
 		tour.setInitEventTime(data.initEventTime());
 		tournamentRepository.save(tour);
-		events.publishEvent(new TournamentWebsocketEvent("UPDATE",mapToDto(tour)));
+		events.publishEvent(new InscriptionWebsocketEvent("UPDATE",mapToDto(tour)));
 
 	}
 
-	public List<TournamentDto>	getInscriptionTimeEnd()
+	public List<InscriptionDto>	getInscriptionTimeEnd()
 	{
 		Instant					present = Instant.now();
 		Instant					past = present.minus(24, ChronoUnit.HOURS);
-		List <TournamentDto>	ended = tournamentRepository
+		List <InscriptionDto>	ended = tournamentRepository
 								.findByInscriptionEventFinalTimeBetween(past, present)
 								.stream().map(this::mapToDto)
 								.toList();

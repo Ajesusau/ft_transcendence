@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr._42.transcendence.tournamentservice.dto.InscriptionRequest;
-import fr._42.transcendence.tournamentservice.dto.TournamentDto;
-import fr._42.transcendence.tournamentservice.dto.UpdateTournamentRequest;
-import fr._42.transcendence.tournamentservice.service.TournamentService;
+import fr._42.transcendence.tournamentservice.dto.InscriptionDto;
+import fr._42.transcendence.tournamentservice.dto.UpdateInscriptionRequest;
+import fr._42.transcendence.tournamentservice.service.InscriptionService;
 import lombok.AllArgsConstructor;
 
 
@@ -30,16 +30,16 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/tournament/inscription")
 @AllArgsConstructor
-public class TournamentController
+public class InscriptionController
 {
-	private final TournamentService tournamentService;
+	private final InscriptionService tournamentService;
 
 //======================== POST ENDPOINTS ===========================
 
 	@PostMapping("/admin/create")
 	public ResponseEntity<?>	createTournament(@Valid @RequestBody InscriptionRequest data)
 	{
-		TournamentDto createdTournament = tournamentService.tournamentInit(data);
+		InscriptionDto createdTournament = tournamentService.tournamentInit(data);
 		return ResponseEntity.ok().body(createdTournament);
 	}
 
@@ -53,7 +53,7 @@ public class TournamentController
 
 //======================== PUT ENDPOINTS =============================
 	@PutMapping("/admin/{id}/change-config")
-	public ResponseEntity<?>	changeDataTournament(@PathVariable Long id, @Valid @RequestBody UpdateTournamentRequest data)
+	public ResponseEntity<?>	changeDataTournament(@PathVariable Long id, @Valid @RequestBody UpdateInscriptionRequest data)
 	{
 		tournamentService.changeDataTournament(id, data);
 		return ResponseEntity.ok().body(tournamentService.getTournament(id));
@@ -64,21 +64,21 @@ public class TournamentController
 	@GetMapping("/list")
 	public ResponseEntity<?>	allTournaments()
 	{
-		List<TournamentDto> tournamentList = tournamentService.getAllTournaments();
+		List<InscriptionDto> tournamentList = tournamentService.getAllTournaments();
 		return ResponseEntity.ok().body(tournamentList);
 	}
 
 	@GetMapping("/closed-list")
 	public ResponseEntity<?>	inscriptionEnd()
 	{
-		List<TournamentDto>	endedlist = tournamentService.getInscriptionTimeEnd();
+		List<InscriptionDto>	endedlist = tournamentService.getInscriptionTimeEnd();
 		return ResponseEntity.ok().body(endedlist);
 	}
 
 	@GetMapping("/{id}/get")
 	public ResponseEntity<?>	getTournamentDto(@PathVariable Long id)
 	{
-		TournamentDto datos = tournamentService.getTournament(id);
+		InscriptionDto datos = tournamentService.getTournament(id);
 		return ResponseEntity.ok().body(datos);
 	}
 
@@ -93,7 +93,7 @@ public class TournamentController
 	public ResponseEntity<?>	getTournamentJoined(Principal principal)
 	{
 		Long userId = Long.parseLong(principal.getName());
-		List<TournamentDto>	myTournaments = tournamentService.getMyTournament(userId);
+		List<InscriptionDto>	myTournaments = tournamentService.getMyTournament(userId);
 
 		return ResponseEntity.ok().body(myTournaments);
 	}

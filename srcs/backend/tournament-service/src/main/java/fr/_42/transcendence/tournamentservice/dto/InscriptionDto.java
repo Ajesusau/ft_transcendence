@@ -2,7 +2,7 @@ package fr._42.transcendence.tournamentservice.dto;
 
 import java.time.Instant;
 
-public record TournamentDto(
+public record InscriptionDto(
 		Long	id,
 		String	name,
 		String	description,

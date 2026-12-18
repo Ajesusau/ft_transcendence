@@ -6,10 +6,10 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import fr._42.transcendence.tournamentservice.entity.Tournament;
+import fr._42.transcendence.tournamentservice.entity.Inscription;
 
 @Repository
-public interface TournamentRepository extends JpaRepository<Tournament, Long>{
+public interface InscriptionRepository extends JpaRepository<Inscription, Long>{
 
-	List<Tournament> findByInscriptionEventFinalTimeBetween(Instant start, Instant end);
+	List<Inscription> findByInscriptionEventFinalTimeBetween(Instant start, Instant end);
 }
