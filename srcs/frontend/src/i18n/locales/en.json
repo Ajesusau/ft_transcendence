@@ -83,7 +83,9 @@
     "deleteButton": "Delete account",
     "deleteUsername": "Confirm your username:",
     "deleteConfirmation": "Are you sure you want to delete your account?",
-    "deleteConfirmationButton": "Confirm Deletion"
+    "deleteConfirmationButton": "Confirm Deletion",
+    "changeAvatar": "Change Avatar",
+    "deleteAvatar": "Delete Avatar"
   },
   "twoFA": {
     "enableTitle": "Enable two-factor authentication",
