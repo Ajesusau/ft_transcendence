@@ -75,7 +75,7 @@ function TournamentPanel(){
 
             <div className="flex flex-1 items-center justify-center font-mono">
 
-                <div className="p-2 m-2 w-full max-w-2xl md:max-w-5xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA] [zoom:0.9] [@media(min-height:950px)]:[zoom:1]">
+                <div className="p-2 m-2 w-full min-h-0 max-w-5xl max-h-full flex flex-col items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
 
                     {/* TITLE */}
                     <div className="m-2 items-center text-center text-[#0059E4] text-2xl md:text-4xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
@@ -83,7 +83,7 @@ function TournamentPanel(){
                     </div>
 
                     {/* LIST */}
-                    <div className="m-4 overflow-auto max-h-[50vh] border border-black rounded bg-white">
+                    <div className="m-4 w-full min-h-0 overflow-y-auto border border-black rounded bg-white">
                         <table className="w-full border-collapse text-left text-black">
                             <thead className="w-full sticky top-0 bg-lime-600/50 text-center text-sm md:text-lg text-neutral-800 text-bold border-b border-black">
                                 <tr>
