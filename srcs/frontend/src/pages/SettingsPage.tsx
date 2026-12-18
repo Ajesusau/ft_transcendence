@@ -1,4 +1,4 @@
-import React,{ useState, useEffect } from 'react'
+import React,{ useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
@@ -7,29 +7,53 @@ import Footer from '../components/Footer.tsx';
 import Enable2FA from "../components/Enable2FA.tsx";
 import DeleteAccount from "../components/DeleteAccount.tsx";
 
+const BASE_AVATAR = "/user_image.jpeg";
+
 export default function SettingsPage() {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { token } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [profileMessage, setProfileMessage] = useState<string>('');
-    const [errorProfileMessage, setErrorProfileMessage] = useState<string>('');
-    const [passwordMessage, setPasswordMessage] = useState<string>('');
-    const [errorPasswordMessage, setErrorPasswordMessage] = useState<string>('');
-    const [exportMessage, setExportMessage] = useState<string>('');
-    const [errorExportMessage, setErrorExportMessage] = useState<string>('');
-    const [errorDeleteMessage, setErrorDeleteMessage] = useState<string>('');
+
     const [name, setName] = useState<string>('');
     const [username, setUsername] = useState<string>('');
     const [expectedUsername, setExpectedUsername] = useState<string>('');
     const [email, setEmail] = useState<string>('');
+    const [profileMessage, setProfileMessage] = useState<string>('');
+    const [errorProfileMessage, setErrorProfileMessage] = useState<string>('');
+
     const [currentPassword, setCurrentPassword] = useState<string>('');
     const [newPassword, setNewPassword] = useState<string>('');
+    const [passwordMessage, setPasswordMessage] = useState<string>('');
+    const [errorPasswordMessage, setErrorPasswordMessage] = useState<string>('');
+
     const [avatarUrl, setAvatarUrl] = useState<string>('');
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [avatarMessage, setAvatarMessage] = useState<string>('');
+    const [errorAvatarMessage, setErrorAvatarMessage] = useState<string>('');
+
     const [twoFactor, setTwoFactor] = useState(false);
     const [enable2FA, setEnable2FA] = useState(false);
     const [twoFAMode, setTwoFAMode] = useState<'enable' | 'disable'>('enable');
+
+    const [exportMessage, setExportMessage] = useState<string>('');
+    const [errorExportMessage, setErrorExportMessage] = useState<string>('');
+
     const [deleteAccount, setDeleteAccount] = useState<boolean>(false);
+    const [errorDeleteMessage, setErrorDeleteMessage] = useState<string>('');
+
+    async function convertImage(imageUrl: string): Promise<string> {
+        const response = await fetch(`/${imageUrl}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            },
+        })
+        if (!response.ok) {
+            throw new Error('Failed to load avatar');
+        }
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
+    }
 
     useEffect(() => {
         if (!token) return;
@@ -50,6 +74,18 @@ export default function SettingsPage() {
                 setUsername(data.username ?? '');
                 setExpectedUsername(data.username ?? '');
                 setEmail(data.email ?? '');
+                if (data.avatarUrl) {
+                    try {
+                        setAvatarUrl(await convertImage(data.avatarUrl));
+                    }
+                    catch (error) {
+                        if (error instanceof DOMException && error.name === 'AbortError') throw error;
+                        setAvatarUrl(BASE_AVATAR);
+                    }
+                }
+                else {
+                    setAvatarUrl(BASE_AVATAR);
+                }
                 setTwoFactor(Boolean(data.twoFactor));
             }
             catch (error) {
@@ -86,7 +122,6 @@ export default function SettingsPage() {
             setUsername(data.username ?? '');
             setExpectedUsername(data.username ?? '');
             setEmail(data.email ?? '');
-            setTwoFactor(Boolean(data.twoFactor));
             setProfileMessage('Profile updated successfully');
         }
         catch (error) {
@@ -137,6 +172,95 @@ export default function SettingsPage() {
         else {
             setIsLoading(false);
             setErrorPasswordMessage('New Password cannot be empty');
+        }
+    };
+
+    const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    const MAX_SIZE_BYTES = 10 * 1024 * 1024;
+
+    const handleChangeAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+
+        if (!file || !token) return;
+
+        setAvatarMessage('');
+        setErrorAvatarMessage('');
+
+        if (!ALLOWED_TYPES.includes(file.type)) {
+            setErrorAvatarMessage('Only JPEG, PNG or WebP images are allowed');
+            return;
+        }
+        if (file.size > MAX_SIZE_BYTES) {
+            setErrorAvatarMessage('Image must be smaller than 10MB');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        setIsLoading(true);
+
+        try {
+            const response = await fetch('/user/avatar', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                body: formData,
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => null);
+                if (response.status === 401) {
+                    throw new Error('Invalid Credentials');
+                }
+                throw new Error(errorData?.message || 'Failed to change avatar');
+            }
+            const newAvatarPath = await response.text();
+            const objectUrl = await convertImage(newAvatarPath);
+            setAvatarUrl((prev) => {
+                if (prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+                return objectUrl;
+            });
+
+            setAvatarMessage('Avatar changed successfully');
+        }
+        catch (error) {
+            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleDeleteAvatar = async () => {
+        if (!token) return;
+        setIsLoading(true);
+        setAvatarMessage('');
+        setErrorAvatarMessage('');
+
+        try {
+            const response = await fetch('/user/avatar', {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                if (response.status === 401) {
+                    throw new Error('Invalid Credentials');
+                }
+                throw new Error(errorData?.message || 'Failed to delete avatar');
+            }
+            setAvatarUrl(BASE_AVATAR);
+            setAvatarMessage('Avatar deleted successfully');
+        }
+        catch (error) {
+            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            setIsLoading(false);
         }
     };
 
@@ -197,6 +321,48 @@ export default function SettingsPage() {
                             onSubmit={handleProfileSubmit}
                             className=""
                         >
+
+{/*CHANGE AVATAR*/}
+                            <div className="mb-2 w-full">
+                                <div className="grid grid-cols-5 gap-4 items-center">
+                                    <img
+                                        src={avatarUrl}
+                                        className="m-2 w-15 h-15 rounded-full border border-black object-contain bg-white"
+                                    />
+
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={handleChangeAvatar}
+                                        className="hidden"
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={isLoading}
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="col-span-2 p-2 m-2 rounded-sm bg-[#0059E4] text-xs font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
+                                        {t('settingsPage.changeAvatar')}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        disabled={isLoading}
+                                        onClick={handleDeleteAvatar}
+                                        className="col-span-2 p-2 m-2 rounded-sm bg-red-700 text-xs font-semibold text-gray-200 hover:text-black">
+                                        {t('settingsPage.deleteAvatar')}
+                                    </button>
+                                </div>
+
+                                {avatarMessage && (
+                                    <p className="text-xs text-lime-600 mt-2">{avatarMessage}</p>
+                                )}
+
+                                {errorAvatarMessage && (
+                                    <p className="text-xs text-red-700 mt-2">{errorAvatarMessage}</p>
+                                )}
+
+                            </div>
 
 {/*CHANGE NAME*/}
                             <div className="mb-2 w-full">
