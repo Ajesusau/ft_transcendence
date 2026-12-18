@@ -48,7 +48,7 @@ function Language({ variant, onSelect }: LanguageProps) {
             </button>
 
             {langOpen && (
-                <div className={isMobile ? 'absolute right-full top-0 z-50 flex flex-col bg-neutral-800/90 text-xs whitespace-nowrap' : 'absolute right-0 top-full mt-2 z-50 w-max bg-neutral-800/80 border border-white rounded-md overflow-hidden shadow-lg'}>
+                <div className={isMobile ? 'absolute end-full top-0 z-50 flex flex-col bg-neutral-800/90 text-xs whitespace-nowrap' : 'absolute end-0 top-full mt-2 z-50 w-max bg-neutral-800/80 border border-white rounded-md overflow-hidden shadow-lg'}>
                     {/* Desktop:   absolute right-0 top-full mt-2 z-50 bg-neutral-800/80 border border-blue-500 rounded-md overflow-hidden shadow-lg */}
                     {/* Mobile:    absolute right-full top-0 z-50 flex flex-col bg-neutral-800/90 text-xs text-blue-200 whitespace-nowrap */}
                     <button
@@ -70,6 +70,16 @@ function Language({ variant, onSelect }: LanguageProps) {
                         className="flex text-white items-center gap-2 w-full px-4 py-2 whitespace-nowrap hover:bg-neutral-800"
                     >
                         🇬🇧 {t('language.english')}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            i18n.changeLanguage('ar');
+                            select();
+                        }}
+                        className="flex text-white items-start gap-2 w-full px-4 py-2 hover:bg-neutral-800"
+                    >
+                        🇸🇦 {t('language.arabic')}
                     </button>
                 </div>
             )}

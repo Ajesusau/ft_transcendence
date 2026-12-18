@@ -5,7 +5,10 @@ import fr._42.transcendence.userservice.dto.UserDTO;
 import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.IncompleteProfileException;
 import fr._42.transcendence.userservice.exception.Intra42UnavailableException;
+import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
+import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
@@ -13,12 +16,18 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import java.util.UUID;
-
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class OAuth42Service {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final String clientId;
     private final String clientSecret;
@@ -26,21 +35,47 @@ public class OAuth42Service {
     private final AuthService authService;
     private final RestClient restClient;
     private final UserService userService;
+    private final RedisTemplate<Object, Object> redisTemplate;
 
     public OAuth42Service(@Value("${oAuth42.client-id}")  String clientId,
                           @Value("${oAuth42.client-secret}")  String clientSecret,
                           @Value("${oAuth42.redirect-uri}")  String redirectUri,
-                          AuthService authService, UserService userService) {
+                          AuthService authService, UserService userService, RedisTemplate<Object, Object> redisTemplate) {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.redirectUri = redirectUri;
         this.authService = authService;
+        this.redisTemplate = redisTemplate;
         this.restClient = RestClient.create();
         this.userService = userService;
     }
 
 
-    public LoginResponse login42(String code){
+    public String generateState() {
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        String state = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        redisTemplate.opsForValue().set("oauth_state:" + state, "1", 5, TimeUnit.MINUTES);
+        return state;
+    }
+
+    public void validateAndConsumeState(String state, String cookieState) {
+        if (state == null || state.isBlank() || cookieState == null || cookieState.isBlank()) {
+            throw new InvalidCredentialsException("State OAuth invalido");
+        }
+        boolean matches = MessageDigest.isEqual(
+                state.getBytes(StandardCharsets.UTF_8),
+                cookieState.getBytes(StandardCharsets.UTF_8)
+        );
+        if (!matches || !Boolean.TRUE.equals(redisTemplate.delete("oauth_state:" + state))) {
+            throw new InvalidCredentialsException("State OAuth invalido o expirado");
+        }
+    }
+
+    public String login42(String code){
+        if (code == null || code.isBlank()) {
+            throw new InvalidCredentialsException("Codigo OAuth invalido");
+        }
         Map<String, Object> userData;
         try {
             String accessToken = request42Token(code);
@@ -48,31 +83,55 @@ public class OAuth42Service {
         } catch (RestClientException e){
             throw new Intra42UnavailableException("Error al autenticar con 42");
         }
-        String email = (String) userData.get("email");
-        User user = userService.findByEmail(email);
-        if (user != null) {
-            return authService.loginUser(user);
+        if (!(userData.get("id") instanceof Number idNumber)) {
+            throw new IncompleteProfileException("Perfil de 42 incompleto");
         }
-        user = register42user(userData);
+        Long intra42Id = idNumber.longValue();
+
+        User user = userService.findByIntra42Id(intra42Id);
+        if (user == null) {
+            user = register42user(userData, intra42Id);
+        }
+
+        String precode = UUID.randomUUID().toString();
+        redisTemplate.opsForValue().set("oauth:" + precode, String.valueOf(user.getId()), 30, TimeUnit.SECONDS);
+        return precode;
+    }
+
+    public LoginResponse exchange42oauthcode(String ticket){
+        Object value = redisTemplate.opsForValue().getAndDelete("oauth:" + ticket);
+        if(value == null)
+            throw new InvalidCredentialsException("Token invalido");
+        String userId = value.toString();
+        User user = userService.findById(Long.parseLong(userId));
         return authService.loginUser(user);
     }
 
-    public User register42user(Map<String, Object> userData){
+    public User register42user(Map<String, Object> userData, Long intra42Id){
         String email = (String) userData.get("email");
         String username = (String) userData.get("login");
 
         if(email == null || email.isBlank() || username == null || username.isBlank()){
             throw new IncompleteProfileException("Perfil de 42 incompleto");
         }
+        if (userService.existsByEmail(email)) {
+            throw new UserAlreadyExistsException("El correo ya está registrado");
+        }
 
         username = generateUsernameAvailable(username);
 
+        String name = (String) userData.get("usual_full_name");
+        if (name == null || name.isBlank()) {
+            name = username;
+        }
+
         UserDTO userDTO = new UserDTO(
-                (String) userData.get("usual_full_name"),
-                (String) userData.get("email"),
+                name,
+                email,
                 username,
                 null,
-                null
+                null,
+                intra42Id
         );
         User user = userService.addUser(userDTO);
 

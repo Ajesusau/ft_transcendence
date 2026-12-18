@@ -1,6 +1,7 @@
 package fr._42.transcendence.socialservice.config;
 
-import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,7 +30,7 @@ class SecurityConfig {
                                 AuthErrors.forbidden(response))
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/inscription/admin/**").hasRole("ADMIN")
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .anyRequest().hasAnyRole("USER", "ADMIN")
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

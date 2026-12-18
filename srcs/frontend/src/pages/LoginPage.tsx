@@ -1,5 +1,5 @@
-import React,{ useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React,{ useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
 import Footer from '../components/Footer.tsx';
@@ -18,6 +18,15 @@ export default function LoginForm() {
     const [errorMessage, setErrorMessage] = useState<string>('');
 
     const navigate = useNavigate();
+    const location = useLocation();
+
+    useEffect(() => {
+        const redirectedError = location.state?.error as string | undefined;
+        if (redirectedError) {
+            setErrorMessage(redirectedError);
+            navigate(location.pathname, { replace: true, state: null });
+        }
+    }, [location.state, location.pathname, navigate]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -62,7 +71,7 @@ export default function LoginForm() {
     <div className="flex flex-col min-h-screen">
         <div className="bg-custom flex-1 relative">
 
-            <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+            <div className="absolute top-4 end-6 z-50 border-none rounded-lg bg-neutral-800/70">
                 <div className="hidden md:flex text-xs">
                     <Language variant="desktop" />
                 </div>
@@ -77,7 +86,7 @@ export default function LoginForm() {
             >
 
                 <div className="m-2 flex items-center text-black text-l font-bold text-shadow-lime-600 text-shadow-lg">
-                    <PiAvocadoFill className="mr-2"/>
+                    <PiAvocadoFill className="me-2"/>
                     Transcendencitos
                 </div>
 
@@ -90,14 +99,15 @@ export default function LoginForm() {
                     </p>
                 </div>
 
-                <div className="mb-2 w-full">
-                    <label htmlFor="email" className="text-sm font-medium text-white text-left">
+                <div className="mb-2 w-full text-start">
+                    <label htmlFor="email" className="text-sm font-medium text-white">
                         {t('common.email')}
                     </label>
                     <input
                         id="email"
                         type="email"
                         value={email}
+                        dir="ltr"
                         placeholder={t('loginRegister.emailPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
@@ -105,13 +115,14 @@ export default function LoginForm() {
                     />
                 </div>
 
-                <div className="mb-2 w-full">
-                    <label htmlFor="password" className="text-sm font-medium text-white text-left">
+                <div className="mb-2 w-full text-start">
+                    <label htmlFor="password" className="text-sm font-medium text-white">
                         {t('common.password')}
                     </label>
                     <input
                         id="password"
                         type="password"
+                        dir="ltr"
                         value={password}
                         placeholder={t('loginRegister.passwordPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
@@ -124,11 +135,11 @@ export default function LoginForm() {
                     <p className="text-sm text-red-500 text-center">{errorMessage}</p>
                 )}
 
-                <div className="m-2 w-full text-right">
+                <div className="m-2 w-full text-end">
                     <button
                         type="button"
-                        onClick={() => navigate('/')}
-                        className="text-xs font-medium text-lime-600 text-right"
+                        onClick={() => navigate('/reset-password')}
+                        className="text-xs font-medium text-lime-600 text-end"
                     >
                         {t('login.forgotPassword')}
                     </button>
@@ -142,7 +153,7 @@ export default function LoginForm() {
                 </button>
 
                 <div className="flex flex-cols text-center text-gray-300 text-xs">
-                    <TfiLayoutLineSolid className="mr-2"/> {t('loginRegister.separator')} <TfiLayoutLineSolid className="ml-2"/>
+                    <TfiLayoutLineSolid className="me-2"/> {t('loginRegister.separator')} <TfiLayoutLineSolid className="ms-2"/>
                 </div>
 
                 <button
@@ -157,7 +168,7 @@ export default function LoginForm() {
                     <button
                         type="button"
                         onClick={() => navigate('/register')}
-                        className="ml-2 text-lime-600 hover:underline font-semibold"
+                        className="ms-2 text-lime-600 hover:underline font-semibold"
                     >
                         {t('loginRegister.signUp')}
                     </button>

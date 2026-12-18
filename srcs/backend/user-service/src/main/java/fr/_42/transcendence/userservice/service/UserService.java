@@ -68,7 +68,7 @@ public class UserService {
 
 	public AvatarFileResponse getImgAvatar(Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 
 		if (user.getAvatarUrl() == null || user.getAvatarUrl().isBlank()) {
 			throw new FileNotFoundException("Avatar image not found");
@@ -88,7 +88,7 @@ public class UserService {
 
 	public void deleteAvatarFile(Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		String avatarUrl = user.getAvatarUrl();
 		if (avatarUrl == null || avatarUrl.isBlank()) {
 			return;
@@ -144,19 +144,23 @@ public class UserService {
 		if (userRepository.existsByUsername(userDTO.username())) {
 			throw new UserAlreadyExistsException("El nombre de usuario ya esta en uso");
 		}
+		if (userDTO.intra42Id() != null && userRepository.existsByIntra42Id(userDTO.intra42Id())) {
+			throw new UserAlreadyExistsException("La cuenta de 42 ya está registrada");
+		}
 		User user = new User();
 		user.setName(userDTO.name());
 		user.setEmail(userDTO.email());
 		user.setUsername(userDTO.username());
 		user.setPassword(userDTO.password());
 		user.setAvatarUrl(userDTO.avatarUrl());
+		user.setIntra42Id(userDTO.intra42Id());
 		userRepository.save(user);
 		return user;
 	}
 
 	public UserProfileResponse getUserProfile(Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 
 		return new UserProfileResponse(
 				user.getName(),
@@ -182,8 +186,17 @@ public class UserService {
 		return userRepository.existsByUsername(username);
 	}
 
-	public User findByEmail(String email) {
-		return userRepository.findByEmail(email);
+	public boolean existsByEmail(String email) {
+		return userRepository.existsByEmail(email);
+	}
+
+	public User findByIntra42Id(Long intra42Id) {
+		return userRepository.findByIntra42Id(intra42Id);
+	}
+
+	public User findById(Long userId) {
+		return userRepository.findById(userId)
+				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 	}
 
 	public List<AdminUserDataResponse> adminGetUsers() {
@@ -194,14 +207,14 @@ public class UserService {
 
 	public AdminUserDataResponse adminGetUserData(Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 
 		return toAdminUserDataResponse(user);
 	}
 
 	public AdminUserDataResponse adminUpdateUserData(Long adminId, Long userId, AdminUserUpdateRequest request) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		if (!request.name().equals(user.getName())) {
 			user.setName(request.name());
 		}
@@ -217,11 +230,11 @@ public class UserService {
 			}
 			user.setEmail(request.email());
 		}
-		if (request.admin() != user.isAdmin()) {
+		if (request.role() != user.getRole()) {
 			if (userId.equals(adminId)) {
 				throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
 			}
-			user.setAdmin(request.admin());
+			user.setRole(request.role());
 		}
 		userRepository.save(user);
 		return adminGetUserData(userId);
@@ -229,7 +242,7 @@ public class UserService {
 
 	public void adminDeleteUser(Long adminId, Long userId) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		if (userId.equals(adminId)) {
 			throw new ForbiddenOperationException("No puedes eliminar tu usuario");
 		}
@@ -261,7 +274,7 @@ public class UserService {
 				user.getUsername(),
 				user.getEmail(),
 				user.isTwoFactorEnabled(),
-				user.isAdmin()
+				user.getRole()
 		);
 		emailService.sendDataExport(user.getEmail(), data, avatarBytes, avatarFilename);
 	}
@@ -291,7 +304,7 @@ public class UserService {
 				user.getEmail(),
 				resolveAvatarUrl(user),
 				user.isTwoFactorEnabled(),
-				user.isAdmin()
+				user.getRole()
 		);
 	}
 

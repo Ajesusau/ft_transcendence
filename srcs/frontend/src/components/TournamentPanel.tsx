@@ -23,7 +23,7 @@ function TournamentPanel(){
         async function loadTournaments() {
             try {
                 if (token) {
-                    const response = await fetch('/social/inscription/get-mine', {
+                    const response = await fetch('/tournament/inscription/get-mine', {
                         method: 'GET',
                         headers: {
                             'Authorization': `Bearer ${token}`,

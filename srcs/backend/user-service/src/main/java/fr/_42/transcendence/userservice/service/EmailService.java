@@ -3,10 +3,12 @@ package fr._42.transcendence.userservice.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr._42.transcendence.userservice.dto.UserDataResponse;
+import fr._42.transcendence.userservice.exception.EmailSendException;
 import org.springframework.beans.factory.annotation.Value;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -56,33 +58,41 @@ public class EmailService {
             }
 
             mailSender.send(message);
-        } catch (MessagingException | JsonProcessingException e) {
-            throw new IllegalStateException("Could not send export email", e);
+        } catch (MessagingException | JsonProcessingException | MailException e) {
+            throw new EmailSendException("No se pudo enviar el correo con la exportación de datos");
         }
     }
 
     public void sendDeletionConfirmation(String to, String username) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(to);
-        message.setSubject("Transcendencitos — account deleted");
-        message.setText(
-                "Hi " + username + ",\n\n"
-                        + "Your account and associated personal data have been deleted.\n\n"
-                        + "— Transcendencitos"
-        );
-        mailSender.send(message);
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(from);
+            message.setTo(to);
+            message.setSubject("Transcendencitos — account deleted");
+            message.setText(
+                    "Hi " + username + ",\n\n"
+                            + "Your account and associated personal data have been deleted.\n\n"
+                            + "— Transcendencitos"
+            );
+            mailSender.send(message);
+        } catch (MailException e) {
+            throw new EmailSendException("No se pudo enviar el correo de confirmación de borrado");
+        }
     }
 
     public void sendPasswordReset(String to, String resetLink) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(to);
-        message.setSubject("Transcendencitos — reset password\n");
-        message.setText(
-                "Use this link to change your password (valid 15 min):\n\n"
-                        + resetLink + "\n\nIf you didn't ask for this, ignore the email."
-        );
-        mailSender.send(message);
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(from);
+            message.setTo(to);
+            message.setSubject("Transcendencitos — reset password");
+            message.setText(
+                    "Use this link to change your password (valid 15 min):\n\n"
+                            + resetLink + "\n\nIf you didn't ask for this, ignore the email."
+            );
+            mailSender.send(message);
+        } catch (MailException e) {
+            throw new EmailSendException("No se pudo enviar el correo de recuperación de contraseña");
+        }
     }
 }

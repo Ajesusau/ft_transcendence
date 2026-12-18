@@ -8,8 +8,7 @@ function Footer() {
 
     return (
 
-        <footer className="w-full bg-neutral-900 text-gray-400 text-xs font-mono flex items-center justify-between">
-
+        <footer className="md:sticky md:bottom-0 md:z-10 w-full bg-neutral-900 text-gray-400 text-xs font-mono flex items-center justify-between">
 
             <div className="m-2 text-center items-center">
                 © {new Date().getFullYear()} Copyright. {t('footer.allRightsReserved')}

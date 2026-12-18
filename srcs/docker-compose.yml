@@ -7,6 +7,12 @@ services:
       - transcendence-net
     env_file:
       - .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
     volumes:
       - data:/var/lib/postgresql/data
 
@@ -18,13 +24,14 @@ services:
     restart: always
     depends_on:
       database:
-        condition: service_started
+        condition: service_healthy
       vault:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     #  volumes:
-    #    - vault_approle:/vault/approle:ro
+    #    - vault_approle_user:/vault/approle:ro
+    #    - avatars_data:/uploads
     # --- AÑADIDO PARA MODO DESARROLLO ---
     build:
       context: ./backend/user-service
@@ -32,7 +39,8 @@ services:
     volumes:
       - ./backend/user-service/src:/app/src
       - ./backend/user-service/pom.xml:/app/pom.xml
-      - vault_approle:/vault/approle:ro
+      - vault_approle_user:/vault/approle:ro
+      - avatars_data:/uploads
 
   social-service:
     #build: ./backend/social-service
@@ -42,13 +50,13 @@ services:
     restart: always
     depends_on:
       database:
-        condition: service_started
+        condition: service_healthy
       vault:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     #  volumes:
-    #    - vault_approle:/vault/approle:ro
+    #    - vault_approle_social:/vault/approle:ro
     # --- AÑADIDO PARA MODO DESARROLLO ---
     build:
       context: ./backend/social-service
@@ -56,11 +64,34 @@ services:
     volumes:
       - ./backend/social-service/src:/app/src
       - ./backend/social-service/pom.xml:/app/pom.xml
-      - vault_approle:/vault/approle:ro
+      - vault_approle_social:/vault/approle:ro
 
   tournament-service:
     #build: ./backend/tournament-service
     container_name: backend_tournament_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      database:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    #  volumes:
+    #    - vault_approle_tournament:/vault/approle:ro
+    # --- AÑADIDO PARA MODO DESARROLLO ---
+    build:
+      context: ./backend/tournament-service
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend/tournament-service/src:/app/src
+      - ./backend/tournament-service/pom.xml:/app/pom.xml
+      - vault_approle_tournament:/vault/approle:ro
+
+  websockets-service:
+    container_name: backend_websockets_service
     networks:
       - transcendence-net
     restart: always
@@ -71,16 +102,13 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-    #  volumes:
-    #    - vault_approle:/vault/approle:ro
-    # --- AÑADIDO PARA MODO DESARROLLO ---
     build:
-      context: ./backend/tournament-service
+      context: ./backend/websockets-service
       dockerfile: Dockerfile.dev
     volumes:
-      - ./backend/tournament-service/src:/app/src
-      - ./backend/tournament-service/pom.xml:/app/pom.xml
-      - vault_approle:/vault/approle:ro
+      - ./backend/websockets-service/src:/app/src
+      - ./backend/websockets-service/pom.xml:/app/pom.xml
+      - vault_approle_websockets:/vault/approle:ro
 
   frontend:
     build: ./frontend
@@ -92,6 +120,7 @@ services:
       - user-service
       - social-service
       - tournament-service
+      - websockets-service
     # --- AÑADIDO PARA MODO DESARROLLO ---
     volumes:
       - ./frontend/src:/app/src:ro
@@ -118,6 +147,7 @@ services:
       - user-service
       - social-service
       - tournament-service
+      - websockets-service
 
   vault:
     build: ./vault
@@ -132,27 +162,36 @@ services:
     networks:
       - transcendence-net
     healthcheck:
-        test: [ "CMD", "test", "-f", "/vault/approle/role_id" ]
-        interval: 5s
-        timeout: 3s
-        retries: 15
+      test: ["CMD-SHELL", "test -f /vault/approle/user-service/role_id && test -f /vault/approle/social-service/role_id && test -f /vault/approle/tournament-service/role_id && test -f /vault/approle/websockets-service/role_id"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
     volumes:
       - vault_data:/vault/file
       - vault_logs:/vault/logs
       - vault_keys:/vault/keys
-      - vault_approle:/vault/approle
+      - vault_approle_user:/vault/approle/user-service
+      - vault_approle_social:/vault/approle/social-service
+      - vault_approle_tournament:/vault/approle/tournament-service
+      - vault_approle_websockets:/vault/approle/websockets-service
 
   redis:
     image: redis:alpine
     container_name: cache_redis
     restart: always
-    ports:
-      - "6379:6379"
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$${REDIS_PASSWORD:-redis_pass}\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
     volumes:
       - redis_data:/data
     networks:
       - transcendence-net
-    command: redis-server --appendonly yes
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$${REDIS_PASSWORD:-redis_pass}\""]
 
 networks:
   transcendence-net:
@@ -161,12 +200,20 @@ networks:
 volumes:
   data:
     name: DataBase
+  avatars_data:
+    name: AvatarsData
   vault_data:
     name: VaultData
   vault_logs:
     name: VaultLogs
   vault_keys:
     name: VaultKeys
-  vault_approle:
-    name: Vault_approle
+  vault_approle_user:
+    name: Vault_approle_user
+  vault_approle_social:
+    name: Vault_approle_social
+  vault_approle_tournament:
+    name: Vault_approle_tournament
+  vault_approle_websockets:
+    name: Vault_approle_websockets
   redis_data:

@@ -1,24 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
-//import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
 import Header from "../components/Header.tsx";
 import Footer from "../components/Footer";
 import NewTournament from "../components/NewTournament.tsx";
-
-type Tournament = {
-    id: number;
-    name: string;
-    description: string;
-    inscriptionEventTime: string;
-    initEventTime: string;
-    capacity: number;
-    maxCapacity: number;
-};
+import { useWebSocket, useSubscription } from '../hooks/useWebSocket';
+import type { Tournament, TournamentEvent } from '../types/tournament';
 
 function TournamentPanel(){
     const { t } = useTranslation();
     const { token, logout, isAdmin } = useAuth();
+	const client = useWebSocket();
     const [tournaments, setTournaments] = useState<Tournament[]>([]);
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -29,7 +21,7 @@ function TournamentPanel(){
         setErrorMessage('');
         try {
             if (token) {
-                const response = await fetch('/social/inscription/list', {
+                const response = await fetch('/tournament/inscription/list', {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -62,26 +54,36 @@ function TournamentPanel(){
         }
     }, [token]);
 
+	useSubscription<TournamentEvent>('/topic/tournaments', ({type, tournament}) => {
+		setTournaments((prev) => {
+			if (type === 'DELETE')
+				return prev.filter((item) => item.id !== tournament.id);
+			if(prev.some((item) => item.id === tournament.id))
+				return prev.map((item) => (item.id === tournament.id ? tournament : item));
+			return [...prev, tournament];
+		})
+	});
+
     useEffect(() => {
         loadTournaments();
-    }, [loadTournaments]);
+    }, [loadTournaments, client]);
 
     return (
-        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col min-h-screen">
+        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
 
             <Header />
 
-            <div className="flex flex-1 items-center justify-center font-mono">
+            <div className="p-4 flex flex-1 min-h-0 items-center justify-center font-mono">
 
-                <div className="p-2 m-2 w-full max-w-2xl md:max-w-5xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA] [zoom:0.9] [@media(min-height:950px)]:[zoom:1]">
+                <div className="p-2 m-2 w-full max-w-5xl max-h-full flex flex-col border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
 
                     {/* TITLE */}
-                    <div className="m-2 items-center text-center text-[#0059E4] text-2xl md:text-4xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
+                    <div className="m-2 shrink-0 text-center text-[#0059E4] text-2xl md:text-4xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                         {t('common.tournaments')}
                     </div>
 
                     {/* LIST */}
-                    <div className="m-4 overflow-auto max-h-[50vh] border border-black rounded bg-white">
+                    <div className="m-4 flex-1 min-h-0 overflow-auto border border-black rounded bg-white">
                         <table className="w-full border-collapse text-left text-black">
                             <thead className="w-full sticky top-0 bg-lime-600/50 text-center text-sm md:text-lg text-neutral-800 text-bold border-b border-black">
                                 <tr>

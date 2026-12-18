@@ -1,7 +1,8 @@
-import React,{ useState } from 'react';
+import React,{ useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Footer from '../components/Footer.tsx';
+import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";
 import { MdArrowForward } from "react-icons/md";
 
@@ -15,6 +16,15 @@ export default function TWOFAPage() {
     const [errorMessage, setErrorMessage] = useState<string>('');
 
     const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!tempToken) {
+            navigate('/', {
+                replace: true,
+                state: { error: 'Your 2FA session expired. Please sign in again.' }
+            });
+        }
+    }, [tempToken, navigate]);
 
     const handleCodeChange = (value: string, index: number) => {
         if (!/^\d?$/.test(value)) return; // Solo nums
@@ -34,6 +44,10 @@ export default function TWOFAPage() {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (!tempToken) {
+            setErrorMessage('Your 2FA session expired. Please sign in again.');
+            return;
+        }
         setIsLoading(true);
         setErrorMessage('');
         const fullCode = code.join('');
@@ -76,6 +90,15 @@ export default function TWOFAPage() {
         <div className="flex flex-col min-h-screen">
             <div className="bg-custom flex-1">
 
+                <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+                    <div className="hidden md:flex text-xs">
+                        <Language variant="desktop" />
+                    </div>
+                    <div className="md:hidden text-xs">
+                        <Language variant="desktop" />
+                    </div>
+                </div>
+
                 <form
                     onSubmit={handleSubmit}
                     className="login-box"
@@ -95,7 +118,7 @@ export default function TWOFAPage() {
                         </p>
                     </div>
 
-                    <div className="mb-2 w-full">
+                    <div dir="ltr" className="mb-2 w-full">
                         <div className="flex gap-2 justify-center mt-1">
                             {code.map((digit, index) => (
                                 <input

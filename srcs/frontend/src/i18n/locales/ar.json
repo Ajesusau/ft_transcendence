@@ -1,0 +1,50 @@
+{
+  "common": {
+    "name": "الاسم",
+    "username": "اسم المستخدم",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "loading": "جارٍ التحميل...",
+    "settings": "الإعدادات"
+  },
+  "errors": {
+    "incorrectEmailOrPassword": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    "connectionError": "خطأ في الاتصال"
+  },
+  "login": {
+    "title": "مرحبًا بعودتك",
+    "description": "أدخل بياناتك",
+    "forgotPassword": "هل نسيت كلمة المرور؟",
+    "submit": "تسجيل الدخول",
+    "googleOauth": "تسجيل الدخول باستخدام Google",
+    "noAccount": "ليس لديك حساب؟"
+  },
+  "register": {
+    "title": "إنشاء حساب",
+    "namePlaceholder": "اختر اسم المستخدم الخاص بك",
+    "usernamePlaceholder": "أدخل اسمك",
+    "googleOauth": "التسجيل باستخدام Google"
+  },
+  "loginRegister": {
+    "emailPlaceholder": "أدخل عنوان البريد الإلكتروني الخاص بك",
+    "passwordPlaceholder": "********",
+    "separator": "أو",
+    "signUp": "التسجيل"
+  },
+  "footer": {
+    "allRightsReserved": "جميع الحقوق محفوظة.",
+    "termsService": "شروط الخدمة",
+    "privacyPolicy": "سياسة الخصوصية"
+  },
+  "language": {
+    "language": "اللغة",
+    "english": "الإنجليزية",
+    "spanish": "الإسبانية",
+    "arabic": "العربية"
+    
+  },
+  "settingsDropdown": {
+    "editProfile": "تعديل الملف الشخصي",
+    "logout": "تسجيل الخروج"
+  }
+}

@@ -16,6 +16,8 @@ public class JwtUtils {
     private String jwtSecret;
     @Value("${app.jwtExpirationMs}")
     private int jwtExpirationMs;
+    @Value("${app.jwt2faExpirationMs}")
+    private int jwt2faExpirationMs;
 
     private Key getSigningKey(){
         byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
@@ -23,11 +25,19 @@ public class JwtUtils {
     }
 
     public String generateJwToken(long userId, String role) {
+        return buildToken(userId, role, jwtExpirationMs);       // 24 h
+    }
+
+    public String generate2faToken(long userId) {
+        return buildToken(userId, "2FA", jwt2faExpirationMs);   // 5 min
+    }
+
+    private String buildToken(long userId, String role, long expirationMs) {
         return Jwts.builder()
                 .setSubject(String.valueOf(userId))
                 .claim("role", role)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
+                .setExpiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }

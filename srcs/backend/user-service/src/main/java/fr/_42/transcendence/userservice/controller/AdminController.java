@@ -2,6 +2,7 @@ package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.AdminUserDataResponse;
 import fr._42.transcendence.userservice.dto.AdminUserUpdateRequest;
+import fr._42.transcendence.userservice.service.TwoFactorService;
 import fr._42.transcendence.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -14,9 +15,11 @@ import java.util.List;
 @RequestMapping("/user/admin")
 public class AdminController {
     private final UserService userService;
+    private final TwoFactorService twoFactorService;
 
-    public AdminController(UserService userService) {
+    public AdminController(UserService userService, TwoFactorService twoFactorService) {
         this.userService = userService;
+        this.twoFactorService = twoFactorService;
     }
 
     @GetMapping("/users")
@@ -48,6 +51,12 @@ public class AdminController {
     @DeleteMapping("/users/{id}/avatar")
     public ResponseEntity<Void> deleteAvatar(@PathVariable Long id){
         userService.deleteAvatarFile(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/users/{id}/2fa")
+    public ResponseEntity<Void> disableUser2fa(@PathVariable Long id){
+        twoFactorService.adminFac2Disable(id);
         return ResponseEntity.noContent().build();
     }
 }

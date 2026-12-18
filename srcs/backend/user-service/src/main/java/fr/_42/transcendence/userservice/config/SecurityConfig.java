@@ -1,6 +1,6 @@
 package fr._42.transcendence.userservice.config;
 
-import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -35,8 +35,9 @@ class SecurityConfig {
                                 AuthErrors.forbidden(response))
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/user/auth/login", "/user/auth/register", "/user/auth/42/callback", "/user/auth/forgot-password",
-                                "/user/auth/reset-password").permitAll()
+                                "/user/auth/reset-password", "/user/auth/42/exchange", "/user/auth/42/login").permitAll()
                         .requestMatchers("/user/auth/verify-2fa").hasRole("2FA")
                         .requestMatchers("/user/admin/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("USER", "ADMIN")
