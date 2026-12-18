@@ -90,6 +90,26 @@ services:
       - ./backend/tournament-service/pom.xml:/app/pom.xml
       - vault_approle_tournament:/vault/approle:ro
 
+  websockets-service:
+    container_name: backend_websockets_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      database:
+        condition: service_started
+      vault:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    build:
+      context: ./backend/websockets-service
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend/websockets-service/src:/app/src
+      - ./backend/websockets-service/pom.xml:/app/pom.xml
+      - vault_approle_websockets:/vault/approle:ro
+
   frontend:
     build: ./frontend
     container_name: front_react_jscript
@@ -100,6 +120,7 @@ services:
       - user-service
       - social-service
       - tournament-service
+      - websockets-service
     # --- AÑADIDO PARA MODO DESARROLLO ---
     volumes:
       - ./frontend/src:/app/src:ro
@@ -126,6 +147,7 @@ services:
       - user-service
       - social-service
       - tournament-service
+      - websockets-service
 
   vault:
     build: ./vault
@@ -140,7 +162,7 @@ services:
     networks:
       - transcendence-net
     healthcheck:
-      test: ["CMD-SHELL", "test -f /vault/approle/user-service/role_id && test -f /vault/approle/social-service/role_id && test -f /vault/approle/tournament-service/role_id"]
+      test: ["CMD-SHELL", "test -f /vault/approle/user-service/role_id && test -f /vault/approle/social-service/role_id && test -f /vault/approle/tournament-service/role_id && test -f /vault/approle/websockets-service/role_id"]
       interval: 5s
       timeout: 3s
       retries: 15
@@ -151,6 +173,7 @@ services:
       - vault_approle_user:/vault/approle/user-service
       - vault_approle_social:/vault/approle/social-service
       - vault_approle_tournament:/vault/approle/tournament-service
+      - vault_approle_websockets:/vault/approle/websockets-service
 
   redis:
     image: redis:alpine
@@ -191,4 +214,6 @@ volumes:
     name: Vault_approle_social
   vault_approle_tournament:
     name: Vault_approle_tournament
+  vault_approle_websockets:
+    name: Vault_approle_websockets
   redis_data:

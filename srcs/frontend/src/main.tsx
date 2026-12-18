@@ -15,27 +15,30 @@ import TermsPage from "./pages/TermsPage.tsx";
 import PrivacyPage from "./pages/PrivacyPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
 import TournamentsPage from "./pages/TournamentsPage.tsx";
+import { WebSocketProvider } from './context/WebSocketContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
       <BrowserRouter>
           <AuthProvider>
-              <Routes>
-                  {/* Public */}
-                  <Route path="/" element={<LoginForm />} />
-				  <Route path="/register" element={<RegisterForm />} />
-                  <Route path="/2fa" element={<TWOFAPage />} />
-                  <Route path="/reset-password" element={<ResetPasswordPage />} />
-                  <Route path="/change-password" element={<ChangePasswordPage />} />
-                  <Route path="/terms" element={<TermsPage />} />
-                  <Route path="/policy" element={<PrivacyPage />} />
-                  {/* Protected with login */}
-                  <Route element={<ProtectedRoute />}>
-                      <Route path="/home" element={<HomePage />} />
-                      <Route path="/settings" element={<SettingsPage />} />
-                      <Route path="/tournaments" element={<TournamentsPage />} />
-                  </Route>
-              </Routes>
+		  	<WebSocketProvider>
+				  <Routes>
+					  {/* Public */}
+					  <Route path="/" element={<LoginForm />} />
+					  <Route path="/register" element={<RegisterForm />} />
+                      <Route path="/2fa" element={<TWOFAPage />} />
+                      <Route path="/reset-password" element={<ResetPasswordPage />} />
+					  <Route path="/change-password" element={<ChangePasswordPage />} />
+					  <Route path="/terms" element={<TermsPage />} />
+					  <Route path="/policy" element={<PrivacyPage />} />
+					  {/* Protected with login */}
+					  <Route element={<ProtectedRoute />}>
+						  <Route path="/home" element={<HomePage />} />
+						  <Route path="/settings" element={<SettingsPage />} />
+						  <Route path="/tournaments" element={<TournamentsPage />} />
+						  </Route>
+				  </Routes>
+			  </WebSocketProvider>
           </AuthProvider>
       </BrowserRouter>
   </StrictMode>,
