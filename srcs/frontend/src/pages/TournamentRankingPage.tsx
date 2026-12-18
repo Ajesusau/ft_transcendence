@@ -27,7 +27,6 @@ interface ApiParticipant {
 interface ApiDetails {
     name: string;
     description: string;
-    location: string;
     creationTime: string;
     initTime: string;
     inscriptionFinalTime: string;
@@ -58,7 +57,6 @@ interface ApiState {
 interface TournamentView { //modelo interno
     name: string;
     description: string;
-    location: string;
     creationTime: string;
     initTime: string;
     inscriptionFinalTime: string;
@@ -93,13 +91,13 @@ async function closeRound(
     }
 }
 
-// endpoint: /social/inscription/join para unirse a un torneo
+// endpoint: /tournament/inscription/join para unirse a un torneo
 async function joinTournament(
     id: number,
     token: string | null,
 ): Promise<{ ok: boolean; message?: string }> {
     try {
-        const response = await fetch(`https://localhost/social/inscription/${id}/join`, {
+        const response = await fetch(`/tournament/inscription/${id}/join`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -114,13 +112,13 @@ async function joinTournament(
     }
 }
 
-// endpoint: /social/inscription/leave para salir de un torneo
+// endpoint: /tournament/inscription/leave para salir de un torneo
 async function leaveTournament(
     id: number,
     token: string | null,
 ): Promise<boolean> {
     try {
-        const response = await fetch(`https://localhost/social/inscription/${id}/leave`, {
+        const response = await fetch(`/tournament/inscription/${id}/leave`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
@@ -240,7 +238,6 @@ async function loadTournament(id: number, token: string | null): Promise<Tournam
     return {
         name: details.name,
         description: details.description,
-        location: details.location,
         creationTime: details.creationTime,
         initTime: details.initTime,
         inscriptionFinalTime: details.inscriptionFinalTime,
@@ -451,7 +448,7 @@ const updateTournamentConfig = async (
         data: { id: number; name: string; description: string; inscriptionEventTime: string; initEventTime: string },
         token: string | null,
     ) => {
-        const res = await fetch(`https://localhost/social/inscription/admin/${id}/change-config`, {
+        const res = await fetch(`/tournament/inscription/admin/${data.id}/change-config`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -466,7 +463,7 @@ const updateTournamentConfig = async (
     };
 
 const deleteTournamentById = async (id: number, token: string | null) => {
-    const res = await fetch(`https://localhost/social/inscription/admin/${id}/delete`, {
+    const res = await fetch(`/tournament/inscription/admin/${id}/delete`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
     });
@@ -564,7 +561,7 @@ export default function TournamentRankingPage() {
     };
 
     const loadTournamentConfig = async () => {
-        const res = await fetch(`https://localhost/social/inscription/${tournamentId}/get`, {
+        const res = await fetch(`/tournament/inscription/${tournamentId}/get`, {
             headers: { Authorization: `Bearer ${getToken()}` },
         });
         if (!res.ok) {
@@ -703,7 +700,7 @@ const handleDesinscrit = async () => {
 const checkInscrito = async (tournamentId: number) => {
     const token = getToken();
     if (!token) return false;
-    const res = await fetch('https://localhost/social/inscription/get-mine', {
+    const res = await fetch('/tournament/inscription/get-mine', {
         headers: { Authorization: `Bearer ${token}` },
     });
     if (!res.ok) return false;
@@ -755,7 +752,6 @@ useEffect(() => {
                                 <div className="tournament-details relative flex min-w-0 flex-col gap-[0.8rem] border-b-2 border-[#0059E4] p-4 min-[761px]:border-b-0 min-[761px]:border-r-2 min-[761px]:p-6">
                                     <h1 className="mb-2 break-words font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">{tournament.name}</h1>
                                     <p className="m-0 leading-[1.5]"><strong>Description:</strong> {tournament.description}</p>
-                                    <p className="m-0 leading-[1.5]"><strong>Location:</strong> {tournament.location}</p>
                                     <p className="m-0 leading-[1.5]">
                                         <strong>Date:</strong>{' '}
                                         {new Date(tournament.initTime).toLocaleDateString('es-ES')}
