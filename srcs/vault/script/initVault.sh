@@ -70,9 +70,16 @@ vault kv put secret/tournament-service \
 	jwt_password="${JWT_PASSWORD:-jwt_passssssssssssssssssssssssss}" \
 	redis_password="${REDIS_PASSWORD:-redis_pass}"
 
+vault kv put secret/websockets-service \
+	db_username="${POSTGRES_USER:-postgres}" \
+	db_password="${POSTGRES_PASSWORD:-postgres_pass}" \
+	database="${POSTGRES_DB:-transcendence_db}" \
+	jwt_password="${JWT_PASSWORD:-jwt_passssssssssssssssssssssssss}" \
+	redis_password="${REDIS_PASSWORD:-redis_pass}"
+
 vault auth enable approle 2>/dev/null || true
 
-for service in user-service social-service tournament-service; do
+for service in user-service social-service tournament-service websockets-service; do
 	vault policy write "${service}-policy" - <<EOF
 path "secret/data/${service}" {
   capabilities = ["read"]
