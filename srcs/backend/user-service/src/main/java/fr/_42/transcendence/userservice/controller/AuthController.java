@@ -6,7 +6,9 @@ import fr._42.transcendence.userservice.service.AuthService;
 import fr._42.transcendence.userservice.service.OAuth42Service;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,11 +16,15 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
+import java.time.Duration;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/user/auth")
 class AuthController {
+    private static final String OAUTH42_STATE_COOKIE = "oauth42_state";
+    private static final String OAUTH42_CALLBACK_PATH = "/user/auth/42/callback";
+
     @Value("${app.appUrl}")
     private String appUrl;
     @Value("${oAuth42.client-id}")
@@ -64,18 +70,26 @@ class AuthController {
     }
 
     @GetMapping("/42/callback")
-    public ResponseEntity<?> callback42(@RequestParam("code") String code) {
+    public ResponseEntity<?> callback42(
+            @RequestParam(value = "code", required = false) String code,
+            @RequestParam(value = "state", required = false) String state,
+            @CookieValue(name = OAUTH42_STATE_COOKIE, required = false) String cookieState) {
+        ResponseCookie clearCookie = buildStateCookie("", Duration.ZERO);
         try {
+            oAuth42Service.validateAndConsumeState(state, cookieState);
             String ticket = oAuth42Service.login42(code);
             return ResponseEntity.status(HttpStatus.FOUND)
+                    .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
                     .location(URI.create(appUrl + "/oauth/callback?ticket=" + ticket))
                     .build();
         } catch (UserAlreadyExistsException e) {
             return ResponseEntity.status(HttpStatus.FOUND)
+                    .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
                     .location(URI.create(appUrl + "/?error=email_exists"))
                     .build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.FOUND)
+                    .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
                     .location(URI.create(appUrl + "/?error=oauth"))
                     .build();
         }
@@ -102,12 +116,26 @@ class AuthController {
 
     @GetMapping("/42/login")
     public ResponseEntity<Void> login42() {
+        String state = oAuth42Service.generateState();
+        ResponseCookie stateCookie = buildStateCookie(state, Duration.ofMinutes(5));
         String url = "https://api.intra.42.fr/oauth/authorize"
                 + "?client_id=" + clientId
                 + "&redirect_uri=" + URLEncoder.encode(redirectUri, StandardCharsets.UTF_8)
-                + "&response_type=code";
+                + "&response_type=code"
+                + "&state=" + URLEncoder.encode(state, StandardCharsets.UTF_8);
         return ResponseEntity.status(HttpStatus.FOUND)
+                .header(HttpHeaders.SET_COOKIE, stateCookie.toString())
                 .location(URI.create(url))
+                .build();
+    }
+
+    private ResponseCookie buildStateCookie(String value, Duration maxAge) {
+        return ResponseCookie.from(OAUTH42_STATE_COOKIE, value)
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path(OAUTH42_CALLBACK_PATH)
+                .maxAge(maxAge)
                 .build();
     }
 }

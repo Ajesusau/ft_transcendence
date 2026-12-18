@@ -16,13 +16,18 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import java.util.UUID;
-
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Service
 public class OAuth42Service {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final String clientId;
     private final String clientSecret;
@@ -46,7 +51,31 @@ public class OAuth42Service {
     }
 
 
+    public String generateState() {
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        String state = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        redisTemplate.opsForValue().set("oauth_state:" + state, "1", 5, TimeUnit.MINUTES);
+        return state;
+    }
+
+    public void validateAndConsumeState(String state, String cookieState) {
+        if (state == null || state.isBlank() || cookieState == null || cookieState.isBlank()) {
+            throw new InvalidCredentialsException("State OAuth invalido");
+        }
+        boolean matches = MessageDigest.isEqual(
+                state.getBytes(StandardCharsets.UTF_8),
+                cookieState.getBytes(StandardCharsets.UTF_8)
+        );
+        if (!matches || !Boolean.TRUE.equals(redisTemplate.delete("oauth_state:" + state))) {
+            throw new InvalidCredentialsException("State OAuth invalido o expirado");
+        }
+    }
+
     public String login42(String code){
+        if (code == null || code.isBlank()) {
+            throw new InvalidCredentialsException("Codigo OAuth invalido");
+        }
         Map<String, Object> userData;
         try {
             String accessToken = request42Token(code);
