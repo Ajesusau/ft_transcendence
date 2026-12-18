@@ -144,12 +144,16 @@ public class UserService {
 		if (userRepository.existsByUsername(userDTO.username())) {
 			throw new UserAlreadyExistsException("El nombre de usuario ya esta en uso");
 		}
+		if (userDTO.intra42Id() != null && userRepository.existsByIntra42Id(userDTO.intra42Id())) {
+			throw new UserAlreadyExistsException("La cuenta de 42 ya está registrada");
+		}
 		User user = new User();
 		user.setName(userDTO.name());
 		user.setEmail(userDTO.email());
 		user.setUsername(userDTO.username());
 		user.setPassword(userDTO.password());
 		user.setAvatarUrl(userDTO.avatarUrl());
+		user.setIntra42Id(userDTO.intra42Id());
 		userRepository.save(user);
 		return user;
 	}
@@ -182,8 +186,12 @@ public class UserService {
 		return userRepository.existsByUsername(username);
 	}
 
-	public User findByEmail(String email) {
-		return userRepository.findByEmail(email);
+	public boolean existsByEmail(String email) {
+		return userRepository.existsByEmail(email);
+	}
+
+	public User findByIntra42Id(Long intra42Id) {
+		return userRepository.findByIntra42Id(intra42Id);
 	}
 
 	public User findById(Long userId) {

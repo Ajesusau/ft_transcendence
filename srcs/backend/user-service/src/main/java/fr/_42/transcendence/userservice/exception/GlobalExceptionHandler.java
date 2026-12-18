@@ -115,4 +115,12 @@ class GlobalExceptionHandler {
         ));
     }
 
+    @ExceptionHandler(EmailSendException.class)
+    public ResponseEntity<Map<String, String>> handleEmailSendException(EmailSendException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                "error", "EMAIL_SERVICE_UNAVAILABLE",
+                "message", ex.getMessage()
+        ));
+    }
+
 }

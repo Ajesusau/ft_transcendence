@@ -2,10 +2,10 @@ import React,{ useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 import Footer from '../components/Footer.tsx';
+import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";
 import { FaGoogle } from "react-icons/fa";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
-import Language from "../components/Language.tsx";
 
 export default function RegisterForm() {
     const { t } = useTranslation();
