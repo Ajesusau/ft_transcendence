@@ -2,9 +2,9 @@ import React,{ useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Footer from '../components/Footer.tsx';
+import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";
 import { MdArrowForward } from "react-icons/md";
-import Language from "../components/Language.tsx";
 
 export default function TWOFAPage() {
 
