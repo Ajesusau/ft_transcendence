@@ -1,7 +1,8 @@
 package fr._42.transcendence.tournamentservice.repository.jpa;
 
 import fr._42.transcendence.tournamentservice.domain.Tournament;
-import fr._42.transcendence.tournamentservice.entity.TournamentEntity;
+import fr._42.transcendence.tournamentservice.entity.Inscription;
+import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
 import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
 import org.springframework.context.annotation.Profile;
@@ -14,41 +15,38 @@ import java.util.Optional;
 @Profile("!dev & !mock")
 public class TournamentJpaAdapter implements TournamentRepository {
 
-    private static final int MAX_CAPACITY = 16;
-
-    private final TournamentJpaRepository tournamentJpaRepository;
+    private final InscriptionRepository inscriptionRepository;
     private final ParticipantRepository participantRepository;
 
     public TournamentJpaAdapter(
-            TournamentJpaRepository tournamentJpaRepository,
+            InscriptionRepository inscriptionRepository,
             ParticipantRepository participantRepository
     ) {
-        this.tournamentJpaRepository = tournamentJpaRepository;
+        this.inscriptionRepository = inscriptionRepository;
         this.participantRepository = participantRepository;
     }
 
     @Override
     public Optional<Tournament> findById(long id) {
-        return tournamentJpaRepository.findById(id).map(this::toDomain);
+        return inscriptionRepository.findById(id).map(this::toDomain);
     }
 
     @Override
     public List<Tournament> findAll() {
-        return tournamentJpaRepository.findAll().stream()
+        return inscriptionRepository.findAll().stream()
                 .map(this::toDomain)
                 .toList();
     }
 
-    private Tournament toDomain(TournamentEntity entity) {
+    private Tournament toDomain(Inscription entity) {
         return new Tournament(
                 entity.getId(),
                 entity.getName(),
                 entity.getDescription(),
-                entity.getLocation(),
-                entity.getCreationTime(),
-                entity.getInitTime(),
-                entity.getInscriptionFinalTime(),
-                MAX_CAPACITY,
+                entity.getCreationEventTime(),
+                entity.getInitEventTime(),
+                entity.getInscriptionEventFinalTime(),
+                Inscription.MAX_CAPACITY,
                 participantRepository.findByTournamentId(entity.getId())
         );
     }
