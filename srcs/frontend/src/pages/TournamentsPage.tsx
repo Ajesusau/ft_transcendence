@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-//import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
 import Header from "../components/Header.tsx";
@@ -8,16 +7,6 @@ import NewTournament from "../components/NewTournament.tsx";
 import { useWebSocket, useSubscription } from '../hooks/useWebSocket';
 import type { Tournament, TournamentEvent } from '../types/tournament';
 
-// type Tournament = {
-//     id: number;
-//     name: string;
-//     description: string;
-//     inscriptionEventTime: string;
-//     initEventTime: string;
-//     capacity: number;
-//     maxCapacity: number;
-// };
-//
 function TournamentPanel(){
     const { t } = useTranslation();
     const { token, logout, isAdmin } = useAuth();

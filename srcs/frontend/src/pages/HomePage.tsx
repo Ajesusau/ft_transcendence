@@ -1,10 +1,8 @@
 import React,{ useState } from 'react'
-// import { useNavigate } from 'react-router-dom'
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
 import TournamentPanel from "../components/TournamentPanel.tsx";
 import ChatPanel from "../components/ChatPanel.tsx";
-//import InitButton from "../components/InitButton.tsx";
 
 type OpenPanel = 'tournaments' | 'chat' | null;
 
