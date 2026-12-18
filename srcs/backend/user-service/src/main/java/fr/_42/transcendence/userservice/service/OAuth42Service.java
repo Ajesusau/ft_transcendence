@@ -6,6 +6,7 @@ import fr._42.transcendence.userservice.entity.User;
 import fr._42.transcendence.userservice.exception.IncompleteProfileException;
 import fr._42.transcendence.userservice.exception.Intra42UnavailableException;
 import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
+import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.MediaType;
@@ -53,13 +54,14 @@ public class OAuth42Service {
         } catch (RestClientException e){
             throw new Intra42UnavailableException("Error al autenticar con 42");
         }
-        String email = (String) userData.get("email");
-        if (email == null || email.isBlank()) {
+        if (!(userData.get("id") instanceof Number idNumber)) {
             throw new IncompleteProfileException("Perfil de 42 incompleto");
         }
-        User user = userService.findByEmail(email);
+        Long intra42Id = idNumber.longValue();
+
+        User user = userService.findByIntra42Id(intra42Id);
         if (user == null) {
-            user = register42user(userData);
+            user = register42user(userData, intra42Id);
         }
 
         String precode = UUID.randomUUID().toString();
@@ -76,12 +78,15 @@ public class OAuth42Service {
         return authService.loginUser(user);
     }
 
-    public User register42user(Map<String, Object> userData){
+    public User register42user(Map<String, Object> userData, Long intra42Id){
         String email = (String) userData.get("email");
         String username = (String) userData.get("login");
 
         if(email == null || email.isBlank() || username == null || username.isBlank()){
             throw new IncompleteProfileException("Perfil de 42 incompleto");
+        }
+        if (userService.existsByEmail(email)) {
+            throw new UserAlreadyExistsException("El correo ya está registrado");
         }
 
         username = generateUsernameAvailable(username);
@@ -93,10 +98,11 @@ public class OAuth42Service {
 
         UserDTO userDTO = new UserDTO(
                 name,
-                (String) userData.get("email"),
+                email,
                 username,
                 null,
-                null
+                null,
+                intra42Id
         );
         User user = userService.addUser(userDTO);
 

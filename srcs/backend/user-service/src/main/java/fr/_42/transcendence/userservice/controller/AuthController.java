@@ -1,6 +1,7 @@
 package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.*;
+import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
 import fr._42.transcendence.userservice.service.AuthService;
 import fr._42.transcendence.userservice.service.OAuth42Service;
 import jakarta.validation.Valid;
@@ -68,6 +69,10 @@ class AuthController {
             String ticket = oAuth42Service.login42(code);
             return ResponseEntity.status(HttpStatus.FOUND)
                     .location(URI.create(appUrl + "/oauth/callback?ticket=" + ticket))
+                    .build();
+        } catch (UserAlreadyExistsException e) {
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(URI.create(appUrl + "/?error=email_exists"))
                     .build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.FOUND)

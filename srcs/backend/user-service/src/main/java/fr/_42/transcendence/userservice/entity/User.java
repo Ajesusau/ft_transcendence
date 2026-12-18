@@ -42,4 +42,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, columnDefinition = "varchar(255) default 'USER'")
     private UserRole role = UserRole.USER;
+
+    @Column(unique = true)
+    private Long intra42Id = null;
 }
