@@ -86,8 +86,13 @@ public class OAuth42Service {
 
         username = generateUsernameAvailable(username);
 
+        String name = (String) userData.get("usual_full_name");
+        if (name == null || name.isBlank()) {
+            name = username;
+        }
+
         UserDTO userDTO = new UserDTO(
-                (String) userData.get("usual_full_name"),
+                name,
                 (String) userData.get("email"),
                 username,
                 null,
