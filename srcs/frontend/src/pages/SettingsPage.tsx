@@ -7,7 +7,7 @@ import Footer from '../components/Footer.tsx';
 import Enable2FA from "../components/Enable2FA.tsx";
 import DeleteAccount from "../components/DeleteAccount.tsx";
 
-const BASE_AVATAR = "../../public/user_image.jpeg";
+const BASE_AVATAR = "/user_image.jpeg";
 
 export default function SettingsPage() {
     const { t } = useTranslation();

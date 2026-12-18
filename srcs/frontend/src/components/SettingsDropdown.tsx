@@ -10,7 +10,7 @@ interface SettingsModalProps {
     anchorRef: RefObject<HTMLButtonElement | null>;
 }
 
-const BASE_AVATAR = "../../public/user_image.jpeg";
+const BASE_AVATAR = "/user_image.jpeg";
 
 function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     const { t } = useTranslation();
