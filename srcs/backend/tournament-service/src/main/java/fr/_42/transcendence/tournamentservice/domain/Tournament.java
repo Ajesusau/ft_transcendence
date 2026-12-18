@@ -8,7 +8,6 @@ public record Tournament(
         long id,
         String name,
         String description,
-        String location,
         Instant creationTime,
         Instant initTime,
         Instant inscriptionFinalTime,
