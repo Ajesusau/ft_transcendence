@@ -84,6 +84,7 @@ export default function SettingsPage() {
             const data = await response.json();
             setName(data.name ?? '');
             setUsername(data.username ?? '');
+            setExpectedUsername(data.username ?? '');
             setEmail(data.email ?? '');
             setTwoFactor(Boolean(data.twoFactor));
             setProfileMessage('Profile updated successfully');
