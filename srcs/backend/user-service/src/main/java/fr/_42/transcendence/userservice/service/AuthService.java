@@ -65,7 +65,7 @@ public class AuthService {
     public LoginResponse loginUser(User user){
         String token;
         if(user.isTwoFactorEnabled()){
-            token = jwtUtils.generateJwToken(user.getId(), "2FA");
+            token = jwtUtils.generate2faToken(user.getId());
             return new LoginResponse("2FA_REQUIRED", token, "Introduce tu código de 6 dígitos");
         } else {
             token = jwtUtils.generateJwToken(user.getId(), user.getRole().name());
