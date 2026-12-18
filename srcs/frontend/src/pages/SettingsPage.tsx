@@ -5,16 +5,23 @@ import { useAuth } from '../hooks/useAuth';
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
 import Enable2FA from "../components/Enable2FA.tsx";
+import DeleteAccount from "../components/DeleteAccount.tsx";
 
 export default function SettingsPage() {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { token } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [profileMessage, setProfileMessage] = useState<string>('');
     const [errorProfileMessage, setErrorProfileMessage] = useState<string>('');
+    const [passwordMessage, setPasswordMessage] = useState<string>('');
     const [errorPasswordMessage, setErrorPasswordMessage] = useState<string>('');
+    const [exportMessage, setExportMessage] = useState<string>('');
+    const [errorExportMessage, setErrorExportMessage] = useState<string>('');
+    const [errorDeleteMessage, setErrorDeleteMessage] = useState<string>('');
     const [name, setName] = useState<string>('');
     const [username, setUsername] = useState<string>('');
+    const [expectedUsername, setExpectedUsername] = useState<string>('');
     const [email, setEmail] = useState<string>('');
     const [currentPassword, setCurrentPassword] = useState<string>('');
     const [newPassword, setNewPassword] = useState<string>('');
@@ -22,6 +29,7 @@ export default function SettingsPage() {
     const [twoFactor, setTwoFactor] = useState(false);
     const [enable2FA, setEnable2FA] = useState(false);
     const [twoFAMode, setTwoFAMode] = useState<'enable' | 'disable'>('enable');
+    const [deleteAccount, setDeleteAccount] = useState<boolean>(false);
 
     useEffect(() => {
         if (!token) return;
@@ -40,6 +48,7 @@ export default function SettingsPage() {
                 const data = await response.json();
                 setName(data.name ?? '');
                 setUsername(data.username ?? '');
+                setExpectedUsername(data.username ?? '');
                 setEmail(data.email ?? '');
                 setTwoFactor(Boolean(data.twoFactor));
             }
@@ -56,6 +65,7 @@ export default function SettingsPage() {
         e.preventDefault();
         if (!token) return;
         setIsLoading(true);
+        setProfileMessage('');
         setErrorProfileMessage('');
 
         try {
@@ -74,8 +84,10 @@ export default function SettingsPage() {
             const data = await response.json();
             setName(data.name ?? '');
             setUsername(data.username ?? '');
+            setExpectedUsername(data.username ?? '');
             setEmail(data.email ?? '');
             setTwoFactor(Boolean(data.twoFactor));
+            setProfileMessage('Profile updated successfully');
         }
         catch (error) {
             setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
@@ -89,6 +101,7 @@ export default function SettingsPage() {
         e.preventDefault();
         if (!token) return;
         setIsLoading(true);
+        setPasswordMessage('');
         setErrorPasswordMessage('');
 
         if (newPassword != null) {
@@ -110,6 +123,7 @@ export default function SettingsPage() {
                 }
                 setCurrentPassword('');
                 setNewPassword('');
+                setPasswordMessage('Password changed successfully');
             }
             catch (error) {
                 setErrorPasswordMessage(error instanceof Error ? error.message : 'Connection error');
@@ -126,19 +140,48 @@ export default function SettingsPage() {
         }
     };
 
+    const handleExportData = async () => {
+        if (!token) return;
+        setIsLoading(true);
+        setExportMessage('');
+        setErrorExportMessage('');
+
+        try {
+            const response = await fetch('/user/me/export', {
+                method: 'GET',
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                if (response.status === 401) {
+                    throw new Error('Invalid Credentials');
+                }
+                throw new Error(errorData?.message || 'Failed to export user data');
+            }
+            setExportMessage('Export email sent');
+        }
+        catch (error) {
+            setErrorExportMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            setIsLoading(false);
+        }
+    };
+
     return (
-        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col min-h-screen">
+        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
 
             <Header />
 
-            <div className="flex flex-1 items-start sm:items-center justify-center font-mono">
+            <div className="p-4 flex flex-1 min-h-0 items-center justify-center font-mono">
 
-                <div className="p-2 m-2 w-full max-w-4xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA] [zoom:0.9] [@media(min-height:950px)]:[zoom:1]">
-                    <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
+                <div className="p-2 w-full max-w-4xl max-h-full flex flex-col border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
+                    <div className="m-2 shrink-0 text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                         {t('settingsPage.title')}
                     </div>
 
-                    <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 grid-rows-[repeat(4,auto)]">
+                    <div className="p-4 flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 grid-rows-[repeat(5,auto)]">
 
 {/*CHANGE INFORMATION*/}
                         <div className="pr-4 ">
@@ -200,8 +243,12 @@ export default function SettingsPage() {
                                 />
                             </div>
 
+                            {profileMessage && (
+                                <p className="text-xs text-lime-600 mt-2">{profileMessage}</p>
+                            )}
+
                             {errorProfileMessage && (
-                                <p className="text-xs text-red-700 mt-1">{errorProfileMessage}</p>
+                                <p className="text-xs text-red-700 mt-2">{errorProfileMessage}</p>
                             )}
 
                             <button
@@ -256,8 +303,12 @@ export default function SettingsPage() {
                                 />
                             </div>
 
+                            {passwordMessage && (
+                                <p className="text-xs text-lime-600 mt-2">{passwordMessage}</p>
+                            )}
+
                             {errorPasswordMessage && (
-                                <p className="text-xs text-red-700 mt-1">{errorPasswordMessage}</p>
+                                <p className="text-xs text-red-700 mt-2">{errorPasswordMessage}</p>
                             )}
 
                             <button
@@ -300,9 +351,41 @@ export default function SettingsPage() {
 
                         </div>
 
-{/*DELETE ACCOUNT*/}
+{/*EXPORT DATA*/}
                         <div className="pr-4 ">
                             <b className="text-sm text-[#0059E4]">
+                                {t('settingsPage.export')}
+                            </b>
+                            <p className="text-xs">
+                                {t('settingsPage.exportSubtitle')}
+                            </p>
+                        </div>
+
+                        <div className="w-full ">
+                            <p className="text-xs text-justify">
+                                {t('settingsPage.exportDescription')}
+                            </p>
+
+                            {exportMessage && (
+                                <p className="text-xs text-lime-600 mt-2">{exportMessage}</p>
+                            )}
+
+                            {errorExportMessage && (
+                                <p className="text-xs text-red-700 mt-2">{errorExportMessage}</p>
+                            )}
+
+                            <button
+                                type="button"
+                                disabled={isLoading}
+                                onClick={handleExportData}
+                                className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
+                                {t('settingsPage.exportButton')}
+                            </button>
+                        </div>
+
+{/*DELETE ACCOUNT*/}
+                        <div className="pr-4 ">
+                            <b className="text-sm text-red-500">
                                 {t('settingsPage.danger')}
                             </b>
                             <p className="text-xs">
@@ -314,13 +397,19 @@ export default function SettingsPage() {
                             <p className="text-xs text-justify">
                                 {t('settingsPage.deleteDescription')}
                             </p>
+
+                            {errorDeleteMessage && (
+                                <p className="text-xs text-red-700 mt-2">{errorDeleteMessage}</p>
+                            )}
+
                             <button
                                 type="button"
-                                onClick={() => navigate('/')}
-                                className="p-2 mt-4 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-red-800 hover:text-black">
+                                onClick={() => setDeleteAccount(true)}
+                                className="p-2 mt-4 rounded-sm bg-red-600 text-sm font-semibold text-gray-200 hover:text-black">
                                 {t('settingsPage.deleteButton')}
                             </button>
                         </div>
+
                     </div>
 
                 </div>
@@ -335,6 +424,17 @@ export default function SettingsPage() {
                     setTwoFactor(twoFAMode === 'enable');
                     setEnable2FA(false);
                 }}
+            />
+
+            <DeleteAccount
+                isOpen={deleteAccount}
+                onClose={() => setDeleteAccount(false)}
+                onSuccess={() => setDeleteAccount(false)}
+                onFail={(message) => {
+                    setErrorDeleteMessage(message);
+                    setDeleteAccount(false);
+                }}
+                expectedUsername={expectedUsername}
             />
 
             <Footer />

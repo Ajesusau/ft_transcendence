@@ -73,10 +73,17 @@
     "twoFADescription": "Two-factor authentication is a security system that requires more than one form of authentication from independent categories of credentials.",
     "enable": "Enable",
     "disable": "Disable",
+    "export": "Export Data",
+    "exportSubtitle": "Get all your profile data",
+    "exportDescription": "Export data send you an email with all your profile metadata",
+    "exportButton": "Export my data",
     "danger": "Danger Zone",
     "deleteSubtitle": "Delete your account",
-    "deleteDescription": "Once you delete your account, there is no going back. All of your information will be lost. Before you go, please download your information.",
-    "deleteButton": "Delete account"
+    "deleteDescription": "Once you delete your account, there is no going back. All of your information will be lost.",
+    "deleteButton": "Delete account",
+    "deleteUsername": "Confirm your username:",
+    "deleteConfirmation": "Are you sure you want to delete your account?",
+    "deleteConfirmationButton": "Confirm Deletion"
   },
   "twoFA": {
     "enableTitle": "Enable two-factor authentication",

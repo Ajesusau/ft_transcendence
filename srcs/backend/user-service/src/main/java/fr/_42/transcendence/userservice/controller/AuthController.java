@@ -2,6 +2,7 @@ package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.*;
 import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
+import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
 import fr._42.transcendence.userservice.service.AuthService;
 import fr._42.transcendence.userservice.service.OAuth42Service;
 import jakarta.validation.Valid;
@@ -54,9 +55,12 @@ class AuthController {
     }
 
     @PostMapping("/verify-2fa")
-    public ResponseEntity<?> userVerify2fa(Principal principal,@Valid  @RequestBody TwoFactorRequest request){
+    public ResponseEntity<?> userVerify2fa(Principal principal, @RequestHeader("Authorization") String authHeader, @Valid @RequestBody TwoFactorRequest request){
+        if (!authHeader.startsWith("Bearer "))
+            throw new InvalidCredentialsException("Token invalido");
         Long userId = Long.parseLong(principal.getName());
-        LoginResponse response = authService.loginVerify2fa(userId, request.code());
+        String token = authHeader.substring(7);
+        LoginResponse response = authService.loginVerify2fa(userId, request.code(), token);
         return ResponseEntity.ok(response);
     }
 

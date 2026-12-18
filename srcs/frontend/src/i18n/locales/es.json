@@ -74,7 +74,7 @@
     "disable": "Desactivar",
     "danger": "Zona de Peligro",
     "deleteSubtitle": "Elimina tu cuenta",
-    "deleteDescription": "Una vez que elimines tu cuenta, no hay vuelta atrás. Toda tu información se perderá. Antes de irte, por favor, descarga tu información.",
+    "deleteDescription": "Una vez que elimines tu cuenta, no hay vuelta atrás. Toda tu información se perderá.",
     "deleteButton": "Eliminar cuenta"
   },
   "twoFA": {

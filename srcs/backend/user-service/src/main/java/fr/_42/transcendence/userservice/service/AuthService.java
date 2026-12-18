@@ -65,7 +65,7 @@ public class AuthService {
     public LoginResponse loginUser(User user){
         String token;
         if(user.isTwoFactorEnabled()){
-            token = jwtUtils.generateJwToken(user.getId(), "2FA");
+            token = jwtUtils.generate2faToken(user.getId());
             return new LoginResponse("2FA_REQUIRED", token, "Introduce tu código de 6 dígitos");
         } else {
             token = jwtUtils.generateJwToken(user.getId(), user.getRole().name());
@@ -73,12 +73,16 @@ public class AuthService {
         }
     }
 
-    public LoginResponse loginVerify2fa(Long userId, int code){
+    public LoginResponse loginVerify2fa(Long userId, int code, String fac2Token){
         User user = this.userRepository.findById(userId)
                 .orElseThrow(() -> new InvalidCredentialsException("Credenciales invalidas"));
+        if (!user.isTwoFactorEnabled() || user.getTwoFactorSecret() == null)
+            throw new InvalidCredentialsException("2FA no activado");
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
         if (!twoFactorService.fac2Verify(secret, code))
             throw new InvalidCredentialsException("2fa no valido");
+        long remainingTime = jwtUtils.getRemainingTime(fac2Token);
+        blacklistService.blacklistToken(fac2Token, remainingTime);
         String token = jwtUtils.generateJwToken(user.getId(), user.getRole().name());
         return new LoginResponse("COMPLETED", token, "Logueado correctamente");
     }
