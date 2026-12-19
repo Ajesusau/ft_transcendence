@@ -9,7 +9,8 @@
     "settings": "Settings",
     "save": "Save",
     "cancel": "Cancel",
-    "tournaments": "Tournaments"
+    "tournaments": "Tournaments",
+    "friends": "Friends"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
