@@ -10,6 +10,7 @@ import fr._42.transcendence.userservice.exception.UserAlreadyExistsException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -76,9 +77,10 @@ public class OAuth42Service {
         if (code == null || code.isBlank()) {
             throw new InvalidCredentialsException("Codigo OAuth invalido");
         }
+        String accessToken;
         Map<String, Object> userData;
         try {
-            String accessToken = request42Token(code);
+            accessToken = request42Token(code);
             userData = request42UserData(accessToken);
         } catch (RestClientException e){
             throw new Intra42UnavailableException("Error al autenticar con 42");
@@ -90,7 +92,7 @@ public class OAuth42Service {
 
         User user = userService.findByIntra42Id(intra42Id);
         if (user == null) {
-            user = register42user(userData, intra42Id);
+            user = register42user(userData, intra42Id, accessToken);
         }
 
         String precode = UUID.randomUUID().toString();
@@ -107,7 +109,7 @@ public class OAuth42Service {
         return authService.loginUser(user);
     }
 
-    public User register42user(Map<String, Object> userData, Long intra42Id){
+    public User register42user(Map<String, Object> userData, Long intra42Id, String accessToken){
         String email = (String) userData.get("email");
         String username = (String) userData.get("login");
 
@@ -143,15 +145,27 @@ public class OAuth42Service {
                 }
             }
         }
-        if (avatarUrl != null) {
+        if (avatarUrl != null && avatarUrl.startsWith("https://cdn.intra.42.fr/")) {
             try {
-                byte[] bytes = restClient.get()
+                ResponseEntity<byte[]> response = restClient.get()
                         .uri(avatarUrl)
+                        .header("Authorization", "Bearer " + accessToken)
                         .retrieve()
-                        .body(byte[].class);
+                        .toEntity(byte[].class);
 
-                if (bytes != null && bytes.length > 0) {
-                    userService.storeAvatar(user.getId(), bytes, ".jpg");
+                byte[] bytes = response.getBody();
+                MediaType contentType = response.getHeaders().getContentType();
+                if (bytes != null && bytes.length > 0 && bytes.length <= 10 * 1024 * 1024 && contentType != null) {
+                    String mimeType = (contentType.getType() + "/" + contentType.getSubtype()).toLowerCase();
+                    String extension = switch (mimeType) {
+                        case "image/jpeg" -> ".jpg";
+                        case "image/png" -> ".png";
+                        case "image/webp" -> ".webp";
+                        default -> null;
+                    };
+                    if (extension != null) {
+                        userService.storeAvatar(user.getId(), bytes, extension);
+                    }
                 }
             } catch (Exception e) {
             }
