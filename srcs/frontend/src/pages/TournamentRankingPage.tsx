@@ -323,7 +323,7 @@ function getBracketConnectors(
 }
 
 //divide las rondas en mitad izq. y mitad dcha., con la final en medio, monta una regilla CSS con los partidos y un SGV encima para las lineas
-function TournamentBracket({ tournament }: { tournament: TournamentView }) {
+function TournamentBracket({ tournament, usernames }: { tournament: TournamentView; usernames: Record<number, string> }) {
     const rounds = tournament.bracket;
     const finalRound = rounds.at(-1);
     if (!rounds || !finalRound) {
@@ -385,12 +385,12 @@ function TournamentBracket({ tournament }: { tournament: TournamentView }) {
                 }}
             >
                 <span className={`overflow-hidden text-ellipsis whitespace-nowrap px-1 py-[0.2rem] ${slotClass(match.participant1Id)}`}>
-                    {match.participant1Id || 'Por definir'}
+                    {match.participant1Id ? (usernames[Number(match.participant1Id)] ?? match.participant1Id) : 'Por definir'}
                 </span>
                 <span className={`overflow-hidden text-ellipsis whitespace-nowrap border-t px-1 py-[0.2rem] ${
                     played && !isFinal ? 'border-gray-400' : 'border-black'
                 } ${slotClass(match.participant2Id)}`}>
-                    {match.participant2Id || 'Por definir'}
+                    {match.participant2Id ? (usernames[Number(match.participant2Id)] ?? match.participant2Id) : 'Por definir'}
                 </span>
             </div>
         );
@@ -870,7 +870,7 @@ useEffect(() => {
                                     <h2 className="mb-3 font-bold text-[#0059E4] [font-size:1rem]">
                                         Cuadro de eliminatorias
                                     </h2>
-                                    <TournamentBracket tournament={tournament} />
+                                    <TournamentBracket tournament={tournament} usernames={usernames} />
                                 </section>
                                 )}
                             </section>
