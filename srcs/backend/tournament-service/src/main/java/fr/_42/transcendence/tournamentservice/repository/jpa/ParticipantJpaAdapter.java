@@ -5,7 +5,6 @@ import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
 import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,7 +12,6 @@ import java.util.List;
 import java.util.Objects;
 
 @Repository
-@Profile("!dev & !mock")
 public class ParticipantJpaAdapter implements ParticipantRepository {
 
     private final InscriptionUsersRepository repository;
