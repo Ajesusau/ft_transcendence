@@ -5,7 +5,6 @@ import fr._42.transcendence.tournamentservice.domain.Position;
 import fr._42.transcendence.tournamentservice.entity.PositionEntity;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
 import jakarta.persistence.EntityManager;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,7 +17,6 @@ import java.util.Optional;
 import java.util.Set;
 
 @Repository
-@Profile("!dev & !mock")
 public class PositionJpaAdapter implements PositionRepository {
 
     private final PositionJpaRepository repository;
