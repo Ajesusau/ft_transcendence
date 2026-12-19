@@ -10,12 +10,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 
 import java.security.Principal;
+import java.util.List;
 
 @RestController
 @RequestMapping("/user")
 class UserController {
 
-	
+
 	private final UserService userService;
     private final AuthService authService;
 
@@ -23,7 +24,7 @@ class UserController {
 		this.userService = userService;
 	    this.authService = authService;
     }
-	
+
 	@GetMapping("/me")
 	public ResponseEntity<UserMeResponse> getUserData(Principal principal)
 	{
@@ -92,5 +93,10 @@ class UserController {
 		Long userId = Long.parseLong(principal.getName());
 		userService.exportUserData(userId);
 		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/batch")
+	public ResponseEntity<List<UserProfileResponse>> getUsersByIds(@RequestBody List<Long> ids) {
+		return ResponseEntity.ok(userService.getUsersByIds(ids));
 	}
 }

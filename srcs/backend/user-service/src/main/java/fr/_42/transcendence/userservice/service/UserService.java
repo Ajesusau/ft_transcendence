@@ -163,6 +163,7 @@ public class UserService {
 				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 
 		return new UserProfileResponse(
+				user.getId(),
 				user.getName(),
 				user.getUsername(),
 				resolveAvatarUrl(user)
@@ -294,6 +295,12 @@ public class UserService {
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(userId);
 		emailService.sendDeletionConfirmation(email, username);
+	}
+
+	public List<UserProfileResponse> getUsersByIds(List<Long> ids) {
+		return userRepository.findAllById(ids).stream()
+				.map(user -> new UserProfileResponse(user.getId(), user.getName(), user.getUsername(), resolveAvatarUrl(user)))
+				.toList();
 	}
 
 	private AdminUserDataResponse toAdminUserDataResponse(User user) {
