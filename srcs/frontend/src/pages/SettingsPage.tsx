@@ -448,7 +448,7 @@ export default function SettingsPage() {
                                     value={currentPassword}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCurrentPassword(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
-                                    required
+
                                 />
                             </div>
 

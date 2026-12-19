@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 import Footer from '../components/Footer.tsx';
 import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";
-import { FaGoogle } from "react-icons/fa";
+import { Si42 } from "react-icons/si";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 export default function RegisterForm() {
     const { t } = useTranslation();
-	const [name, setName] = useState<string>('');
+    const [name, setName] = useState<string>('');
 	const [username, setUsername] = useState<string>('');
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
@@ -165,11 +165,14 @@ export default function RegisterForm() {
                 </div>
 
                 <button
+                    type="button"
+                    onClick={() => { window.location.href = '/user/auth/42/login'; }}
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
-                    <FaGoogle className="mr-2"/> {t('register.googleOauth')}
+                    {t('register.42Oauth')} <Si42 className="ml-2"/>
                 </button>
 
             </form>
+
         </div>
 
         <Footer />
