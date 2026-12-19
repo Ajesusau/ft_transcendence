@@ -750,24 +750,68 @@ useEffect(() => {
                         <>
                             <section className="grid flex-1 grid-cols-1 border-b-4 border-[#0059E4] min-[761px]:[grid-template-columns:minmax(260px,0.8fr)_minmax(0,1.2fr)]">
                                 <div className="tournament-details relative flex min-w-0 flex-col gap-[0.8rem] border-b-2 border-[#0059E4] p-4 min-[761px]:border-b-0 min-[761px]:border-r-2 min-[761px]:p-6">
-                                    <h1 className="mb-2 break-words font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">{tournament.name}</h1>
-                                    <p className="m-0 leading-[1.5]"><strong>Descripción:</strong> {tournament.description}</p>
+                                    {!editingTournament ? (
+                                        <h1 className="mb-2 break-words font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">{tournament.name}</h1>
+                                    ) : (
+                                        <input
+                                            type="text"
+                                            value={editForm.name}
+                                            onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                                            className="w-full border border-black rounded bg-white p-2 text-black"
+                                            placeholder="Nombre"
+                                        />
+                                    )}
+
+                                    {!editingTournament ? (
+                                        <p className="m-0 leading-[1.5]"><strong>Descripción:</strong> {tournament.description}</p>
+                                    ) : (
+                                        <textarea
+                                            value={editForm.description}
+                                            maxLength={250}
+                                            onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                                            className="w-full border border-black rounded bg-white p-2 text-black"
+                                            placeholder="Descripción"
+                                        />
+                                    )}
+
                                     <p className="m-0 leading-[1.5]">
                                         <strong>Fecha Torneo:</strong>{' '}
-                                        {new Date(tournament.initTime).toLocaleDateString('es-ES')}
+                                        {!editingTournament ? (
+                                            new Date(tournament.initTime).toLocaleDateString('es-ES')
+                                        ) : (
+                                            <input
+                                                type="datetime-local"
+                                                value={editForm.initEventTime}
+                                                onChange={(e) => setEditForm({ ...editForm, initEventTime: e.target.value })}
+                                                className="border border-black rounded bg-white p-2 text-black"
+                                            />
+                                        )}
                                     </p>
+                                        
                                     <p className="m-0 leading-[1.5]">
                                         <strong>Inicio de inscripción:</strong>{' '}
                                         {new Date(tournament.creationTime).toLocaleDateString('es-ES')}
                                     </p>
+
                                     <p className="m-0 leading-[1.5]">
                                         <strong>Fin de inscripción:</strong>{' '}
-                                        {new Date(tournament.inscriptionFinalTime).toLocaleDateString('es-ES')}
+                                        {!editingTournament ? (
+                                            new Date(tournament.inscriptionFinalTime).toLocaleDateString('es-ES')
+                                        ) : (
+                                            <input
+                                                type="datetime-local"
+                                                value={editForm.inscriptionEventFinalTime}
+                                                onChange={(e) => setEditForm({ ...editForm, inscriptionEventFinalTime: e.target.value })}
+                                                className="border border-black rounded bg-white p-2 text-black"
+                                            />
+                                        )}
                                     </p>
+
                                     <div className="participant-count mt-2 flex w-fit min-w-36 flex-col gap-[0.35rem] border border-black rounded bg-white px-4 py-[0.7rem]">
                                         <span>Participants</span>
                                         <strong className="text-[1.25rem]">{tournament.enrolled.length} / {tournament.capacity}</strong>
                                     </div>
+                                        
                                     {tournament.cancelled && (
                                         <p className="m-0 p-8 text-center leading-[1.5] text-red-500">
                                             Torneo cancelado: no se completó el cupo de participantes.
@@ -797,70 +841,43 @@ useEffect(() => {
                                                 </button>
                                             )}
                                         </div>
-                                        
+
                                         {isAdmin && (
                                         <div className="flex gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={loadTournamentConfig}
-                                            className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-lime-600 hover:text-neutral-800"
-                                        >
-                                            Editar
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={handleBorrar}
-                                            className="cursor-pointer rounded-sm bg-red-600 p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-red-800"
-                                        >
-                                            Borrar
-                                        </button>
+                                            <button
+                                                type="button"
+                                                onClick={handleBorrar}
+                                                className="cursor-pointer rounded-sm bg-red-600 p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-red-800"
+                                            >
+                                                Borrar
+                                            </button>
+                                            {editingTournament ? (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        onClick={handleSaveEdition}
+                                                        className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-lime-600 hover:text-neutral-800"
+                                                    >
+                                                        Guardar
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setEditingTournament(false)}
+                                                        className="cursor-pointer rounded-sm bg-neutral-600 p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-neutral-500"
+                                                    >
+                                                        Cancelar
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={loadTournamentConfig}
+                                                    className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-lime-600 hover:text-neutral-800"
+                                                >
+                                                    Editar
+                                                </button>
+                                            )}
                                         </div>
-                                        )}
-                                        {editingTournament && (
-                                            <div className="flex w-full min-w-0 flex-col gap-2 rounded-sm bg-neutral-800 p-3 text-gray-200">
-                                                <input
-                                                    type="text"
-                                                    value={editForm.name}
-                                                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                                                    className="rounded-sm bg-neutral-700 p-2"
-                                                    placeholder="Nombre"
-                                                />
-                                                <textarea
-                                                    value={editForm.description}
-                                                    maxLength={250}
-                                                    onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                                                    className="rounded-sm bg-neutral-700 p-2"
-                                                    placeholder="Descripción"
-                                                />
-                                                <label className="text-sm">Fin de inscripción</label>
-                                                <input
-                                                    type="datetime-local"
-                                                    value={editForm.inscriptionEventTime}
-                                                    onChange={(e) => setEditForm({ ...editForm, inscriptionEventTime: e.target.value })}
-                                                    className="w-full min-w-0 rounded-sm bg-neutral-700 p-2"
-                                                />
-                                                <label className="text-sm">Inicio del torneo</label>
-                                                <input
-                                                    type="datetime-local"
-                                                    value={editForm.initEventTime}
-                                                    onChange={(e) => setEditForm({ ...editForm, initEventTime: e.target.value })}
-                                                    className="w-full min-w-0 rounded-sm bg-neutral-700 p-2"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={handleSaveEdition}
-                                                    className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm font-semibold text-gray-200 hover:bg-lime-600 hover:text-neutral-800"
-                                                >
-                                                    Guardar
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setEditingTournament(false)}
-                                                    className="cursor-pointer rounded-sm bg-neutral-600 p-2 text-sm font-semibold hover:bg-neutral-500"
-                                                >
-                                                    Cancelar
-                                                </button>
-                                            </div>
                                         )}
                                     </div>
                                 </div>
