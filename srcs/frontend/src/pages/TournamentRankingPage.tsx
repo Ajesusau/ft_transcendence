@@ -685,7 +685,7 @@ const handleInscrit = async () => {
 };
 
 // llama a leaveTournament para desinscribirse del torneo, y actualiza el estado si salio bien.
-const handleDesinscrit = async () => {
+const handleUnsubscribe = async () => {
     if (!tournament || !inscrit) return;
     setLoadingInscrit(true);
     const ok = await leaveTournament(tournamentId, getToken());
@@ -751,9 +751,9 @@ useEffect(() => {
                             <section className="grid flex-1 grid-cols-1 border-b-4 border-[#0059E4] min-[761px]:[grid-template-columns:minmax(260px,0.8fr)_minmax(0,1.2fr)]">
                                 <div className="tournament-details relative flex min-w-0 flex-col gap-[0.8rem] border-b-2 border-[#0059E4] p-4 min-[761px]:border-b-0 min-[761px]:border-r-2 min-[761px]:p-6">
                                     <h1 className="mb-2 break-words font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">{tournament.name}</h1>
-                                    <p className="m-0 leading-[1.5]"><strong>Description:</strong> {tournament.description}</p>
+                                    <p className="m-0 leading-[1.5]"><strong>Descripción:</strong> {tournament.description}</p>
                                     <p className="m-0 leading-[1.5]">
-                                        <strong>Date:</strong>{' '}
+                                        <strong>Fecha Torneo:</strong>{' '}
                                         {new Date(tournament.initTime).toLocaleDateString('es-ES')}
                                     </p>
                                     <p className="m-0 leading-[1.5]">
@@ -788,12 +788,12 @@ useEffect(() => {
                                             )} 
                                             {inscrit && (
                                                 <button
-                                                    onClick={handleDesinscrit}
+                                                    onClick={handleUnsubscribe}
                                                     type="button"
                                                     className="cursor-pointer rounded-sm bg-red-600 p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-40"
                                                     disabled={loadingInscrit || new Date(tournament.inscriptionFinalTime).getTime() <= Date.now() || tournament.cancelled}
                                                 >
-                                                    Desinscribirse
+                                                    Desuscribirse
                                                 </button>
                                             )}
                                         </div>
