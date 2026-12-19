@@ -798,7 +798,7 @@ useEffect(() => {
                                             )}
                                         </div>
                                         
-                                        {/* {isAdmin && ( */}
+                                        {isAdmin && (
                                         <div className="flex gap-2">
                                         <button
                                             type="button"
@@ -815,7 +815,7 @@ useEffect(() => {
                                             Borrar
                                         </button>
                                         </div>
-                                        {/* )} */}
+                                        )}
                                         {editingTournament && (
                                             <div className="flex w-full min-w-0 flex-col gap-2 rounded-sm bg-neutral-800 p-3 text-gray-200">
                                                 <input
@@ -880,8 +880,7 @@ useEffect(() => {
                                     <h2 className="m-0 font-bold text-[#0059E4] [font-size:1rem]">
                                         Ranking
                                     </h2>
-                                    {/* {isAdmin && canEdit && ( */}
-                                    {canEdit && (
+                                    {isAdmin && canEdit && (
                                         <button
                                             type="button"
                                             className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:opacity-60"
@@ -891,8 +890,7 @@ useEffect(() => {
                                             {saving ? 'Guardando…' : editing ? 'Guardar puntos' : 'Editar puntos'}
                                         </button>
                                     )}
-                                    {/*} {isAdmin && canEdit && !editing && ( */}
-                                    {canEdit && !editing && (
+                                    {isAdmin && canEdit && !editing && (
                                         <button
                                             type="button"
                                             className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:opacity-60"
@@ -914,8 +912,7 @@ useEffect(() => {
                                                     </td>
                                                     <td className="border-b border-black px-3 py-[0.6rem]">{usernames[entry.id] ?? entry.id}</td>
                                                     <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem]">
-                                                      {/* {editing && isAdmin && canEdit ? ( */}
-                                                      {editing && canEdit ? (
+                                                      {editing && isAdmin && canEdit ? (
                                                             <>
                                                                 <input
                                                                     type="number"
