@@ -1,5 +1,5 @@
 import React,{ useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
 import Footer from '../components/Footer.tsx';
@@ -11,7 +11,6 @@ import { TfiLayoutLineSolid } from "react-icons/tfi";
 export default function LoginForm() {
     const { t } = useTranslation();
     const { login } = useAuth();
-    const oauthRedirect = "https://api.intra.42.fr/oauth/authorize?client_id=u-s4t2ud-de936421813c9a26c3942f0dc7ddbc9f783f60e7aa08065efd4c1f664936510b&redirect_uri=https%3A%2F%2Flocalhost%2Fuser%2Fauth%2F42%2Fcallback&response_type=code";
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -19,14 +18,25 @@ export default function LoginForm() {
 
     const navigate = useNavigate();
     const location = useLocation();
+    const [searchParams] = useSearchParams();
 
     useEffect(() => {
         const redirectedError = location.state?.error as string | undefined;
         if (redirectedError) {
             setErrorMessage(redirectedError);
             navigate(location.pathname, { replace: true, state: null });
+            return;
         }
-    }, [location.state, location.pathname, navigate]);
+        const oauthError = searchParams.get('error');
+        if (oauthError) {
+            if (oauthError === 'email_exists') {
+                setErrorMessage(t('errors.oauthEmailExists'));
+            } else {
+                setErrorMessage(t('errors.oauthFailed'));
+            }
+            navigate(location.pathname, { replace: true });
+        }
+    }, [location.state, location.pathname, navigate, searchParams, t]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -158,7 +168,7 @@ export default function LoginForm() {
 
                 <button
                     type="button"
-                    onClick={() => { window.location.href = oauthRedirect; }}
+                    onClick={() => { window.location.href = '/user/auth/42/login'; }}
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
                     {t('login.42Oauth')} <Si42 className="ml-2"/>
                 </button>

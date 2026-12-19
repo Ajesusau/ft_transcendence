@@ -14,7 +14,9 @@
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
     "connectionError": "Connection error",
-    "unequalPasswords": "Passwords do not match"
+    "unequalPasswords": "Passwords do not match",
+    "oauthFailed": "Could not sign in with 42. Please try again.",
+    "oauthEmailExists": "An account with this email already exists. Please sign in with your password."
   },
   "login": {
     "title": "Welcome back",
