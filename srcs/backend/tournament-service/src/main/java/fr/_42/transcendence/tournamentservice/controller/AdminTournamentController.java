@@ -25,7 +25,7 @@ public class AdminTournamentController {
     private final TournamentPointsEditService pointsEditService;
     private final TournamentResultService tournamentResultService;
 
-    public TournamentResultController(
+    public AdminTournamentController(
             TournamentPointsService tournamentPointsService,
             TournamentPointsEditService pointsEditService,
             TournamentResultService tournamentResultService
