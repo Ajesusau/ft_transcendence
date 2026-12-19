@@ -4,7 +4,6 @@ import fr._42.transcendence.tournamentservice.domain.Match;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.entity.MatchEntity;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
-import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -21,7 +20,6 @@ import java.util.Optional;
 import java.util.OptionalLong;
 
 @Repository
-@Profile("!dev & !mock")
 public class MatchJpaAdapter implements MatchRepository {
 
     private final MatchJpaRepository repository;
