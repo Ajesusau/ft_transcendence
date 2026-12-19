@@ -81,7 +81,7 @@ async function closeRound(
     token: string | null,
 ): Promise<boolean> {
     try {
-        const response = await fetch(`/tournament/${id}/rounds/${round}/close`, {
+        const response = await fetch(`/tournament/admin/${id}/rounds/${round}/close`, {
             method: 'POST',
             headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
@@ -163,7 +163,7 @@ async function savePoints(
 ): Promise<Record<string, string> | null> {
     let response: Response;
     try {
-        response = await fetch(`/tournament/${id}/points`, {
+        response = await fetch(`/tournament/admin/${id}/points`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
