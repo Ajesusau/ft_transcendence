@@ -108,6 +108,7 @@ public class UserService {
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 
 		return new UserMeResponse(
+				user.getId(),
 				user.getName(),
 				user.getUsername(),
 				user.getEmail(),
@@ -163,6 +164,7 @@ public class UserService {
 				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 
 		return new UserProfileResponse(
+				user.getId(),
 				user.getName(),
 				user.getUsername(),
 				resolveAvatarUrl(user)
@@ -294,6 +296,21 @@ public class UserService {
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(userId);
 		emailService.sendDeletionConfirmation(email, username);
+	}
+
+	public List<UserProfileResponse> getUsersByIds(List<Long> ids) {
+		return userRepository.findAllById(ids).stream()
+				.map(user -> new UserProfileResponse(user.getId(), user.getName(), user.getUsername(), resolveAvatarUrl(user)))
+				.toList();
+	}
+
+	public List<UserProfileResponse> searchByUsername(String username) {
+		if (username == null || username.isBlank()) {
+			return List.of();
+		}
+		return userRepository.findTop20ByUsernameContainingIgnoreCase(username.trim()).stream()
+				.map(user -> new UserProfileResponse(user.getId(), user.getName(), user.getUsername(), resolveAvatarUrl(user)))
+				.toList();
 	}
 
 	private AdminUserDataResponse toAdminUserDataResponse(User user) {
