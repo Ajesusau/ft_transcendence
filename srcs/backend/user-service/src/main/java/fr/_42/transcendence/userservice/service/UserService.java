@@ -2,6 +2,7 @@ package fr._42.transcendence.userservice.service;
 
 import fr._42.transcendence.userservice.dto.*;
 import fr._42.transcendence.userservice.entity.User;
+import fr._42.transcendence.userservice.entity.UserRole;
 import fr._42.transcendence.userservice.exception.*;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.http.MediaType;
@@ -234,6 +235,9 @@ public class UserService {
 			if (userId.equals(adminId)) {
 				throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
 			}
+			if (user.getRole() == UserRole.ADMIN && userRepository.countByRole(UserRole.ADMIN) <= 1) {
+				throw new ForbiddenOperationException("No puedes quitar permisos al último administrador. Asigna primero otro administrador.");
+			}
 			user.setRole(request.role());
 		}
 		userRepository.save(user);
@@ -245,6 +249,9 @@ public class UserService {
 				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		if (userId.equals(adminId)) {
 			throw new ForbiddenOperationException("No puedes eliminar tu usuario");
+		}
+		if (user.getRole() == UserRole.ADMIN && userRepository.countByRole(UserRole.ADMIN) <= 1) {
+			throw new ForbiddenOperationException("No puedes eliminar al último administrador. Asigna primero otro administrador.");
 		}
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(user.getId());
@@ -285,6 +292,10 @@ public class UserService {
 				.orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
 		if (!user.getUsername().equals(confirmation)) {
 			throw new InvalidCredentialsException("Confirmación inválida");
+		}
+
+		if(user.getRole() == UserRole.ADMIN && userRepository.countByRole(UserRole.ADMIN) <=1){
+			throw new ForbiddenOperationException("No puedes eliminar tu cuenta porque eres el último administrador. Asigna primero otro administrador.");
 		}
 
 		String email = user.getEmail();
