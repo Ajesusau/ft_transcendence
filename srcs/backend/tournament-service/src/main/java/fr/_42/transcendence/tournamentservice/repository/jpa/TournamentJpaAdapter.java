@@ -5,14 +5,12 @@ import fr._42.transcendence.tournamentservice.entity.Inscription;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
 import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-@Profile("!dev & !mock")
 public class TournamentJpaAdapter implements TournamentRepository {
 
     private final InscriptionRepository inscriptionRepository;
