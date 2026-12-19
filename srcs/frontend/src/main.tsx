@@ -10,6 +10,7 @@ import RegisterForm from "./pages/RegisterPage.tsx"
 import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
 import ChangePasswordPage from "./pages/ChangePasswordPage.tsx";
 import TWOFAPage from "./pages/TWOFAPage.tsx"
+import OauthCallbackPage from "./pages/OAuthCallbackPage.tsx"
 import HomePage from "./pages/HomePage.tsx"
 import TermsPage from "./pages/TermsPage.tsx";
 import PrivacyPage from "./pages/PrivacyPage.tsx";
@@ -28,6 +29,7 @@ createRoot(document.getElementById('root')!).render(
 					  <Route path="/" element={<LoginForm />} />
 					  <Route path="/register" element={<RegisterForm />} />
                       <Route path="/2fa" element={<TWOFAPage />} />
+					  <Route path="/oauth/callback" element={<OauthCallbackPage />} />
                       <Route path="/reset-password" element={<ResetPasswordPage />} />
 					  <Route path="/change-password" element={<ChangePasswordPage />} />
 					  <Route path="/terms" element={<TermsPage />} />

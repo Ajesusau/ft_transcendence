@@ -43,7 +43,7 @@ export default function PrivacyPage() {
                         <li><span className="text-white">Account data:</span> name, username, email address, and hashed password.</li>
                         <li><span className="text-white">Game data:</span> tournaments, scores, and statistics.</li>
                         <li><span className="text-white">Technical data:</span> authentication tokens stored in your browser session.</li>
-                        <li><span className="text-white">OAuth data:</span> if you sign in with Google, we receive your public profile email.</li>
+                        <li><span className="text-white">OAuth data:</span> if you sign in with 42, we receive your public profile email.</li>
                     </ul>
                 </section>
 
