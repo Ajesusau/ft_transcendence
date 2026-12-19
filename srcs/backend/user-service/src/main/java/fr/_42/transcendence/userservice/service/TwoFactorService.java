@@ -2,7 +2,9 @@ package fr._42.transcendence.userservice.service;
 
 import com.j256.twofactorauth.TimeBasedOneTimePasswordUtil;
 import fr._42.transcendence.userservice.entity.User;
+import fr._42.transcendence.userservice.exception.ForbiddenOperationException;
 import fr._42.transcendence.userservice.exception.InvalidCredentialsException;
+import fr._42.transcendence.userservice.exception.UserNotFoundException;
 import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -32,11 +34,13 @@ public class TwoFactorService {
     }
 
     public String fac2Generator(Long userId) {
-        String secret = TimeBasedOneTimePasswordUtil.generateBase32Secret();
-        String decryptedScret = encryptionService.textEncrypt(secret);
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
-        user.setTwoFactorSecret(decryptedScret);
+        if (user.isTwoFactorEnabled())
+            throw new ForbiddenOperationException("2FA ya esta activado");
+        String secret = TimeBasedOneTimePasswordUtil.generateBase32Secret();
+        String encryptedSecret = encryptionService.textEncrypt(secret);
+        user.setTwoFactorSecret(encryptedSecret);
         userRepository.save(user);
         return qrImageUri(user.getEmail(), secret);
     }
@@ -52,31 +56,39 @@ public class TwoFactorService {
     public void  fac2Enable (Long userId, int code){
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+        if (user.isTwoFactorEnabled())
+            throw new ForbiddenOperationException("2FA ya esta activado");
         if (user.getTwoFactorSecret() == null)
             throw new InvalidCredentialsException("2fa no generado");
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
-            boolean isValid = fac2Verify(secret, code);
-            if(!isValid)
-                throw new InvalidCredentialsException("2fa no valido");
-            else {
-                user.setTwoFactorEnabled(true);
-                userRepository.save(user);
-            }
+        boolean isValid = fac2Verify(secret, code);
+        if(!isValid)
+            throw new InvalidCredentialsException("2fa no valido");
+        user.setTwoFactorEnabled(true);
+        userRepository.save(user);
     }
 
     public void  fac2Disable (Long userId, int code) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+        if (!user.isTwoFactorEnabled())
+            throw new ForbiddenOperationException("2FA no esta activado");
         if (user.getTwoFactorSecret() == null)
             throw new InvalidCredentialsException("2fa no generado");
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
         boolean isValid = fac2Verify(secret, code);
         if (!isValid)
             throw new InvalidCredentialsException("2fa no valido");
-        else {
-            user.setTwoFactorEnabled(false);
-            user.setTwoFactorSecret(null);
-            userRepository.save(user);
-        }
+        user.setTwoFactorEnabled(false);
+        user.setTwoFactorSecret(null);
+        userRepository.save(user);
+    }
+
+    public void adminFac2Disable(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
+        user.setTwoFactorEnabled(false);
+        user.setTwoFactorSecret(null);
+        userRepository.save(user);
     }
 }

@@ -1,6 +1,7 @@
-import React, {useState, useEffect} from "react";
-import {useTranslation} from "react-i18next";
-import {useAuth} from "../hooks/useAuth.ts";
+import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "../hooks/useAuth.ts";
+import { QRCodeSVG } from "qrcode.react";
 
 type Enable2FAProps = {
     isOpen: boolean;
@@ -145,7 +146,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
                 className="p-4 m-2 flex flex-col items-center justify-center border-none rounded-lg bg-neutral-900/90"
             >
 
-                <h1 className="m-2 text-2xl text-center text-white font-bold text-shadow-blue-600 text-shadow-lg">
+                <h1 className="m-2 text-2xl text-center text-lime-600 font-bold">
                     {mode === 'enable' ? t('twoFA.enableTitle') : t('twoFA.disableTitle')}
                 </h1>
 
@@ -154,7 +155,11 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
                         <p className="m-2 text-center text-white text-l">
                             {t('twoFA.scanQR')}
                         </p>
-                        {qrUri && <img src={qrUri} alt="2FA QR code" className="mx-auto my-2" />}
+                        {qrUri && (
+                            <div className="bg-white p-2 rounded mx-auto my-2">
+                                <QRCodeSVG value={qrUri} size={200} />
+                            </div>
+                        )}
                     </>
                 )}
 

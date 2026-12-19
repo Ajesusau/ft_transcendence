@@ -2,6 +2,7 @@ import React,{ useState, useEffect, useRef, type RefObject } from 'react';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import type { User } from '../types/user';
 
 interface SettingsModalProps {
     isOpen: boolean;
@@ -9,15 +10,7 @@ interface SettingsModalProps {
     anchorRef: RefObject<HTMLButtonElement | null>;
 }
 
-type User = {
-    name: string;
-    username: string;
-    email: string;
-    avatarUrl: string;
-    twoFactor: boolean;
-};
-
-const BASE_AVATAR = "../../public/user_image.jpeg";
+const BASE_AVATAR = "/user_image.jpeg";
 
 function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     const { t } = useTranslation();
