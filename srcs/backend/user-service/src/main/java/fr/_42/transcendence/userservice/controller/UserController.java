@@ -26,11 +26,9 @@ class UserController {
     }
 
 	@GetMapping("/me")
-	public ResponseEntity<UserMeResponse> getUserData(Principal principal)
-	{
+	public ResponseEntity<UserMeResponse> getUserData(Principal principal)	{
 		Long userId = Long.parseLong(principal.getName());
-		UserMeResponse userData = userService.getUserData(userId);
-		return ResponseEntity.ok(userData);
+		return ResponseEntity.ok(userService.getUserData(userId));
 	}
 
 	@PostMapping("/avatar")
@@ -51,14 +49,12 @@ class UserController {
 	@PatchMapping("/me")
 	public ResponseEntity<UserMeResponse>    updateProfile(Principal principal, @Valid @RequestBody UserUpdateRequest request){
 		Long userId = Long.parseLong(principal.getName());
-		UserMeResponse userData = userService.updateUserData(userId, request);
-		return ResponseEntity.ok(userData);
+		return ResponseEntity.ok(userService.updateUserData(userId, request));
 	}
 
 	@GetMapping("/{id}")
 	public ResponseEntity<UserProfileResponse>	getUserProfile(@PathVariable Long id){
-		UserProfileResponse userData = userService.getUserProfile(id);
-		return ResponseEntity.ok(userData);
+		return ResponseEntity.ok(userService.getUserProfile(id));
 	}
 
 	@PatchMapping("/change-password")
@@ -98,5 +94,10 @@ class UserController {
 	@PostMapping("/batch")
 	public ResponseEntity<List<UserProfileResponse>> getUsersByIds(@RequestBody List<Long> ids) {
 		return ResponseEntity.ok(userService.getUsersByIds(ids));
+	}
+
+	@GetMapping("/search")
+	public ResponseEntity<List<UserProfileResponse>> searchUsers(@RequestParam String username) {
+		return ResponseEntity.ok(userService.searchByUsername(username));
 	}
 }
