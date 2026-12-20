@@ -167,6 +167,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                     next.delete(userId);
                     return next;
                 });
+                onFriendshipChanged();
             }
             catch (error) {
                 setRemoveErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));

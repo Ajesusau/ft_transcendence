@@ -123,7 +123,9 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
             if (!response.ok) {
                 throw new Error(t('friends.errors.removeError'));
             }
-            setFriends(currentFriends => currentFriends.filter(friend => friend.userId !== friendId));
+            const remainingFriends = friends.filter(friend => friend.userId !== friendId);
+            setFriends(remainingFriends);
+            friendsLoaded(remainingFriends.map(friend => friend.userId));
         }
         catch (error) {
             setRemoveErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));

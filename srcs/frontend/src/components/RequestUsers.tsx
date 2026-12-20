@@ -154,6 +154,8 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
                 if (!response.ok) {
                     throw new Error(t('friends.errors.sendError'));
                 }
+                setRequests(current => current.filter(request => request.id !== userId));
+                onFriendshipChanged();
             }
             catch (error) {
                 setDeclineErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
