@@ -815,8 +815,8 @@ useEffect(() => {
                                         ) : (
                                             <input
                                                 type="datetime-local"
-                                                value={editForm.inscriptionEventFinalTime}
-                                                onChange={(e) => setEditForm({ ...editForm, inscriptionEventFinalTime: e.target.value })}
+                                                value={editForm.inscriptionEventTime}
+                                                onChange={(e) => setEditForm({ ...editForm, inscriptionEventTime: e.target.value })}
                                                 className="border border-black rounded bg-white p-2 text-black"
                                             />
                                         )}
@@ -840,7 +840,7 @@ useEffect(() => {
                                                     onClick={handleInscrit}
                                                     type="button"
                                                     className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
-                                                    disabled={loadingInscrit || new Date(tournament.inscriptionFinalTime).getTime() <= Date.now() || tournament.cancelled}
+                                                    disabled={loadingInscrit || new Date(tournament.inscriptionFinalTime).getTime() <= Date.now() || tournament.cancelled || tournament.enrolled.length >= tournament.capacity}
                                                 >
                                                     Inscribirse
                                                 </button>
