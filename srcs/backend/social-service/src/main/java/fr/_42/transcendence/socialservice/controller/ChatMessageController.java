@@ -1,5 +1,6 @@
 package fr._42.transcendence.socialservice.controller;
 
+import fr._42.transcendence.socialservice.dto.ChatConversationResponse;
 import fr._42.transcendence.socialservice.dto.ChatMessageRequest;
 import fr._42.transcendence.socialservice.dto.ChatMessageResponse;
 import fr._42.transcendence.socialservice.service.ChatMessageService;
@@ -20,6 +21,12 @@ public class ChatMessageController {
 
     public ChatMessageController(ChatMessageService chatMessageService) {
         this.chatMessageService = chatMessageService;
+    }
+
+    @GetMapping("/conversations")
+    public ResponseEntity<List<ChatConversationResponse>> getConversations(Principal principal) {
+        Long userId = Long.parseLong(principal.getName());
+        return ResponseEntity.ok(chatMessageService.getConversations(userId));
     }
 
     @GetMapping("/messages/{otherId}")
