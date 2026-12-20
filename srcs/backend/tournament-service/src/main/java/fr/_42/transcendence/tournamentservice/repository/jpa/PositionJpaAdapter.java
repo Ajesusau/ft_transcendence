@@ -63,7 +63,6 @@ public class PositionJpaAdapter implements PositionRepository {
 
         List<PositionUpdate> updates = new ArrayList<>();
         List<PositionEntity> inserts = new ArrayList<>();
-        Set<Long> newIds = new HashSet<>();
 
         for (Position position : positions) {
             Optional<PositionEntity> existing = repository.findByTournamentAndUser(
@@ -74,13 +73,8 @@ public class PositionJpaAdapter implements PositionRepository {
             if (existing.isPresent()) {
                 updates.add(new PositionUpdate(existing.orElseThrow(), position));
             } else {
-                if (!newIds.add(position.id()) || repository.existsById(position.id())) {
-                    throw new IllegalArgumentException(
-                            "El ID de una posición nueva ya existe o está repetido en el lote: " + position.id()
-                    );
-                }
                 inserts.add(new PositionEntity(
-                        position.id(),
+                        null,
                         position.tournamentId(),
                         position.participantId().value(),
                         position.indexPlace(),

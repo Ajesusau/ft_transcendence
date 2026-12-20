@@ -34,6 +34,7 @@ public class TournamentPointsService {
         this.participantRepository = Objects.requireNonNull(participantRepository);
     }
 
+    @Transactional
     public TournamentDrawService.DrawOutcome drawAndInitialize(long tournamentId, Instant now, Random random) {
         TournamentDrawService.DrawOutcome outcome = drawService.drawIfReady(tournamentId, now, random);
         if (outcome == TournamentDrawService.DrawOutcome.GENERATED) {
@@ -57,7 +58,7 @@ public class TournamentPointsService {
         List<Position> positions = new ArrayList<>(participants.size());
         for (int index = 0; index < participants.size(); index++) {
             positions.add(new Position(
-                    tournamentId * 100 + index + 1,
+                    0,
                     tournamentId,
                     participants.get(index).id(),
                     index + 1,
