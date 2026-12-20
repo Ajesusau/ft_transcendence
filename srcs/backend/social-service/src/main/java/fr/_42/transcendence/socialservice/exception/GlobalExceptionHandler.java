@@ -10,6 +10,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.RestClientException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -82,6 +84,24 @@ class GlobalExceptionHandler {
 					"error", "USER_NOT_FOUND",
 					"message", ex.getMessage()
 					));
+	}
+
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException ex)
+	{
+		return ResponseEntity.badRequest().body(Map.of(
+				"error", "INVALID_PARAMETER",
+				"message", "Valor inválido para el parámetro: " + ex.getName()
+		));
+	}
+
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<Map<String, String>> handleDataIntegrity(DataIntegrityViolationException ex)
+	{
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+				"error", "DATA_CONFLICT",
+				"message", "La operación entra en conflicto con datos existentes"
+		));
 	}
 
 	@ExceptionHandler(RestClientException.class)
