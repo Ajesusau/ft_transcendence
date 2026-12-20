@@ -8,6 +8,7 @@ import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -26,11 +27,13 @@ public class UserService {
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final InternalUserDataClient internalUserDataClient;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService, InternalUserDataClient internalUserDataClient) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 	    this.emailService = emailService;
+	    this.internalUserDataClient = internalUserDataClient;
     }
 
 	public String saveImgAvatar(Long userId, MultipartFile file) {
@@ -248,6 +251,7 @@ public class UserService {
 		return adminGetUserData(userId);
 	}
 
+	@Transactional
 	public void adminDeleteUser(Long adminId, Long userId) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
@@ -259,6 +263,9 @@ public class UserService {
 		}
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(user.getId());
+		userRepository.flush();
+		internalUserDataClient.deleteSocialData(userId);
+		internalUserDataClient.deleteTournamentData(userId);
 	}
 
 	public void exportUserData(Long userId) {
@@ -279,17 +286,25 @@ public class UserService {
 			}
 		}
 
+		SocialUserDataExportResponse socialData = internalUserDataClient.exportSocialData(userId);
+		TournamentUserDataExportResponse tournamentData = internalUserDataClient.exportTournamentData(userId);
+
 		UserDataResponse data = new UserDataResponse(
 				user.getId(),
 				user.getName(),
 				user.getUsername(),
 				user.getEmail(),
 				user.isTwoFactorEnabled(),
-				user.getRole()
+				user.getRole(),
+				socialData.friendships(),
+				socialData.chatMessages(),
+				tournamentData.tournaments(),
+				tournamentData.positions()
 		);
 		emailService.sendDataExport(user.getEmail(), data, avatarBytes, avatarFilename);
 	}
 
+	@Transactional
 	public void deleteUser(Long userId, String confirmation){
 
 		User user = userRepository.findById(userId)
@@ -308,7 +323,13 @@ public class UserService {
 		exportUserData(user.getId());
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(userId);
-		emailService.sendDeletionConfirmation(email, username);
+		userRepository.flush();
+		internalUserDataClient.deleteSocialData(userId);
+		internalUserDataClient.deleteTournamentData(userId);
+		try {
+			emailService.sendDeletionConfirmation(email, username);
+		} catch (EmailSendException ignored) {
+		}
 	}
 
 	public List<UserProfileResponse> getUsersByIds(List<Long> ids) {

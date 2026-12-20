@@ -2,6 +2,7 @@ package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.dto.InscriptionDto;
 import fr._42.transcendence.tournamentservice.dto.InscriptionWebsocketEvent;
+import fr._42.transcendence.tournamentservice.dto.TournamentUserDataExportResponse;
 import fr._42.transcendence.tournamentservice.entity.Inscription;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
 import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
@@ -24,12 +25,13 @@ public class InternalUserDataService {
     }
 
     @Transactional(readOnly = true)
-    public List<InscriptionDto> exportUserData(Long userId) {
-        return inscriptionUsersRepository.findByUserId(userId)
+    public TournamentUserDataExportResponse exportUserData(Long userId) {
+        List<InscriptionDto> tournaments = inscriptionUsersRepository.findByUserId(userId)
                 .stream()
                 .map(InscriptionUsers::getTournament)
                 .map(this::mapToDto)
                 .toList();
+        return new TournamentUserDataExportResponse(tournaments, List.of());
     }
 
     @Transactional

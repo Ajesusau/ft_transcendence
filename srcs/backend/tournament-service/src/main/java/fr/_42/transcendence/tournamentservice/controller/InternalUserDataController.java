@@ -1,11 +1,9 @@
 package fr._42.transcendence.tournamentservice.controller;
 
-import fr._42.transcendence.tournamentservice.dto.InscriptionDto;
+import fr._42.transcendence.tournamentservice.dto.TournamentUserDataExportResponse;
 import fr._42.transcendence.tournamentservice.service.InternalUserDataService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/internal/users")
@@ -18,7 +16,7 @@ public class InternalUserDataController {
     }
 
     @GetMapping("/{userId}/export")
-    public ResponseEntity<List<InscriptionDto>> exportUserData(@PathVariable Long userId){
+    public ResponseEntity<TournamentUserDataExportResponse> exportUserData(@PathVariable Long userId){
         return ResponseEntity.ok(internalUserDataService.exportUserData(userId));
     }
 
