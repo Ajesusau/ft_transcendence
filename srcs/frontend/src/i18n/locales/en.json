@@ -110,20 +110,24 @@
     "new-text": "Provide all information related to the tournament",
     "description": "Description"
   },
-  "friendsPage": {
-    "empty": "You don't have any friends yet.",
-    "loadError": "Couldn't load your friends. Please try again.",
+  "friends": {
+    "yourFriends": "Your Friends",
+    "noFriends": "You don't have any friends yet",
     "remove": "Unfriend",
-    "removeError": "Couldn't remove this friend. Please try again.",
+    "yourRequests": "Your Requests",
+    "noRequests": "You don't have any friendship request yet",
     "searchUsers": "Find new friends",
     "searchPlaceholder": "Search by username",
-    "searchError": "Couldn't search users. Please try again.",
-    "noResults": "No users found.",
+    "noUsers": "No users found.",
     "add": "Add",
     "sending": "Sending...",
     "requestSent": "Request sent",
     "alreadyFriend": "Already friends",
-    "sendError": "Couldn't send the friend request. Please try again.",
-    "yourFriends": "Your friends"
+    "errors": {
+      "loadError": "Couldn't load your friends. Please try again",
+      "removeError": "Couldn't remove this friend. Please try again",
+      "searchError": "Couldn't search users. Please try again",
+      "sendError": "Couldn't send the friend request. Please try again"
+    }
   }
 }

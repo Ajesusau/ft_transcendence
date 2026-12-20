@@ -7,7 +7,7 @@ import type { UserProfile } from "../types/user.ts";
 const BASE_AVATAR = '/user_image.jpeg';
 
 type FriendsListProps = {
-    onFriendsLoaded: (ids: number[]) => void;
+    friendsLoaded: (ids: number[]) => void;
 };
 
 export default function FriendsList({ friendsLoaded }: FriendsListProps) {
@@ -53,7 +53,7 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
                         //throw new Error(errorData.message);
                         throw new Error('Unathorized, token invalid or expired.');
                     }
-                    throw new Error(t('friendsPage.loadError'));
+                    throw new Error(t('friends.errors.loadError'));
                 }
                 const ids: FriendId[] = await response.json();
                 const friendProfile = await fetch('/user/batch', {
@@ -101,7 +101,7 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
         finally {
             setIsLoading(false);
         }
-    }, [token, logout, t, convertImage]);
+    }, [token, logout, t, convertImage, friendsLoaded ]);
 
     useEffect(() => {
         loadFriends();
@@ -120,7 +120,7 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
                 },
             });
             if (!response.ok) {
-                throw new Error(t('friendsPage.removeError'));
+                throw new Error(t('friends.errors.removeError'));
             }
             setFriends(currentFriends => currentFriends.filter(friend => friend.userId !== friendId));
         }
@@ -135,8 +135,8 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
     return (
         <div className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
 
-            <h2 className="mb-3 text-center font-bold text-[#0059E4]">
-                {t('friendsPage.yourFriends')}
+            <h2 className="m-2 text-center font-bold text-[#0059E4]">
+                {t('common.friends')}
             </h2>
 
             {isLoading &&
@@ -146,24 +146,27 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
             }
 
             {errorMessage &&
-                <p role="alert" className="mb-3 text-center text-red-700">
+                <p role="alert" className="m-2 text-center text-red-700">
                     {errorMessage}
                 </p>
             }
 
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {!isLoading && !errorMessage && friends.length === 0 ? (
-                    <p className="text-center text-[#0059E4]">
-                        {t('friendsPage.empty')}
-                    </p>
-                ) : (
-                    friends.map(friend => (
+            {!isLoading && !errorMessage && friends.length === 0 ? (
+                <p className="text-center text-[#0059E4]">
+                    {t('friends.noFriends')}
+                </p>
+            ) : (
+
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+
+                    {friends.map(friend => (
                             <li
                                 key={friend.userId}
                                 className="flex items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-3">
 
                                 <img
                                     src={friend.avatarUrl}
+                                    alt=''
                                     className="h-14 w-14 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                 />
 
@@ -190,12 +193,11 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
                                         {removeErrorMessage}
                                     </p>
                                 }
-
                             </li>
                         )
-                    ))}
-            </ul>
-
+                    )}
+                </ul>
+            )}
         </div>
     )
 }

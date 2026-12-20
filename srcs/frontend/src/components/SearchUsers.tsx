@@ -5,12 +5,7 @@ import type { UserProfile } from "../types/user.ts";
 
 const BASE_AVATAR = '/user_image.jpeg';
 
-
-export default function SearchUsers({
-    friendIds,
-}: {
-    friendIds: ReadonlySet<number>;
-}) {
+export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<number>; }) {
     const { t } = useTranslation();
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState(true);
@@ -52,7 +47,7 @@ export default function SearchUsers({
                     headers: { Authorization: `Bearer ${token}` },
                 });
                 if (!response.ok) {
-                    throw new Error(t('friendsPage.searchError'));
+                    throw new Error(t('friends.errors.searchError'));
                 }
                 const users: UserProfile[] = await response.json();
                 const usersWithAvatars = await Promise.all(
@@ -98,7 +93,7 @@ export default function SearchUsers({
                     },
                 });
                 if (!response.ok) {
-                    throw new Error(t('friendsPage.sendError'));
+                    throw new Error(t('friends.errors.sendError'));
                 }
                 setAddFriends(previous => new Set(previous).add(userId));
             }
@@ -120,7 +115,7 @@ export default function SearchUsers({
         <div className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
 
             <label htmlFor="friend-search" className="mb-2 block font-bold text-[#0059E4]">
-                {t('friendsPage.searchUsers')}
+                {t('friends.searchUsers')}
             </label>
 
             <input
@@ -128,32 +123,38 @@ export default function SearchUsers({
                 type="search"
                 value={searchUsername}
                 onChange={event => setSearchUsername(event.target.value)}
-                placeholder={t('friendsPage.searchPlaceholder')}
+                placeholder={t('friends.searchPlaceholder')}
                 className="p-2 w-full rounded border border-[#0059E4] bg-white outline-none focus:ring-2 focus:ring-[#0059E4]"
             />
 
             {isLoading &&
-                <p className="mt-2 text-center text-[#0059E4]">{t('common.loading')}</p>
+                <p className="m-2 text-center text-[#0059E4]">{t('common.loading')}</p>
             }
 
             {errorMessage &&
-                <p role="alert" className="mt-2 text-center text-red-700">{errorMessage}</p>
+                <p role="alert" className="m-2 text-center text-red-700">{errorMessage}</p>
             }
 
             {!isLoading && !errorMessage && searchResults.length === 0 && (
-                <p className="mt-2 text-center text-[#0059E4]">{t('friendsPage.noResults')}</p>
+                <p className="m-2 text-center text-[#0059E4]">{t('friends.noUsers')}</p>
             )}
+
+            {addErrorMessage &&
+                <p role="alert" className="m-2 text-center text-red-700">{addErrorMessage}</p>
+            }
 
             {searchResults.length > 0 && (
                 <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
                     {searchResults.map(user => {
                         const isFriend = friendIds.has(user.id);
                         const requestSent = addFriends.has(user.id);
+
                         return (
                             <li key={user.id} className="flex items-center gap-3 rounded border border-[#0059E4]/50 bg-white p-2">
 
                                 <img
                                     src={user.avatarUrl}
+                                    alt=''
                                     className="h-10 w-10 shrink-0 rounded-full object-cover"
                                 />
 
@@ -173,15 +174,11 @@ export default function SearchUsers({
                                     className="shrink-0 rounded border border-[#0059E4] px-2 py-1 text-sm text-[#0059E4] hover:bg-blue-50 disabled:opacity-50"
                                 >
                                     {isAdding ? t('common.loading')
-                                        : isFriend ? t('friendsPage.alreadyFriend')
-                                            : requestSent ? t('friendsPage.requestSent')
-                                                : t('friendsPage.add')
+                                        : isFriend ? t('friends.alreadyFriend')
+                                            : requestSent ? t('friends.requestSent')
+                                                : t('friends.add')
                                     }
                                 </button>
-
-                                {addErrorMessage &&
-                                    <p role="alert" className="mt-2 text-center text-red-700">{addErrorMessage}</p>
-                                }
 
                             </li>
                         );

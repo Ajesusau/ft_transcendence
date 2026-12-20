@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
@@ -9,6 +9,11 @@ import SearchUsers from '../components/SearchUsers.tsx'
 function FriendsPage() {
     const { t } = useTranslation();
     const [friendIds, setFriendIds] = useState<Set<number>>(() => new Set());
+
+    const handleFriendsLoaded = useCallback(
+        (ids: number[]) => setFriendIds(new Set(ids)),
+        [],
+    );
 
     return (
         <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
@@ -24,7 +29,7 @@ function FriendsPage() {
                     <div className="p-2 grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto  lg:grid-cols-2 lg:overflow-hidden">
 
                         <FriendsList
-                            friendsLoaded={ids => setFriendIds(new Set(ids))}
+                            friendsLoaded={handleFriendsLoaded}
                         />
 
                         <div className="grid min-h-0 grid-cols-1 gap-4 lg:grid-rows-2">

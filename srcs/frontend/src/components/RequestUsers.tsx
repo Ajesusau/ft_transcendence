@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
-import type { Friend, FriendId } from "../types/friend.ts";
 import type { UserId, UserProfile } from "../types/user.ts";
 
 const BASE_AVATAR = '/user_image.jpeg';
@@ -102,15 +101,24 @@ export default function RequestUsers() {
     return (
         <div className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
 
+            <h2 className="m-2 text-center font-bold text-[#0059E4]">
+                {t('friends.yourRequests')}
+            </h2>
+
             {isLoading &&
-                <p className="mt-2 text-center text-[#0059E4]">{t('common.loading')}</p>
+                <p className="m-2 text-center text-[#0059E4]">{t('common.loading')}</p>
             }
 
             {errorMessage &&
                 <p role="alert" className="mt-2 text-center text-red-700">{errorMessage}</p>
             }
 
-            {requests.length > 0 && (
+            {!isLoading && !errorMessage && requests.length === 0 ? (
+                    <p className="text-center text-[#0059E4]">
+                        {t('friends.noRequests')}
+                    </p>
+            ) : (
+
                 <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
                     {requests.map(user => {
                         return (
@@ -118,6 +126,7 @@ export default function RequestUsers() {
 
                                 <img
                                     src={user.avatarUrl}
+                                    alt=''
                                     className="h-10 w-10 shrink-0 rounded-full object-cover"
                                 />
 
