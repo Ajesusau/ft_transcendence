@@ -51,7 +51,8 @@ interface ApiRanking {
 }
 
 interface ApiState {
-    status: string;
+    status: 'NOT_OPEN_YET' | 'OPEN' | 'FULL' | 'READY_FOR_DRAW' | 'CANCELLED' | 'STARTED';
+    registrationOpen: boolean;
 }
 
 interface TournamentView { //modelo interno
@@ -64,6 +65,8 @@ interface TournamentView { //modelo interno
     enrolled: string[];
     ranking: { id: string; points: number; pointsEntered: boolean, pointsRound: number | null; rank: number }[];
     bracket: TournamentRound[] | null;
+    status: ApiState['status'];
+    registrationOpen: boolean;
     cancelled: boolean;
     started: boolean;
     openRound: number | null;
@@ -74,36 +77,58 @@ interface PointsChange { //cambios de puntos que se envían
     points: number;
 }
 
+interface CloseRoundOutcome {
+    mensaje: string;
+    resolved: number[];
+    pending: Record<string, string>;
+}
+
+async function authenticatedFetch(
+    input: RequestInfo | URL,
+    init: RequestInit,
+    token: string | null,
+    logout: () => void,
+): Promise<Response> {
+    const headers = new Headers(init.headers);
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+
+    const response = await fetch(input, { ...init, headers });
+    if (response.status === 401) logout();
+    return response;
+}
+
 // Revisa si la petición fue correcta.
 async function closeRound(
     id: number,
     round: number,
     token: string | null,
-): Promise<boolean> {
-    try {
-        const response = await fetch(`/tournament/admin/${id}/rounds/${round}/close`, {
-            method: 'POST',
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        return response.ok;
-    } catch {
-        return false;
+    logout: () => void,
+): Promise<CloseRoundOutcome> {
+    const response = await authenticatedFetch(`/tournament/admin/${id}/rounds/${round}/close`, {
+        method: 'POST',
+    }, token, logout);
+    if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: unknown } | null;
+        throw new Error(
+            typeof body?.error === 'string'
+                ? body.error
+                : `No se pudo cerrar la fase (HTTP ${response.status}).`,
+        );
     }
+    return response.json() as Promise<CloseRoundOutcome>;
 }
 
 // endpoint: /tournament/inscription/join para unirse a un torneo
 async function joinTournament(
     id: number,
     token: string | null,
+    logout: () => void,
 ): Promise<{ ok: boolean; message?: string }> {
     try {
-        const response = await fetch(`/tournament/inscription/${id}/join`, {
+        const response = await authenticatedFetch(`/tournament/inscription/${id}/join`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-        });
+            headers: { 'Content-Type': 'application/json' },
+        }, token, logout);
         if (response.ok) return { ok: true };
         const body = await response.json().catch(() => null);
         return { ok: false, message: body?.message ?? 'No se pudo completar la inscripción.' };
@@ -116,27 +141,14 @@ async function joinTournament(
 async function leaveTournament(
     id: number,
     token: string | null,
+    logout: () => void,
 ): Promise<boolean> {
     try {
-        const response = await fetch(`/tournament/inscription/${id}/leave`, {
+        const response = await authenticatedFetch(`/tournament/inscription/${id}/leave`, {
             method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-        });
+            headers: { 'Content-Type': 'application/json' },
+        }, token, logout);
         return response.ok;
-    } catch {
-        return false;
-    }
-}
-
-// El rol viaja en el claim "role" del JWT; solo oculta botones, el backend es quien autoriza
-function isAdminToken(token: string | null): boolean {
-    if (!token) return false;
-    try {
-        const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-        return (JSON.parse(atob(payload)) as { role?: string }).role === 'ADMIN';
     } catch {
         return false;
     }
@@ -145,10 +157,8 @@ function isAdminToken(token: string | null): boolean {
 class TournamentNotFoundError extends Error {}
 
 //Lanza TournamentNotFoundError si recibe un 404 y un error normal para otros fallos.
-async function fetchJson<T>(url: string, token: string | null): Promise<T> {
-    const response = await fetch(url, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
+async function fetchJson<T>(url: string, token: string | null, logout: () => void): Promise<T> {
+    const response = await authenticatedFetch(url, {}, token, logout);
     if (response.status === 404) throw new TournamentNotFoundError();
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json() as Promise<T>;
@@ -160,17 +170,15 @@ async function savePoints(
     round: number,
     changes: PointsChange[],
     token: string | null,
+    logout: () => void,
 ): Promise<Record<string, string> | null> {
     let response: Response;
     try {
-        response = await fetch(`/tournament/admin/${id}/points`, {
+        response = await authenticatedFetch(`/tournament/admin/${id}/points`, {
             method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ round, points: changes }),
-        });
+        }, token, logout);
     } catch {
         return Object.fromEntries(changes.map((c) => [c.participantId, 'Error de conexión.']));
     }
@@ -219,13 +227,17 @@ function getActiveRoundParticipantIds(tournament: TournamentView, roundNumber: n
     );
 }
 
-async function loadTournament(id: number, token: string | null): Promise<TournamentView> {
+async function loadTournament(
+    id: number,
+    token: string | null,
+    logout: () => void,
+): Promise<TournamentView> {
     const base = `/tournament/${id}`;
     const [details, bracket, ranking, state] = await Promise.all([
-        fetchJson<ApiDetails>(base, token),
-        fetchJson<ApiBracket>(`${base}/bracket`, token),
-        fetchJson<ApiRanking>(`${base}/ranking`, token),
-        fetchJson<ApiState>(`${base}/state`, token),
+        fetchJson<ApiDetails>(base, token, logout),
+        fetchJson<ApiBracket>(`${base}/bracket`, token, logout),
+        fetchJson<ApiRanking>(`${base}/ranking`, token, logout),
+        fetchJson<ApiState>(`${base}/state`, token, logout),
     ]);
     const cancelled = state.status === 'CANCELLED';
 
@@ -257,8 +269,10 @@ async function loadTournament(id: number, token: string | null): Promise<Tournam
             ? []
             : ranking.entries.map((entry) => ({ id: entry.participantId, points: entry.points, pointsEntered: entry.pointsEntered, pointsRound: entry.pointsRound, rank: eliminationRanks.get(entry.participantId) ?? entry.rank })),
         bracket: !cancelled && rounds.length ? rounds : null,
+        status: state.status,
+        registrationOpen: state.registrationOpen,
         cancelled,
-        started: new Date(details.initTime).getTime() <= Date.now(),
+        started: state.status === 'STARTED',
         openRound,
     };
 }
@@ -472,26 +486,23 @@ const toLocalInput = (iso: string) => {
 const updateTournamentConfig = async (
         data: { id: number; name: string; description: string; inscriptionEventTime: string; initEventTime: string },
         token: string | null,
+        logout: () => void,
     ) => {
-        const res = await fetch(`/tournament/inscription/admin/${data.id}/change-config`, {
+        const res = await authenticatedFetch(`/tournament/inscription/admin/${data.id}/change-config`, {
             method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
-        });
+        }, token, logout);
         if (!res.ok) {
             const body = await res.json().catch(() => null);
             throw new Error(body?.message ?? 'No se pudo actualizar el torneo.');
         }
     };
 
-const deleteTournamentById = async (id: number, token: string | null) => {
-    const res = await fetch(`/tournament/inscription/admin/${id}/delete`, {
+const deleteTournamentById = async (id: number, token: string | null, logout: () => void) => {
+    const res = await authenticatedFetch(`/tournament/inscription/admin/${id}/delete`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-    });
+    }, token, logout);
     if (!res.ok) {
         throw new Error('No se pudo borrar el torneo.');
     }
@@ -499,7 +510,7 @@ const deleteTournamentById = async (id: number, token: string | null) => {
 
 export default function TournamentRankingPage() {
     const { id } = useParams();
-    const { token } = useAuth();
+    const { token, isAdmin, logout } = useAuth();
     const navigate = useNavigate();    
     const tournamentId = Number(id);
     const isValidId = Number.isInteger(tournamentId) && tournamentId > 0;
@@ -532,7 +543,7 @@ export default function TournamentRankingPage() {
         let loaded = false;
 
         const refresh = () => {
-            loadTournament(tournamentId, token)
+            loadTournament(tournamentId, token, logout)
                 .then((data) => {
                     if (cancelled) return;
                     loaded = true;
@@ -563,11 +574,10 @@ export default function TournamentRankingPage() {
             cancelled = true;
             window.clearInterval(timer);
         };
-    }, [tournamentId, isValidId, token, reloadTick]);
+    }, [tournamentId, isValidId, token, logout, reloadTick]);
 
     const visibleError = isValidId ? errorMessage : 'El identificador del torneo no es válido.';
 
-    const getToken = () => localStorage.getItem('token') ?? token;
     const activeParticipantIds = tournament && tournament.openRound !== null
         ? getActiveRoundParticipantIds(tournament, tournament.openRound)
         : new Set<string>();
@@ -593,9 +603,12 @@ export default function TournamentRankingPage() {
     };
 
     const loadTournamentConfig = async () => {
-        const res = await fetch(`/tournament/inscription/${tournamentId}/get`, {
-            headers: { Authorization: `Bearer ${getToken()}` },
-        });
+        const res = await authenticatedFetch(
+            `/tournament/inscription/${tournamentId}/get`,
+            {},
+            token,
+            logout,
+        );
         if (!res.ok) {
             alert('No se pudieron cargar los datos del torneo.');
             return;
@@ -624,7 +637,8 @@ export default function TournamentRankingPage() {
                     inscriptionEventTime: new Date(editForm.inscriptionEventTime).toISOString(),
                     initEventTime: new Date(editForm.initEventTime).toISOString(),
                 },
-                getToken(),
+                token,
+                logout,
             );
             setEditingTournament(false);
             setReloadTick((t) => t + 1);
@@ -636,7 +650,7 @@ export default function TournamentRankingPage() {
     const handleBorrar = async () => {
         if (!window.confirm('¿Seguro que quieres borrar este torneo? Esta acción no se puede deshacer.')) return;
         try {
-            await deleteTournamentById(tournamentId, getToken());
+            await deleteTournamentById(tournamentId, token, logout);
             navigate('/tournaments');
         } catch (error) {
             alert(error instanceof Error ? error.message : 'No se pudo borrar el torneo.');
@@ -681,7 +695,7 @@ export default function TournamentRankingPage() {
 
         setSaving(true);
         setRowErrors({});
-        const errors = await savePoints(tournamentId, editingRound, changes, getToken());
+        const errors = await savePoints(tournamentId, editingRound, changes, token, logout);
         setSaving(false);
 
         if (errors) {
@@ -698,10 +712,33 @@ export default function TournamentRankingPage() {
         if (!tournament || tournament.openRound === null || closing) 
             return;
         setClosing(true);
-        const result = await closeRound(tournamentId, tournament.openRound, getToken());
-        setClosing(false);
-        if (result) 
+        try {
+            const result = await closeRound(tournamentId, tournament.openRound, token, logout);
             setReloadTick((tick: number) => tick + 1);
+            const feedback = [`Partidos cerrados: ${result.resolved.length}.`];
+            const pendingCounts = new Map<string, number>();
+            Object.values(result.pending).forEach((status) => {
+                pendingCounts.set(status, (pendingCounts.get(status) ?? 0) + 1);
+            });
+            pendingCounts.forEach((count, status) => {
+                const message = status === 'TIE'
+                    ? 'Empate: ajusta los puntos para resolver el partido.'
+                    : status === 'POINTS_PENDING'
+                        ? 'Faltan puntos por introducir en uno o ambos participantes.'
+                        : `Partidos pendientes: ${status}.`;
+                feedback.push(`${count}: ${message}`);
+            });
+            window.alert(feedback.join('\n'));
+        } catch (error) {
+            const message = error instanceof TypeError
+                ? 'Error de conexión al cerrar la fase.'
+                : error instanceof Error
+                    ? error.message
+                    : 'No se pudo cerrar la fase.';
+            window.alert(message);
+        } finally {
+            setClosing(false);
+        }
     };
 
     // llama a joinTournament para inscribirse en el torneo, y actualiza el estado si salio bien.
@@ -709,7 +746,7 @@ const handleInscrit = async () => {
     if (!tournament || inscrit) 
         return;
     setLoadingInscrit(true);
-    const result = await joinTournament(tournamentId, getToken());
+    const result = await joinTournament(tournamentId, token, logout);
     if (result.ok) {
         setInscrit(true);
         setReloadTick((tick: number) => tick + 1);
@@ -723,7 +760,7 @@ const handleInscrit = async () => {
 const handleUnsubscribe = async () => {
     if (!tournament || !inscrit) return;
     setLoadingInscrit(true);
-    const ok = await leaveTournament(tournamentId, getToken());
+    const ok = await leaveTournament(tournamentId, token, logout);
     if (ok) {
         setInscrit(false);
         setReloadTick((tick) => tick + 1);
@@ -733,21 +770,15 @@ const handleUnsubscribe = async () => {
 
 // verifica si el usuario actual está inscrito en el torneo
 const checkInscrito = async (tournamentId: number) => {
-    const token = getToken();
     if (!token) return false;
-    const res = await fetch('/tournament/inscription/get-mine', {
-        headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await authenticatedFetch('/tournament/inscription/get-mine', {}, token, logout);
     if (!res.ok) return false;
     const mine: { id: number }[] = await res.json();
     return mine.some((t) => Number(t.id) === Number(tournamentId));
 };
 
 const getUsername = async (userId: number): Promise<string> => {
-    const token = getToken();
-    const res = await fetch(`/user/${userId}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
+    const res = await authenticatedFetch(`/user/${userId}`, {}, token, logout);
     if (!res.ok) return String(userId);
     const data: { username: string } = await res.json();
     return data.username;
@@ -763,7 +794,6 @@ useEffect(() => {
     });
 }, [tournament]);
 
-    const isAdmin = isAdminToken(getToken()); //controlador de botones
     const canEdit = !!tournament && !tournament.cancelled && tournament.openRound !== null && tournament.started; //controlador de botones
     const hasBracket = !!tournament?.bracket?.length;
     const rankingRows = hasBracket //usa el ranking real si hay cuadro. si no, lista a los inscritos con 0 puntos y sin puesto.
@@ -860,7 +890,7 @@ useEffect(() => {
                                                     onClick={handleInscrit}
                                                     type="button"
                                                     className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
-                                                    disabled={loadingInscrit || new Date(tournament.inscriptionFinalTime).getTime() <= Date.now() || tournament.cancelled || tournament.enrolled.length >= tournament.capacity}
+                                                    disabled={loadingInscrit || !tournament.registrationOpen || tournament.status === 'FULL' || tournament.cancelled || tournament.enrolled.length >= tournament.capacity}
                                                 >
                                                     Inscribirse
                                                 </button>
@@ -870,7 +900,7 @@ useEffect(() => {
                                                     onClick={handleUnsubscribe}
                                                     type="button"
                                                     className="cursor-pointer rounded-sm bg-red-600 p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-40"
-                                                    disabled={loadingInscrit || new Date(tournament.inscriptionFinalTime).getTime() <= Date.now() || tournament.cancelled}
+                                                    disabled={loadingInscrit || (!tournament.registrationOpen && tournament.status !== 'FULL') || tournament.cancelled}
                                                 >
                                                     Desuscribirse
                                                 </button>
