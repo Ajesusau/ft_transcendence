@@ -132,6 +132,36 @@ export default function RequestUsers() {
         }
     }
 
+    async function declineRequest(userId: number) {
+        setIsDeclining(true);
+        setDeclineErrorMessage('');
+
+        if (token) {
+            try {
+                const response = await fetch(`/social/friends/reject/${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    },
+                });
+                if (!response.ok) {
+                    throw new Error(t('friends.errors.sendError'));
+                }
+            }
+            catch (error) {
+                setDeclineErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
+            }
+            finally {
+                setIsDeclining(false);
+            }
+        }
+        else {
+            setIsDeclining(false);
+            logout();
+            throw new Error('Unathorized');
+        }
+    }
+
     return (
         <div className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
 
@@ -145,6 +175,14 @@ export default function RequestUsers() {
 
             {errorMessage &&
                 <p role="alert" className="mt-2 text-center text-red-700">{errorMessage}</p>
+            }
+
+            {acceptErrorMessage &&
+                <p role="alert" className="mt-2 text-center text-red-700">{acceptErrorMessage}</p>
+            }
+
+            {declineErrorMessage &&
+                <p role="alert" className="mt-2 text-center text-red-700">{declineErrorMessage}</p>
             }
 
             {!isLoading && !errorMessage && requests.length === 0 ? (
@@ -182,9 +220,14 @@ export default function RequestUsers() {
                                     {isAccepting ? t('common.loading') : t('friends.accept')}
                                 </button>
 
-                                {acceptErrorMessage &&
-                                    <p role="alert" className="mt-2 text-center text-red-700">{acceptErrorMessage}</p>
-                                }
+                                <button
+                                    type="button"
+                                    onClick={() => declineRequest(user.id)}
+                                    disabled={isDeclining}
+                                    className="shrink-0 rounded border border-[#0059E4] px-2 py-1 text-sm text-[#0059E4] hover:bg-blue-50 disabled:opacity-50"
+                                >
+                                    {isDeclining ? t('common.loading') : t('friends.decline')}
+                                </button>
 
                             </li>
                         );
