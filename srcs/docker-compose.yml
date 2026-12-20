@@ -96,12 +96,10 @@ services:
       - transcendence-net
     restart: always
     depends_on:
-      database:
-        condition: service_started
       vault:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     build:
       context: ./backend/websockets-service
       dockerfile: Dockerfile.dev
