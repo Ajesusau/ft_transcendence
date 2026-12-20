@@ -322,17 +322,32 @@ function getBracketConnectors(
     return paths;
 }
 
+function createEmptyBracket(capacity: number): TournamentRound[] {
+    const rounds: TournamentRound[] = [];
+
+    for (
+        let matchCount = capacity / 2, roundNumber = 1;
+        matchCount >= 1;
+        matchCount /= 2, roundNumber++
+    ) {
+        rounds.push({
+            name: `Ronda ${roundNumber}`,
+            matches: Array.from({ length: matchCount }, (_, index) => ({
+                id: `placeholder-${roundNumber}-${index + 1}`,
+                participant1Id: '',
+                participant2Id: '',
+            })),
+        });
+    }
+
+    return rounds;
+}
+
 //divide las rondas en mitad izq. y mitad dcha., con la final en medio, monta una regilla CSS con los partidos y un SGV encima para las lineas
 function TournamentBracket({ tournament, usernames }: { tournament: TournamentView; usernames: Record<number, string> }) {
-    const rounds = tournament.bracket;
+    const rounds = tournament.bracket ?? createEmptyBracket(tournament.capacity);
     const finalRound = rounds.at(-1);
-    if (!rounds || !finalRound) {
-    return (
-        <div className="grid min-h-48 place-items-center border border-black rounded bg-white p-4 text-center">
-            El cuadro se generará al cerrar la inscripción.
-        </div>
-    );
-}
+    if (!finalRound) return null;
 
     const roundsBeforeFinal = rounds.slice(0, -1);
     const leftRounds = roundsBeforeFinal.map((round) =>
@@ -882,14 +897,12 @@ useEffect(() => {
                                     </div>
                                 </div>
 
-                                {hasBracket && (
                                 <section className="tournament-bracket-panel flex min-w-0 flex-col p-4 min-[761px]:p-5" aria-label="Cuadro de eliminatorias">
                                     <h2 className="mb-3 font-bold text-[#0059E4] [font-size:1rem]">
                                         Cuadro de eliminatorias
                                     </h2>
                                     <TournamentBracket tournament={tournament} usernames={usernames} />
                                 </section>
-                                )}
                             </section>
 
                             <section className="ranking-panel m-3 border border-black rounded bg-white p-3 min-[761px]:m-4 min-[761px]:p-4">
