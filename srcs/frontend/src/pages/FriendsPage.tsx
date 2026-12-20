@@ -18,9 +18,9 @@ function FriendsPage() {
     return (
         <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
             <Header />
-            <main className="p-4 flex flex-1 min-h-0 items-center justify-center font-mono">
+            <main className="p-8 flex flex-1 min-h-0 items-strech justify-center font-mono">
 
-                <div className="p-2 m-2 w-full max-w-5xl max-h-full flex flex-col border-4 border-[#0059E4] rounded-lg bg-[#AFCEFA]">
+                <div className="p-4 w-full min-h-0 flex flex-1 flex-col border-4 border-[#0059E4] rounded-lg bg-[#AFCEFA]">
 
                     <h1 className="m-2 shrink-0 text-center text-[#0059E4] text-2xl md:text-4xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                         {t('common.friends')}

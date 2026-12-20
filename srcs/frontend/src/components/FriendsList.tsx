@@ -136,7 +136,7 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
         <div className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
 
             <h2 className="m-2 text-center font-bold text-[#0059E4]">
-                {t('common.friends')}
+                {t('friends.yourFriends')}
             </h2>
 
             {isLoading &&
