@@ -9,6 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.RestClientException;
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -66,11 +67,29 @@ class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(InvalidData.class)
-	public ResponseEntity<Map<String, String>>	handleTournamentAlreadyStartedException(RuntimeException ex)
+	public ResponseEntity<Map<String, String>> handleInvalidData(InvalidData ex)
 	{
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
-					"error","Tournament data error",
+					"error", "INVALID_DATA",
 					"message", ex.getMessage()
+					));
+	}
+
+	@ExceptionHandler(UserNotFoundException.class)
+	public ResponseEntity<Map<String, String>> handleUserNotFound(UserNotFoundException ex)
+	{
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+					"error", "USER_NOT_FOUND",
+					"message", ex.getMessage()
+					));
+	}
+
+	@ExceptionHandler(RestClientException.class)
+	public ResponseEntity<Map<String, String>> handleServiceUnavailable(RestClientException ex)
+	{
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+					"error", "SERVICE_UNAVAILABLE",
+					"message", "No se pudo verificar el usuario"
 					));
 	}
 

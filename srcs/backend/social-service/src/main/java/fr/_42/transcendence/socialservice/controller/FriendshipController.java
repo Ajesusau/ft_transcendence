@@ -20,9 +20,11 @@ public class FriendshipController {
     }
 
     @PostMapping("/request/{id}")
-    public ResponseEntity<Void> sendRequest(Principal principal, @PathVariable Long id) {
+    public ResponseEntity<Void> sendRequest(Principal principal,
+                                            @RequestHeader("Authorization") String authHeader,
+                                            @PathVariable Long id) {
         Long meId = Long.parseLong(principal.getName());
-        friendshipService.sendRequest(meId, id);
+        friendshipService.sendRequest(meId, id, authHeader);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 

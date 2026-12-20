@@ -16,8 +16,8 @@ import TermsPage from "./pages/TermsPage.tsx";
 import PrivacyPage from "./pages/PrivacyPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
 import TournamentsPage from "./pages/TournamentsPage.tsx";
+import FriendsPage from "./pages/FriendsPage.tsx";
 import { WebSocketProvider } from './context/WebSocketContext';
-import TournamentRankingPage from './pages/TournamentRankingPage.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -39,8 +39,8 @@ createRoot(document.getElementById('root')!).render(
 						  <Route path="/home" element={<HomePage />} />
 						  <Route path="/settings" element={<SettingsPage />} />
 						  <Route path="/tournaments" element={<TournamentsPage />} />
-						  <Route path="/tournament-ranking/:id" element={<TournamentRankingPage />} />
-						  </Route>
+						  <Route path="/friends" element={<FriendsPage />} />
+                      </Route>
 				  </Routes>
 			  </WebSocketProvider>
           </AuthProvider>

@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Size;
 public record InscriptionRequest(
 		@NotBlank @Size(max = 50)	String	name,
 		@NotBlank @Size(max = 250)	String	description,
+		@NotBlank @Size(max = 100)				String	location,
 		@NotNull @Future 			Instant	initEventTime,
 		@NotNull @Future			Instant	inscriptionEventTime
 		)

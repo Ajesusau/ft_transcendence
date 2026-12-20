@@ -6,6 +6,7 @@ public record InscriptionDto(
 		Long	id,
 		String	name,
 		String	description,
+		String	location,
 		Instant	inscriptionEventTime,
 		Instant	initEventTime,
 		int		capacity,
