@@ -16,7 +16,6 @@ import fr._42.transcendence.tournamentservice.dto.UpdateInscriptionRequest;
 import fr._42.transcendence.tournamentservice.entity.Inscription;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
 import fr._42.transcendence.tournamentservice.exception.CapacityIsFullException;
-import fr._42.transcendence.tournamentservice.exception.InscriptionAlreadyStartedException;
 import fr._42.transcendence.tournamentservice.exception.InscriptionClosedException;
 import fr._42.transcendence.tournamentservice.exception.InscriptionNotFoundException;
 import fr._42.transcendence.tournamentservice.exception.InvalidData;
@@ -98,7 +97,7 @@ public class InscriptionService {
 		Inscription tour = tournamentRepository.findById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
 
 		if (Instant.now().isAfter(tour.getInscriptionEventFinalTime()))
-			throw new InscriptionAlreadyStartedException("Tournament is closed");
+			throw new InscriptionClosedException("Cannot leave tournament: inscription is closed");
 
 		InscriptionUsers participant = tournamentUsersRepository
 			.findByTournamentIdAndUserId(id, userId)
@@ -153,8 +152,8 @@ public class InscriptionService {
 		Inscription	tour = tournamentRepository.findById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
 		
 		if (Instant.now().isAfter(tour.getInscriptionEventFinalTime()))
-			throw new InscriptionAlreadyStartedException("Tournament in progress");
-		
+			throw new InscriptionClosedException("Cannot modify tournament: inscription is closed");
+	
 		tour.setName(data.name());
 		tour.setDescription(data.description());
 		tour.setLocation(data.location());
