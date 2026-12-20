@@ -3,6 +3,8 @@ import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
+import FriendsList from '../components/FriendsList.tsx'
+import SearchUsers from '../components/SearchUsers.tsx'
 import type { User } from '../types/user';
 import type { UserId } from '../types/user';
 import type { UserProfile } from '../types/user';
@@ -18,16 +20,16 @@ function FriendsPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState('');
 
-    const [requestFriends, setRequestFriends] = useState<Set<number>>(() => new Set());
+    const [addFriends, setAddFriends] = useState<Set<number>>(() => new Set());
     const [addErrorMessage, setAddErrorMessage] = useState('');
 
-    const [removeErrorMessage, setRemoveErrorMessage] = useState('');
-
+    
     const [searchUsername, setSearchUsername] = useState('');
     const [searchResults, setSearchResults] = useState<UserProfile[]>([]);
     const [searchErrorMessage, setSearchErrorMessage] = useState('');
 
-    //const avatarUrls: string[] = [];
+    const [equests, setRequests] = useState<Friend[]>([]);
+    const [requestsError, setRequestsError] = useState('');
 
     async function convertImage(imageUrl: string): Promise<string> {
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
@@ -43,78 +45,70 @@ function FriendsPage() {
         return URL.createObjectURL(blob);
     }
 
-    const loadFriends = useCallback(async () => {
+    const loadRequests = useCallback(async () => {
+        if (!token) {
+            setIsLoading(false);
+            return;
+        }
+
         setIsLoading(true);
-        setErrorMessage('');
+        setRequestsError('');
 
         try {
-            if (token) {
-                const response = await fetch('/social/friends/list', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                    },
-                });
-                if (!response.ok) {
-                    setIsLoading(false);
-                    //const errorData = await response.json();
-                    if (response.status == 401) {
-                        logout();
-                        //throw new Error(errorData.message);
-                        throw new Error('Unathorized, token invalid or expired.');
+            const response = await fetch('/social/friends/requests', {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+            });
+            if (!response.ok) {
+                throw new Error('No se pudieron cargar las solicitudes');
+            }
+            const ids: FriendId[] = await response.json();
+            if (ids.length === 0) {
+                setRequests([]);
+                return;
+            }
+            const profilesResponse = await fetch('/user/batch', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(ids.map(request => request.userId)),
+            });
+            if (!profilesResponse.ok) {
+                throw new Error('No se pudieron cargar los perfiles');
+            }
+            const profiles: UserProfile[] = await profilesResponse.json();
+            const requests = await Promise.all(profiles.map(async profile => {
+                let avatarUrl = BASE_AVATAR;
+                if (profile.avatarUrl) {
+                    try {
+                        avatarUrl = await convertImage(profile.avatarUrl);
+                    } catch {
+                        avatarUrl = BASE_AVATAR;
                     }
-                    throw new Error(t('friendsPage.loadError'));
                 }
-                const ids: FriendId[] = await response.json();
-                const friendProfile = await fetch('/user/batch', {
-                    method: 'POST',
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(ids.map(friend => friend.userId)),
-                });
-                if (!friendProfile.ok) {
-                    const details = await friendProfile.text();
-                    throw new Error(`/user/batch: HTTP ${friendProfile.status} — ${details}`);
-                }
-                const profiles: UserProfile[] = await friendProfile.json();
-                if (!Array.isArray(profiles)) {
-                    throw new Error('/user/batch no devolvió una lista de perfiles');
-                }
-                const friendsWithAvatars = await Promise.all(
-                    profiles.map(async ({ id, name, username, avatarUrl }) => {
-                        let image = BASE_AVATAR;
-                        if (avatarUrl) {
-                            try {
-                                image = await convertImage(avatarUrl);
-                            }
-                            catch {
-                                image = BASE_AVATAR;
-                            }
-                        }
-                        return { userId: id, name, username, avatarUrl: image };
-                    }),
-                );
-                setFriends(friendsWithAvatars);
-            }
-            else {
-                setIsLoading(false);
-                logout();
-                throw new Error('Unathorized');
-            }
+                return {
+                    userId: profile.id,
+                    name: profile.name,
+                    username: profile.username,
+                    avatarUrl,
+                };
+            }));
+            setRequests(requests);
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
+            setRequestsError(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
         }
-    }, [token]);
+    }, [token, t, convertImage]);
 
     useEffect(() => {
-        loadFriends();
-    }, [loadFriends]);
+        loadRequests();
+    }, [loadRequests]);
 
     async function addFriend(userId: number) {
         if (!token) return;
@@ -131,7 +125,7 @@ function FriendsPage() {
             if (!response.ok) {
                 throw new Error(t('friendsPage.sendError'));
             }
-            setRequestFriends(previous => new Set(previous).add(userId));
+            setAddFriends(previous => new Set(previous).add(userId));
         }
         catch (error) {
             setAddErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
@@ -141,30 +135,7 @@ function FriendsPage() {
         }
     }
 
-    async function removeFriend(friendId: number) {
-        if (!token) return;
-        setIsLoading(true);
-        setRemoveErrorMessage('');
 
-        try {
-            const response = await fetch(`/social/friends/${friendId}`, {
-                method: 'DELETE',
-                headers: {
-                    Authorization: `Bearer ${token}`
-                },
-            });
-            if (!response.ok) {
-                throw new Error(t('friendsPage.removeError'));
-            }
-            setFriends(currentFriends => currentFriends.filter(friend => friend.userId !== friendId));
-        }
-        catch (error) {
-            setRemoveErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
-        }
-        finally {
-            setIsLoading(false);
-        }
-    }
 
     useEffect(() => {
         if (!token) {
@@ -215,7 +186,7 @@ function FriendsPage() {
         return () => {
             window.clearTimeout(timeoutId);
         };
-    }, [searchUsername, token, t]);
+    }, [searchUsername, token, t, convertImage]);
 
 
 
@@ -230,135 +201,87 @@ function FriendsPage() {
                         {t('common.friends')}
                     </h1>
 
-                    <div className="min-h-0 flex-1 overflow-y-auto p-2">
+                    <div className="p-2 grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto  lg:grid-cols-2 lg:overflow-hidden">
 
 {/*FRIENDS LIST*/}
-                        <div >
+                        <FriendsList />
 
-                            <h2 className="mb-3 text-center font-bold text-[#0059E4]">
-                                {t('friendsPage.yourFriends')}
-                            </h2>
+{/*FRIENDS REQUESTS*/}
 
-                            {isLoading &&
-                                <p className="text-center text-[#0059E4]">
-                                    {t('common.loading')}
-                                </p>
-                            }
-
-                            {errorMessage &&
-                                <p role="alert" className="mb-3 text-center text-red-700">
-                                    {errorMessage}
-                                </p>
-                            }
-
-                            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {!isLoading && !errorMessage && friends.length === 0 ? (
-                                <p className="text-center text-[#0059E4]">
-                                    {t('friendsPage.empty')}
-                                </p>
-                            ) : (
-                                friends.map(friend => (
-                                    <li
-                                        key={friend.userId}
-                                        className="flex items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-3">
-
-                                        <img
-                                            src={friend.avatarUrl}
-                                            className="h-14 w-14 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
-                                        />
-
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate font-bold text-[#0059E4]">
-                                                {friend.name}
-                                            </p>
-                                            <p className="truncate text-sm text-slate-700">
-                                                @{friend.username}
-                                            </p>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            onClick={() => removeFriend(friend.userId)}
-                                            disabled={isLoading}
-                                            className="shrink-0 rounded border border-red-600 px-2 py-1 text-sm text-red-700 hover:bg-red-100 disabled:opacity-50"
-                                        >
-                                            t('friendsPage.remove')
-                                        </button>
-                                    </li>
-                                )
-                            ))}
-                            </ul>
-
-                        </div>
+                        <div className="grid min-h-0 grid-cols-1 gap-4 lg:grid-rows-2">
+                            <section className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
+                                {/* Aquí van las solicitudes recibidas */}
+                            </section>
 
 {/*SEARCH FRIENDS*/}
 
-                        <div className="m-2 rounded-lg border-1 border-[#0059E4] bg-white/70 p-3">
+                            <div className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
 
-                            <label htmlFor="friend-search" className="mb-2 block font-bold text-[#0059E4]">
-                                {t('friendsPage.searchUsers')}
-                            </label>
+                                <label htmlFor="friend-search" className="mb-2 block font-bold text-[#0059E4]">
+                                    {t('friendsPage.searchUsers')}
+                                </label>
 
-                            <input
-                                id="friend-search"
-                                type="search"
-                                value={searchUsername}
-                                onChange={event => setSearchUsername(event.target.value)}
-                                placeholder={t('friendsPage.searchPlaceholder')}
-                                className="p-2 w-full rounded border border-[#0059E4] bg-white outline-none focus:ring-2 focus:ring-[#0059E4]"
-                            />
+                                <input
+                                    id="friend-search"
+                                    type="search"
+                                    value={searchUsername}
+                                    onChange={event => setSearchUsername(event.target.value)}
+                                    placeholder={t('friendsPage.searchPlaceholder')}
+                                    className="p-2 w-full rounded border border-[#0059E4] bg-white outline-none focus:ring-2 focus:ring-[#0059E4]"
+                                />
 
-                            {isLoading &&
-                                <p className="mt-2 text-center text-[#0059E4]">{t('common.loading')}</p>
-                            }
+                                {isLoading &&
+                                    <p className="mt-2 text-center text-[#0059E4]">{t('common.loading')}</p>
+                                }
 
-                            {searchErrorMessage &&
-                                <p role="alert" className="mt-2 text-center text-red-700">{searchErrorMessage}</p>
-                            }
+                                {searchErrorMessage &&
+                                    <p role="alert" className="mt-2 text-center text-red-700">{searchErrorMessage}</p>
+                                }
 
-                            {!isLoading && !searchErrorMessage && searchResults.length === 0 && (
-                                <p className="mt-2 text-center text-[#0059E4]">{t('friendsPage.noResults')}</p>
-                            )}
+                                {!isLoading && !searchErrorMessage && searchResults.length === 0 && (
+                                    <p className="mt-2 text-center text-[#0059E4]">{t('friendsPage.noResults')}</p>
+                                )}
 
-                            {searchResults.length > 0 && (
-                                <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
-                                    {searchResults.map(user => {
-                                        const isFriend = friends.some(friend => friend.userId === user.id);
-                                        const requestSent = requestFriends.has(user.id);
-                                        return (
-                                            <li key={user.id} className="flex items-center gap-3 rounded border border-[#0059E4]/50 bg-white p-2">
+                                {searchResults.length > 0 && (
+                                    <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+                                        {searchResults.map(user => {
+                                            const isFriend = friends.some(friend => friend.userId === user.id);
+                                            const requestSent = addFriends.has(user.id);
+                                            return (
+                                                <li key={user.id} className="flex items-center gap-3 rounded border border-[#0059E4]/50 bg-white p-2">
 
-                                                <img
-                                                    src={user.avatarUrl}
-                                                    className="h-10 w-10 shrink-0 rounded-full object-cover"
-                                                />
+                                                    <img
+                                                        src={user.avatarUrl}
+                                                        className="h-10 w-10 shrink-0 rounded-full object-cover"
+                                                    />
 
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="truncate font-bold text-[#0059E4]">
-                                                        {user.name}
-                                                    </p>
-                                                    <p className="truncate text-sm text-slate-700">
-                                                        @{user.username}
-                                                    </p>
-                                                </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="truncate font-bold text-[#0059E4]">
+                                                            {user.name}
+                                                        </p>
+                                                        <p className="truncate text-sm text-slate-700">
+                                                            @{user.username}
+                                                        </p>
+                                                    </div>
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() => addFriend(user.id)}
-                                                    disabled={isLoading || isFriend || requestSent}
-                                                    className="shrink-0 rounded border border-[#0059E4] px-2 py-1 text-sm text-[#0059E4] hover:bg-blue-50 disabled:opacity-50"
-                                                >
-                                                    {isFriend
-                                                            ? t('friendsPage.alreadyFriend')
-                                                        : requestSent
-                                                            ? t('friendsPage.requestSent')
-                                                            : t('friendsPage.add')}
-                                                </button>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            )}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => addFriend(user.id)}
+                                                        disabled={isLoading || isFriend || requestSent}
+                                                        className="shrink-0 rounded border border-[#0059E4] px-2 py-1 text-sm text-[#0059E4] hover:bg-blue-50 disabled:opacity-50"
+                                                    >
+                                                        {isFriend
+                                                                ? t('friendsPage.alreadyFriend')
+                                                            : requestSent
+                                                                ? t('friendsPage.requestSent')
+                                                                : t('friendsPage.add')}
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
