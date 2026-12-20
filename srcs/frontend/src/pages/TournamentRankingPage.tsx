@@ -1002,7 +1002,7 @@ useEffect(() => {
                                                     <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem] text-center font-semibold">
                                                         {hasBracket ? entry.rank : '-'}
                                                     </td>
-                                                    <td className="border-b border-black px-3 py-[0.6rem]">{usernames[entry.id] ?? entry.id}</td>
+                                                    <td className="border-b border-black px-3 py-[0.6rem]">{usernames[Number(entry.id)] ?? entry.id}</td>
                                                     <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem]">
                                                       {editing && isAdmin && canEdit && activeParticipantIds.has(entry.id) ? (
                                                             <>
