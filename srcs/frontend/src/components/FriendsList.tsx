@@ -1,21 +1,26 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
-import type {Friend, FriendId} from "../types/friend.ts";
-import type {UserProfile} from "../types/user.ts";
+import type { Friend, FriendId } from "../types/friend.ts";
+import type { UserProfile } from "../types/user.ts";
 
 const BASE_AVATAR = '/user_image.jpeg';
 
-export default function FriendsList() {
+type FriendsListProps = {
+    onFriendsLoaded: (ids: number[]) => void;
+};
+
+export default function FriendsList({ friendsLoaded }: FriendsListProps) {
     const { t } = useTranslation();
     const { token, logout } = useAuth();
     const [friends, setFriends] = useState<Friend[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [isRemoving, setIsRemoving] = useState(true);
+    const [isRemoving, setIsRemoving] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [removeErrorMessage, setRemoveErrorMessage] = useState('');
 
-    async function convertImage(imageUrl: string): Promise<string> {
+    const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
+        if (!token) throw new Error('No hay sesión activa');
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: {
@@ -25,9 +30,8 @@ export default function FriendsList() {
         if (!response.ok) {
             throw new Error('Failed to load avatar');
         }
-        const blob = await response.blob();
-        return URL.createObjectURL(blob);
-    }
+        return URL.createObjectURL(await response.blob());
+    }, [token]);
 
     const loadFriends = useCallback(async () => {
         setIsLoading(true);
@@ -83,6 +87,7 @@ export default function FriendsList() {
                     }),
                 );
                 setFriends(friendsWithAvatars);
+                friendsLoaded(friendsWithAvatars.map(friend => friend.userId));
             }
             else {
                 setIsLoading(false);
@@ -96,7 +101,7 @@ export default function FriendsList() {
         finally {
             setIsLoading(false);
         }
-    }, [token, t, convertImage];
+    }, [token, logout, t, convertImage]);
 
     useEffect(() => {
         loadFriends();

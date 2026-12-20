@@ -1,24 +1,28 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
-import type { Friend, FriendId } from "../types/friend.ts";
 import type { UserProfile } from "../types/user.ts";
 
 const BASE_AVATAR = '/user_image.jpeg';
 
-export default function SearchUsers() {
+
+export default function SearchUsers({
+    friendIds,
+}: {
+    friendIds: ReadonlySet<number>;
+}) {
     const { t } = useTranslation();
     const { token, logout } = useAuth();
-    const [friends, setFriends] = useState<Friend[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [isAdding, setIsAdding] = useState(true);
+    const [isAdding, setIsAdding] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [addErrorMessage, setAddErrorMessage] = useState('');
     const [searchResults, setSearchResults] = useState<UserProfile[]>([]);
     const [searchUsername, setSearchUsername] = useState('');
     const [addFriends, setAddFriends] = useState<Set<number>>(() => new Set());
 
-    async function convertImage(imageUrl: string): Promise<string> {
+    const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
+        if (!token) throw new Error('No hay sesión activa');
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: {
@@ -28,9 +32,8 @@ export default function SearchUsers() {
         if (!response.ok) {
             throw new Error('Failed to load avatar');
         }
-        const blob = await response.blob();
-        return URL.createObjectURL(blob);
-    }
+        return URL.createObjectURL(await response.blob());
+    }, [token]);
 
     useEffect(() => {
         if (!token) {
@@ -144,7 +147,7 @@ export default function SearchUsers() {
             {searchResults.length > 0 && (
                 <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
                     {searchResults.map(user => {
-                        const isFriend = friends.some(friend => friend.userId === user.id);
+                        const isFriend = friendIds.has(user.id);
                         const requestSent = addFriends.has(user.id);
                         return (
                             <li key={user.id} className="flex items-center gap-3 rounded border border-[#0059E4]/50 bg-white p-2">
@@ -169,14 +172,10 @@ export default function SearchUsers() {
                                     disabled={isLoading || isFriend || requestSent}
                                     className="shrink-0 rounded border border-[#0059E4] px-2 py-1 text-sm text-[#0059E4] hover:bg-blue-50 disabled:opacity-50"
                                 >
-                                    {isAdding
-                                        ? t('common.loading')
-                                        : {isFriend
-                                            ? t('friendsPage.alreadyFriend')
-                                            : requestSent
-                                                ? t('friendsPage.requestSent')
+                                    {isAdding ? t('common.loading')
+                                        : isFriend ? t('friendsPage.alreadyFriend')
+                                            : requestSent ? t('friendsPage.requestSent')
                                                 : t('friendsPage.add')
-                                        }
                                     }
                                 </button>
 
