@@ -667,6 +667,12 @@ export default function TournamentRankingPage() {
             setRowErrors({});
             return;
         }
+        const openRoundMatches = tournament.bracket?.find((round) => round.name === `Ronda ${tournament.openRound}`)?.matches ?? [];
+        const playing = new Set(
+            openRoundMatches
+                .filter((match) => !match.winnerId)
+                .flatMap((match) => [match.participant1Id, match.participant2Id]),
+        );
 
         const activeRoundParticipantIds = getActiveRoundParticipantIds(tournament, editingRound);
         const invalid: Record<string, string> = {};
@@ -674,7 +680,7 @@ export default function TournamentRankingPage() {
         for (const entry of tournament.ranking) {
             if (!activeRoundParticipantIds.has(entry.id)) continue;
             const raw = drafts[entry.id];
-            if (raw === undefined) continue;
+            if (raw === undefined || !playing.has(entry.id))  continue;
             const value = Number(raw);
             if (raw.trim() === '' || !Number.isInteger(value) || value < 0) {
                 invalid[entry.id] = 'Introduce un número entero mayor o igual que 0.';
