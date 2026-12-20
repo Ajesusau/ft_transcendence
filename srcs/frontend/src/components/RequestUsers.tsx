@@ -5,7 +5,12 @@ import type { UserId, UserProfile } from "../types/user.ts";
 
 const BASE_AVATAR = '/user_image.jpeg';
 
-export default function RequestUsers() {
+type RequestUsersProps = {
+    refreshVersion: number;
+    onFriendshipChanged: () => void;
+};
+
+export default function RequestUsers({ refreshVersion, onFriendshipChanged }: RequestUsersProps) {
     const {t} = useTranslation();
     const {token, logout} = useAuth();
     const [isLoading, setIsLoading] = useState(true);
@@ -100,7 +105,7 @@ export default function RequestUsers() {
 
     useEffect(() => {
         loadRequests();
-    }, [loadRequests]);
+    }, [loadRequests, refreshVersion]);
 
     async function acceptRequest(userId: number) {
         setIsAccepting(true);
@@ -117,6 +122,8 @@ export default function RequestUsers() {
                 if (!response.ok) {
                     throw new Error(t('friends.errors.sendError'));
                 }
+                setRequests(current => current.filter(request => request.id !== userId));
+                onFriendshipChanged();
             }
             catch (error) {
                 setAcceptErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));

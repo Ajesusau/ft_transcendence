@@ -5,7 +5,13 @@ import type { UserProfile } from "../types/user.ts";
 
 const BASE_AVATAR = '/user_image.jpeg';
 
-export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<number>; }) {
+type SearchUsersProps = {
+    friendIds: ReadonlySet<number>;
+    refreshVersion: number;
+    onFriendshipChanged: () => void;
+};
+
+export default function SearchUsers({ friendIds, refreshVersion, onFriendshipChanged }: SearchUsersProps) {
     const { t } = useTranslation();
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState(true);
@@ -107,7 +113,7 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
             }
         }
         loadSentRequests();
-    }, [token, t]);
+    }, [token, t, refreshVersion]);
 
     async function addFriend(userId: number) {
         setIsAdding(true);
@@ -125,6 +131,7 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
                     throw new Error(t('friends.errors.sendError'));
                 }
                 setAddFriends(previous => new Set(previous).add(userId));
+                onFriendshipChanged();
             }
             catch (error) {
                 setAddErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));

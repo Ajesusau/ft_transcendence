@@ -7,10 +7,11 @@ import type { UserProfile } from "../types/user.ts";
 const BASE_AVATAR = '/user_image.jpeg';
 
 type FriendsListProps = {
+    refreshVersion: number;
     friendsLoaded: (ids: number[]) => void;
 };
 
-export default function FriendsList({ friendsLoaded }: FriendsListProps) {
+export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsListProps) {
     const { t } = useTranslation();
     const { token, logout } = useAuth();
     const [friends, setFriends] = useState<Friend[]>([]);
@@ -105,7 +106,7 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
 
     useEffect(() => {
         loadFriends();
-    }, [loadFriends]);
+    }, [loadFriends, refreshVersion]);
 
     async function removeFriend(friendId: number) {
         if (!token) return;

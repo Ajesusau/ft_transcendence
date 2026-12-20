@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
@@ -8,12 +8,24 @@ import SearchUsers from '../components/SearchUsers.tsx'
 
 function FriendsPage() {
     const { t } = useTranslation();
-    const [friendIds, setFriendIds] = useState<Set<number>>(() => new Set());
 
+    const [refreshVersion, setRefreshVersion] = useState(0);
+
+    const refreshFriendshipData = useCallback(
+       () => setRefreshVersion(version => version + 1),
+       [],
+    );
+
+    const [friendIds, setFriendIds] = useState<Set<number>>(() => new Set());
     const handleFriendsLoaded = useCallback(
         (ids: number[]) => setFriendIds(new Set(ids)),
         [],
     );
+
+    useEffect(() => {
+        const intervalId = window.setInterval(refreshFriendshipData, 10_000);
+        return () => window.clearInterval(intervalId);
+    }, [refreshFriendshipData]);
 
     return (
         <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
@@ -29,12 +41,20 @@ function FriendsPage() {
                     <div className="p-2 grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto  lg:grid-cols-2 lg:overflow-hidden">
 
                         <FriendsList
+                            refreshVersion={refreshVersion}
                             friendsLoaded={handleFriendsLoaded}
                         />
 
                         <div className="grid min-h-0 grid-cols-1 gap-4 lg:grid-rows-2">
-                            <RequestUsers />
-                            <SearchUsers friendIds={friendIds} />
+                            <RequestUsers
+                                refreshVersion={refreshVersion}
+                                onFriendshipChanged={refreshFriendshipData}
+                            />
+                            <SearchUsers
+                                friendIds={friendIds}
+                                refreshVersion={refreshVersion}
+                                onFriendshipChanged={refreshFriendshipData}
+                            />
                         </div>
                     </div>
                 </div>
