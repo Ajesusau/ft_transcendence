@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
 import SettingsDropdown from "./SettingsDropdown.tsx";
 import Language from "./Language.tsx";
@@ -10,6 +11,7 @@ import { FaUserFriends } from "react-icons/fa";
 
 function Header() {
     const { t } = useTranslation();
+    const { isAdmin } = useAuth();
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
@@ -47,7 +49,6 @@ function Header() {
                 <nav className="hidden md:flex items-center gap-6 text-sm">
 
                     <button
-                        ref={settingsButtonRef}
                         type="button"
                         onClick={() => navigate('/friends')}
                         className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
@@ -56,13 +57,22 @@ function Header() {
                     </button>
 
                     <button
-                        ref={settingsButtonRef}
                         type="button"
                         onClick={() => navigate('/tournaments')}
                         className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
                     >
                         <MdSportsTennis className="m-2 text-lime-400"/> {t('common.tournaments')}
                     </button>
+
+                    {isAdmin && (
+                        <button
+                            type="button"
+                            onClick={() => navigate('/manage')}
+                            className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
+                        >
+                            <MdOutlineSettings className="m-2 text-lime-400"/> {t('common.manage')}
+                        </button>
+                    )}
 
                     <button
                         ref={settingsButtonRef}

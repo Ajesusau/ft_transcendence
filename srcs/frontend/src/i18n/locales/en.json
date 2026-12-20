@@ -10,7 +10,8 @@
     "save": "Save",
     "cancel": "Cancel",
     "tournaments": "Tournaments",
-    "friends": "Friends"
+    "friends": "Friends",
+    "manage": "Management"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
@@ -131,5 +132,9 @@
       "searchError": "Couldn't search users. Please try again",
       "sendError": "Couldn't send the friend request. Please try again"
     }
+  },
+  "manage": {
+    "title": "Users Management",
+    "edit": "Edit or Delete User"
   }
 }

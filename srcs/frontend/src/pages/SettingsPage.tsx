@@ -297,7 +297,7 @@ export default function SettingsPage() {
 
             <div className="p-4 flex flex-1 min-h-0 items-center justify-center font-mono">
 
-                <div className="p-2 w-full max-w-4xl max-h-full flex flex-col border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
+                <div className="p-2 w-full max-w-4xl max-h-full flex flex-col border-4 border-[#0059E4] rounded-lg bg-[#AFCEFA]">
                     <div className="m-2 shrink-0 text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                         {t('settingsPage.title')}
                     </div>
