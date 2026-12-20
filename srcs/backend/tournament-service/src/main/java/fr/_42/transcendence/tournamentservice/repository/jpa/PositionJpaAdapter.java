@@ -2,6 +2,7 @@ package fr._42.transcendence.tournamentservice.repository.jpa;
 
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.domain.Position;
+import fr._42.transcendence.tournamentservice.entity.Inscription;
 import fr._42.transcendence.tournamentservice.entity.PositionEntity;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
 import jakarta.persistence.EntityManager;
@@ -30,7 +31,7 @@ public class PositionJpaAdapter implements PositionRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Position> findByTournamentId(long tournamentId) {
-        return repository.findByTournament(tournamentId).stream()
+        return repository.findByTournament_Id(tournamentId).stream()
                 .map(this::toDomain)
                 .sorted(Comparator.comparingInt(Position::indexPlace))
                 .toList();
@@ -43,7 +44,7 @@ public class PositionJpaAdapter implements PositionRepository {
             ParticipantId participantId
     ) {
         Objects.requireNonNull(participantId, "El identificador del participante es obligatorio");
-        return repository.findByTournamentAndUser(tournamentId, participantId.value())
+        return repository.findByTournament_IdAndUserId(tournamentId, Long.valueOf(participantId.value()))
                 .map(this::toDomain);
     }
 
@@ -65,9 +66,9 @@ public class PositionJpaAdapter implements PositionRepository {
         List<PositionEntity> inserts = new ArrayList<>();
 
         for (Position position : positions) {
-            Optional<PositionEntity> existing = repository.findByTournamentAndUser(
+            Optional<PositionEntity> existing = repository.findByTournament_IdAndUserId(
                     position.tournamentId(),
-                    position.participantId().value()
+                    Long.valueOf(position.participantId().value())
             );
 
             if (existing.isPresent()) {
@@ -75,8 +76,8 @@ public class PositionJpaAdapter implements PositionRepository {
             } else {
                 inserts.add(new PositionEntity(
                         null,
-                        position.tournamentId(),
-                        position.participantId().value(),
+                        entityManager.getReference(Inscription.class, position.tournamentId()),
+                        Long.valueOf(position.participantId().value()),
                         position.indexPlace(),
                         position.points(),
                         position.pointsEntered(),
@@ -101,8 +102,8 @@ public class PositionJpaAdapter implements PositionRepository {
     private Position toDomain(PositionEntity entity) {
         return new Position(
                 Objects.requireNonNull(entity.getId(), "El ID de la posición es obligatorio"),
-                Objects.requireNonNull(entity.getTournament(), "El torneo es obligatorio"),
-                new ParticipantId(entity.getUser()),
+                Objects.requireNonNull(entity.getTournament(), "El torneo es obligatorio").getId(),
+                new ParticipantId(String.valueOf(entity.getUserId())),
                 Objects.requireNonNull(entity.getIndexPlace(), "La posición es obligatoria"),
                 Objects.requireNonNull(entity.getPoints(), "Los puntos son obligatorios"),
                 entity.isPointsEntered(),

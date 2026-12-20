@@ -2,7 +2,9 @@ package fr._42.transcendence.tournamentservice.repository.jpa;
 
 import fr._42.transcendence.tournamentservice.domain.Match;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
+import fr._42.transcendence.tournamentservice.entity.Inscription;
 import fr._42.transcendence.tournamentservice.entity.MatchEntity;
+import jakarta.persistence.EntityManager;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
@@ -24,9 +26,15 @@ public class MatchJpaAdapter implements MatchRepository {
 
     private final MatchJpaRepository repository;
     private final TransactionTemplate transactionTemplate;
+    private final EntityManager entityManager;
 
-    public MatchJpaAdapter(MatchJpaRepository repository, PlatformTransactionManager transactionManager) {
+    public MatchJpaAdapter(
+            MatchJpaRepository repository,
+            PlatformTransactionManager transactionManager,
+            EntityManager entityManager
+    ) {
         this.repository = Objects.requireNonNull(repository);
+        this.entityManager = Objects.requireNonNull(entityManager);
         this.transactionTemplate = new TransactionTemplate(Objects.requireNonNull(transactionManager));
     }
 
@@ -34,7 +42,7 @@ public class MatchJpaAdapter implements MatchRepository {
     @Transactional(readOnly = true)
     public List<Match> findByTournamentId(long tournamentId) {
         List<MatchEntity> entities =
-                repository.findByTournamentIdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
+                repository.findByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
         return toDomainList(entities);
     }
 
@@ -55,7 +63,7 @@ public class MatchJpaAdapter implements MatchRepository {
     @Override
     @Transactional(readOnly = true)
     public boolean existsByTournamentId(long tournamentId) {
-        return repository.existsByTournamentId(tournamentId);
+        return repository.existsByTournament_Id(tournamentId);
     }
 
     @Override
@@ -79,7 +87,7 @@ public class MatchJpaAdapter implements MatchRepository {
     }
 
     private boolean insertBracket(long tournamentId, List<Match> matches) {
-        if (repository.existsByTournamentId(tournamentId)) {
+        if (repository.existsByTournament_Id(tournamentId)) {
             return false;
         }
 
@@ -99,11 +107,12 @@ public class MatchJpaAdapter implements MatchRepository {
             }
 
             MatchEntity saved = repository.saveAndFlush(new MatchEntity(
-                    tournamentId,
+                    null,
+                    entityManager.getReference(Inscription.class, tournamentId),
                     match.roundNumber(),
                     match.positionInRound(),
-                    match.participant1Id().map(ParticipantId::value).orElse(null),
-                    match.participant2Id().map(ParticipantId::value).orElse(null),
+                    match.participant1Id().map(id -> Long.valueOf(id.value())).orElse(null),
+                    match.participant2Id().map(id -> Long.valueOf(id.value())).orElse(null),
                     null,
                     nextDbId
             ));
@@ -134,7 +143,7 @@ public class MatchJpaAdapter implements MatchRepository {
             return false;
         }
 
-        current.setWinner(match.winner().orElseThrow().value());
+        current.setWinner(Long.valueOf(match.winner().orElseThrow().value()));
         return true;
     }
 
@@ -163,6 +172,7 @@ public class MatchJpaAdapter implements MatchRepository {
         }
 
         ParticipantId winner = matchWithScore.winner().orElseThrow();
+        Long winnerId = Long.valueOf(winner.value());
 
         if (current.getNextMatchId() != null) {
             MatchEntity next = entities.stream()
@@ -177,25 +187,25 @@ public class MatchJpaAdapter implements MatchRepository {
             }
 
             boolean advancesToA = current.getPositionInRound() % 2 == 1;
-            String target = advancesToA ? next.getParticipantA() : next.getParticipantB();
-            String other = advancesToA ? next.getParticipantB() : next.getParticipantA();
-            if (target != null || winner.value().equals(other)) {
+            Long target = advancesToA ? next.getParticipantA() : next.getParticipantB();
+            Long other = advancesToA ? next.getParticipantB() : next.getParticipantA();
+            if (target != null || winnerId.equals(other)) {
                 return ResultAdvanceOutcome.NEXT_SLOT_OCCUPIED;
             }
 
             if (advancesToA) {
-                next.setParticipantA(winner.value());
+                next.setParticipantA(winnerId);
             } else {
-                next.setParticipantB(winner.value());
+                next.setParticipantB(winnerId);
             }
         }
 
-        current.setWinner(winner.value());
+        current.setWinner(winnerId);
         return ResultAdvanceOutcome.RECORDED;
     }
 
     private List<MatchEntity> lockedBracket(long tournamentId) {
-        return repository.findWithLockByTournamentIdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
+        return repository.findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
     }
 
     private MatchEntity entityByDomainId(List<MatchEntity> entities, long domainId) {
@@ -221,12 +231,12 @@ public class MatchJpaAdapter implements MatchRepository {
     private Match toDomain(MatchEntity entity, Map<Long, Long> domainIds) {
         return new Match(
                 domainIds.get(entity.getId()),
-                entity.getTournamentId(),
+                entity.getTournament().getId(),
                 entity.getRoundNumber(),
                 entity.getPositionInRound(),
-                Optional.ofNullable(entity.getParticipantA()).map(ParticipantId::new),
-                Optional.ofNullable(entity.getParticipantB()).map(ParticipantId::new),
-                Optional.ofNullable(entity.getWinner()).map(ParticipantId::new),
+                Optional.ofNullable(entity.getParticipantA()).map(id -> new ParticipantId(String.valueOf(id))),
+                Optional.ofNullable(entity.getParticipantB()).map(id -> new ParticipantId(String.valueOf(id))),
+                Optional.ofNullable(entity.getWinner()).map(id -> new ParticipantId(String.valueOf(id))),
                 entity.getNextMatchId() == null
                         ? OptionalLong.empty()
                         : OptionalLong.of(domainIds.get(entity.getNextMatchId()))

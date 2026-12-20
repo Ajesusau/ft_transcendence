@@ -9,10 +9,10 @@ import java.util.List;
 
 public interface MatchJpaRepository extends JpaRepository<MatchEntity, Long> {
 
-    List<MatchEntity> findByTournamentIdOrderByRoundNumberAscPositionInRoundAsc(Long tournamentId);
+    List<MatchEntity> findByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(Long tournamentId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    List<MatchEntity> findWithLockByTournamentIdOrderByRoundNumberAscPositionInRoundAsc(Long tournamentId);
+    List<MatchEntity> findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(Long tournamentId);
 
-    boolean existsByTournamentId(Long tournamentId);
+    boolean existsByTournament_Id(Long tournamentId);
 }

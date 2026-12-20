@@ -4,22 +4,41 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Table(name = "position")
+@Table(
+        name = "position",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_position_tournament_user",
+                columnNames = {"tournament_id", "user_id"}
+        )
+)
 public class PositionEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "tournament_id")
-    private Long tournament;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tournament_id", nullable = false)
+    private Inscription tournament;
 
-    @Column(name = "\"user\"")
-    private String user;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
     @Column(name = "index_place")
     private Integer indexPlace;
@@ -32,59 +51,10 @@ public class PositionEntity {
     @Column(name = "points_round")
     private Integer pointsRound;
 
-    protected PositionEntity() {
-    }
-
-    public PositionEntity(
-            Long id,
-            Long tournament,
-            String user,
-            Integer indexPlace,
-            Integer points,
-            boolean pointsEntered,
-            Integer pointsRound
-    ) {
-        this.id = id;
-        this.tournament = tournament;
-        this.user = user;
-        this.indexPlace = indexPlace;
-        this.points = points;
-        this.pointsEntered = pointsEntered;
-        this.pointsRound = pointsRound;
-    }
-
     public void updatePlacementAndPoints(Integer indexPlace, Integer points, boolean pointsEntered, Integer pointsRound) {
         this.indexPlace = indexPlace;
         this.points = points;
         this.pointsEntered = pointsEntered;
         this.pointsRound = pointsRound;
-    }
-
-    public boolean isPointsEntered() {
-        return pointsEntered;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Long getTournament() {
-        return tournament;
-    }
-
-    public String getUser() {
-        return user;
-    }
-
-    public Integer getIndexPlace() {
-        return indexPlace;
-    }
-
-    public Integer getPoints() {
-        return points;
-    }
-
-    public Integer getPointsRound() {
-        return pointsRound;
     }
 }
