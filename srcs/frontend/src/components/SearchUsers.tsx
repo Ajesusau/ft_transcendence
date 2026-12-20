@@ -89,13 +89,15 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
 
         async function loadSentRequests() {
             try {
-                const response = await fetch('/social/friends/requests/sent', {
+                const response = await fetch('/social/friends/requests/send', {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
                 });
                 if (!response.ok) {
-                    throw new Error(t('friends.errors.loadError'));
+                    //throw new Error(t('friends.errors.loadError'));
+                    const details = await response.text();
+                    throw new Error(`requests/send: HTTP ${response.status} — ${details}`);
                 }
                 const requests: { userId: number }[] = await response.json();
                 setAddFriends(new Set(requests.map(request => request.userId)));
