@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Header from "../components/Header.tsx";
 import Footer from "../components/Footer";
@@ -9,6 +10,7 @@ import type { Tournament, TournamentEvent } from '../types/tournament';
 
 function TournamentPanel(){
     const { t } = useTranslation();
+    const { navigate } = useNavigate();
     const { token, logout, isAdmin } = useAuth();
 	const client = useWebSocket();
     const [tournaments, setTournaments] = useState<Tournament[]>([]);
@@ -118,7 +120,14 @@ function TournamentPanel(){
                                         className="border-t border-black hover:bg-white/40"
                                     >
                                         <td className="px-2 py-1 text-center text-xs md:text-lg font-semibold border-r border-black">
-                                            {tournament.name}
+
+                                            <button
+                                                type="button"
+                                                onClick={() => navigate(`/tournament-ranking/${tournament.id}`)}
+                                                className="hover:text-lime-600">
+                                                {tournament.name}
+                                            </button>
+
                                         </td>
                                         <td className="px-2 py-1 text-center text-xs md:text-lg border-r border-black">
                                             {new Date(tournament.inscriptionEventTime).toLocaleDateString('es-ES')}
