@@ -28,10 +28,10 @@ public class ChatMessageController {
     }
 
     @PostMapping("/messages")
-    ResponseEntity<?> postMessage(Principal principal,@Valid @RequestBody ChatMessageRequest request){
+    ResponseEntity<ChatMessageResponse> postMessage(Principal principal, @Valid @RequestBody ChatMessageRequest request){
         Long userId = Long.parseLong(principal.getName());
-        chatMessageService.saveMessage(userId, request);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        ChatMessageResponse saved = chatMessageService.saveMessage(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
 }

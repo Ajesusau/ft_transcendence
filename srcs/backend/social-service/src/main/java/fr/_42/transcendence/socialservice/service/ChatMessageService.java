@@ -27,7 +27,7 @@ public class ChatMessageService {
                 .toList();
     }
 
-    public void saveMessage(Long userId, ChatMessageRequest request){
+    public ChatMessageResponse saveMessage(Long userId, ChatMessageRequest request){
         if (userId.equals(request.recipientId())) {
             throw new InvalidData("No puedes enviarte mensajes a ti mismo");
         }
@@ -37,7 +37,10 @@ public class ChatMessageService {
         message.setRecipientId(request.recipientId());
         message.setContent(request.content().trim());
 
-        chatMessagesRepository.save(message);
+        ChatMessage saved = chatMessagesRepository.save(message);
+        ChatMessageResponse response = toResponse(saved);
+
+        return response;
     }
 
     private ChatMessageResponse toResponse(ChatMessage message) {
