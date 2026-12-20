@@ -121,7 +121,7 @@
     "noUsers": "No users found.",
     "add": "Add",
     "sending": "Sending...",
-    "requestSent": "Request sent",
+    "deleteRequest": "Delete Request",
     "alreadyFriend": "Already friends",
     "errors": {
       "loadError": "Couldn't load your friends. Please try again",

@@ -10,8 +10,10 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState(true);
     const [isAdding, setIsAdding] = useState(false);
+    const [isRemoving, setIsRemoving] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [addErrorMessage, setAddErrorMessage] = useState('');
+    const [removeErrorMessage, setRemoveErrorMessage] = useState('');
     const [searchResults, setSearchResults] = useState<UserProfile[]>([]);
     const [searchUsername, setSearchUsername] = useState('');
     const [addFriends, setAddFriends] = useState<Set<number>>(() => new Set());
@@ -136,6 +138,41 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
         }
     }
 
+    async function removeRequest(userId: number) {
+        setIsRemoving(true);
+        setRemoveErrorMessage('');
+
+        if (token) {
+            try {
+                const response = await fetch(`/social/friends/request/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    },
+                });
+                if (!response.ok) {
+                    throw new Error(t('friends.errors.sendError'));
+                }
+                setAddFriends(previous => {
+                    const next = new Set(previous);
+                    next.delete(userId);
+                    return next;
+                });
+            }
+            catch (error) {
+                setRemoveErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
+            }
+            finally {
+                setIsRemoving(false);
+            }
+        }
+        else {
+            setIsRemoving(false);
+            logout();
+            throw new Error('Unathorized');
+        }
+    }
+
     return (
         <div className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
 
@@ -168,6 +205,10 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
                 <p role="alert" className="m-2 text-center text-red-700">{addErrorMessage}</p>
             }
 
+            {removeErrorMessage &&
+                <p role="alert" className="m-2 text-center text-red-700">{removeErrorMessage}</p>
+            }
+
             {searchResults.length > 0 && (
                 <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
                     {searchResults.map(user => {
@@ -194,13 +235,20 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
 
                                 <button
                                     type="button"
-                                    onClick={() => addFriend(user.id)}
-                                    disabled={isLoading || isFriend || requestSent}
+                                    onClick={() => {
+                                        if(requestSent) {
+                                            void removeRequest(user.id)
+                                        }
+                                        else {
+                                            void addFriend(user.id)
+                                        }
+                                    }}
+                                    disabled={isAdding || isFriend || isRemoving}
                                     className="shrink-0 rounded border border-[#0059E4] px-2 py-1 text-sm text-[#0059E4] hover:bg-blue-50 disabled:opacity-50"
                                 >
                                     {isAdding ? t('common.loading')
                                         : isFriend ? t('friends.alreadyFriend')
-                                            : requestSent ? t('friends.requestSent')
+                                            : requestSent ? t('friends.deleteRequest')
                                                 : t('friends.add')
                                     }
                                 </button>
