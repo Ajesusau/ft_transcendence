@@ -1,7 +1,19 @@
 export type User = {
+    id: number;
     name: string;
     username: string;
     email: string;
     avatarUrl: string;
     twoFactor: boolean;
+};
+
+export type UserId = {
+    userId: number;
+}
+
+export type UserProfile = {
+    id: number;
+    name: string;
+    username: string;
+    avatarUrl: string;
 };

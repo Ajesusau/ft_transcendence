@@ -4,6 +4,10 @@ import { useTranslation } from "react-i18next";
 import SettingsDropdown from "./SettingsDropdown.tsx";
 import Language from "./Language.tsx";
 
+import { MdOutlineSettings } from "react-icons/md";
+import { MdSportsTennis } from "react-icons/md";
+import { FaUserFriends } from "react-icons/fa";
+
 function Header() {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -45,19 +49,28 @@ function Header() {
                     <button
                         ref={settingsButtonRef}
                         type="button"
-                        onClick={() => navigate('/tournaments')}
-                        className="m-2 font-semibold cursor-pointer hover:text-lime-400"
+                        onClick={() => navigate('/friends')}
+                        className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
                     >
-                        🎾 {t('common.tournaments')}
+                        <FaUserFriends className="m-2 text-lime-400"/> {t('common.friends')}
+                    </button>
+
+                    <button
+                        ref={settingsButtonRef}
+                        type="button"
+                        onClick={() => navigate('/tournaments')}
+                        className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
+                    >
+                        <MdSportsTennis className="m-2 text-lime-400"/> {t('common.tournaments')}
                     </button>
 
                     <button
                         ref={settingsButtonRef}
                         type="button"
                         onClick={() => setSettingsOpen(!settingsOpen)}
-                        className={`m-2 font-semibold cursor-pointer ${settingsOpen ? 'text-lime-400' : 'hover:text-lime-400'}`}
+                        className={`m-2 flex items-center font-semibold cursor-pointer ${settingsOpen ? 'text-lime-400' : 'hover:text-lime-400'}`}
                     >
-                        ⚙️ {t('common.settings')}
+                        <MdOutlineSettings className="m-2 text-lime-400"/> {t('common.settings')}
                     </button>
 
                     <Language variant="desktop" />
@@ -83,21 +96,28 @@ function Header() {
                 >
 
                     <button
-                        ref={settingsButtonRef}
+                        type="button"
+                        onClick={() => {navigate('/friends'); setMenuOpen(false); }}
+                        className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
+                    >
+                        <FaUserFriends className="m-2 text-lime-400"/> {t('common.friends')}
+                    </button>
+
+                    <button
                         type="button"
                         onClick={() => {navigate('/tournaments'); setMenuOpen(false); }}
-                        className="m-2 font-semibold cursor-pointer hover:text-lime-400"
+                        className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
                     >
-                        🎾 {t('common.tournaments')}
+                        <MdSportsTennis className="m-2 text-lime-400"/> {t('common.tournaments')}
                     </button>
 
                     <button
                         ref={settingsButtonRef}
                         type="button"
                         onClick={() => { setSettingsOpen(!settingsOpen); setMenuOpen(false); }}
-                        className="m-2 font-semibold hover:text-lime-400 cursor-pointer"
+                        className="m-2 flex items-center font-semibold hover:text-lime-400 cursor-pointer"
                     >
-                        ⚙️ {t('common.settings')}
+                        <MdOutlineSettings className="m-2 text-lime-400"/> {t('common.settings')}
                     </button>
 
                     <Language variant="mobile" onSelect={() => setMenuOpen(false)} />

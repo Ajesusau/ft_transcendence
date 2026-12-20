@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import i18n from '../i18n';
 import { useTranslation } from 'react-i18next';
 
+import { GrLanguage } from "react-icons/gr";
+
 type LanguageProps = {
     variant: 'desktop' | 'mobile';
     onSelect?: () => void;
@@ -43,7 +45,7 @@ function Language({ variant, onSelect }: LanguageProps) {
                 onClick={() => setLangOpen(!langOpen)}
                 className="flex items-center gap-1 m-2 text-white font-semibold hover:text-lime-400 cursor-pointer"
             >
-                🌍 {t('language.language')}
+                <GrLanguage className="m-2 text-lime-400"/>  {t('language.language')}
                 <span className={`text-xs transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`}>▾</span>
             </button>
 
