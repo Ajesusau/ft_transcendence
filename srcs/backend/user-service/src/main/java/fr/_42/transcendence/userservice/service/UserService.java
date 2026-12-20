@@ -38,8 +38,10 @@ public class UserService {
 	public String saveImgAvatar(Long userId, MultipartFile file) {
 		validateAvatarFile(file);
 		try {
+			byte[] bytes = file.getBytes();
+			validateImageMagicBytes(bytes, file.getContentType());
 			String extension = extensionFromContentType(file.getContentType());
-			return storeAvatar(userId, file.getBytes(), extension);
+			return storeAvatar(userId, bytes, extension);
 		} catch (IOException ex) {
 			throw new FileUploadFailedException("We can not save avatar image please try again");
 		}
@@ -352,6 +354,33 @@ public class UserService {
 		String contentType = file.getContentType();
 		if (contentType == null || !Set.of("image/jpeg", "image/png", "image/webp").contains(contentType)) {
 			throw new InvalidFileException("Solo se permiten imágenes JPEG, PNG o WebP");
+		}
+	}
+
+	private void validateImageMagicBytes(byte[] bytes, String contentType) {
+		boolean valid = false;
+		if ("image/jpeg".equals(contentType)) {
+			valid = bytes.length >= 3
+					&& (bytes[0] & 0xFF) == 0xFF
+					&& (bytes[1] & 0xFF) == 0xD8
+					&& (bytes[2] & 0xFF) == 0xFF;
+		} else if ("image/png".equals(contentType)) {
+			valid = bytes.length >= 8
+					&& (bytes[0] & 0xFF) == 0x89
+					&& bytes[1] == 0x50
+					&& bytes[2] == 0x4E
+					&& bytes[3] == 0x47
+					&& bytes[4] == 0x0D
+					&& bytes[5] == 0x0A
+					&& bytes[6] == 0x1A
+					&& bytes[7] == 0x0A;
+		} else if ("image/webp".equals(contentType)) {
+			valid = bytes.length >= 12
+					&& bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+					&& bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
+		}
+		if (!valid) {
+			throw new InvalidFileException("El archivo no es una imagen JPEG, PNG o WebP válida");
 		}
 	}
 
