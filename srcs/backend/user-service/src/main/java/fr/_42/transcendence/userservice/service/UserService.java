@@ -26,11 +26,13 @@ public class UserService {
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final TokenBlacklistService tokenBlacklistService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService, TokenBlacklistService tokenBlacklistService) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 	    this.emailService = emailService;
+	    this.tokenBlacklistService = tokenBlacklistService;
     }
 
 	public String saveImgAvatar(Long userId, MultipartFile file) {
@@ -183,6 +185,7 @@ public class UserService {
 		}
 		user.setPassword(passwordEncoder.encode(request.newPassword()));
 		userRepository.save(user);
+		tokenBlacklistService.revokeUserTokens(userId);
 	}
 
 	public boolean existsByUsername(String username) {
@@ -233,7 +236,8 @@ public class UserService {
 			}
 			user.setEmail(request.email());
 		}
-		if (request.role() != user.getRole()) {
+		boolean roleChanged = request.role() != user.getRole();
+		if (roleChanged) {
 			if (userId.equals(adminId)) {
 				throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
 			}
@@ -243,6 +247,9 @@ public class UserService {
 			user.setRole(request.role());
 		}
 		userRepository.save(user);
+		if (roleChanged) {
+			tokenBlacklistService.revokeUserTokens(userId);
+		}
 		return adminGetUserData(userId);
 	}
 
@@ -257,6 +264,7 @@ public class UserService {
 		}
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(user.getId());
+		tokenBlacklistService.revokeUserTokens(user.getId());
 	}
 
 	public void exportUserData(Long userId) {
@@ -306,6 +314,7 @@ public class UserService {
 		exportUserData(user.getId());
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(userId);
+		tokenBlacklistService.revokeUserTokens(userId);
 		emailService.sendDeletionConfirmation(email, username);
 	}
 

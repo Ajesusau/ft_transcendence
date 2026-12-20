@@ -10,12 +10,8 @@ import java.util.Optional;
 
 @Repository
 public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
-
     Optional<Friendship> findByRequesterIdAndAddresseeIdAndStatus(Long requesterId, Long addresseeId, FriendshipStatus friendshipStatus);
-
     boolean existsByRequesterIdAndAddresseeId(Long requesterId, Long addresseeId);
-
-    List<Friendship> findAllByRequesterIdAndStatus(Long userId, FriendshipStatus friendshipStatus);
-
+    List<Friendship> findAllByRequesterIdAndStatus(Long userId, FriendshipStatus status);
     List<Friendship> findAllByAddresseeIdAndStatus(Long userId, FriendshipStatus status);
 }

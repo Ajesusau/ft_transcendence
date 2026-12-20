@@ -103,14 +103,14 @@ public class AuthService {
     }
 
     public void resetPassword(String token, String password){
-        Object value = redisTemplate.opsForValue().get("reset:" + token);
+        Object value = redisTemplate.opsForValue().getAndDelete("reset:" + token);
         if(value == null)
             throw new InvalidCredentialsException("Token invalido");
         String userId = value.toString();
-        redisTemplate.delete("reset:" + token);
         User user = userRepository.findById(Long.parseLong(userId))
                 .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
         user.setPassword(passwordEncoder.encode(password));
         userRepository.save(user);
+        blacklistService.revokeUserTokens(user.getId());
     }
 }

@@ -50,9 +50,13 @@ public class JwtChannelInterceptor implements ChannelInterceptor
 			jwtUtils.validateJwtToken(token);
 			String userId = jwtUtils.getUserIdFromJwtToken(token);
 			String role = jwtUtils.getRoleFromJwtToken(token);
+			long issuedAtMs = jwtUtils.getIssuedAtMsFromJwtToken(token);
 
 			if (!"USER".equals(role) && !"ADMIN".equals(role))
 				throw new MessagingException("Invalid role");
+
+			if (blacklistService.isUserRevoked(userId, issuedAtMs))
+				throw new MessagingException("Token revoked");
 
 			accessor.setUser(
 					new UsernamePasswordAuthenticationToken(userId,
