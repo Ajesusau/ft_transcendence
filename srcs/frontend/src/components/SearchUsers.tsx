@@ -32,7 +32,6 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
 
     useEffect(() => {
         if (!token) {
-            setIsLoading(false);
             setSearchResults([]);
             setErrorMessage('');
             return;
@@ -79,6 +78,32 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
             window.clearTimeout(timeoutId);
         };
     }, [searchUsername, token, t, convertImage]);
+
+    useEffect(() => {
+        if (!token) {
+            setAddFriends(new Set());
+            return;
+        }
+
+        async function loadSentRequests() {
+            try {
+                const response = await fetch('/social/friends/requests/sent', {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+                if (!response.ok) {
+                    throw new Error(t('friends.errors.loadError'));
+                }
+                const requests: { userId: number }[] = await response.json();
+                setAddFriends(new Set(requests.map(request => request.userId)));
+            }
+            catch (error) {
+                setAddErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
+            }
+        }
+        loadSentRequests();
+    }, [token, t]);
 
     async function addFriend(userId: number) {
         setIsAdding(true);
