@@ -176,7 +176,7 @@ export default function SearchUsers({ friendIds, }: { friendIds: ReadonlySet<num
     return (
         <div className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
 
-            <label htmlFor="friend-search" className="mb-2 block font-bold text-[#0059E4]">
+            <label htmlFor="friend-search" className="m-2 block text-center font-bold text-[#0059E4]">
                 {t('friends.searchUsers')}
             </label>
 
