@@ -116,6 +116,8 @@
     "remove": "Unfriend",
     "yourRequests": "Your Requests",
     "noRequests": "You don't have any friendship request yet",
+    "accept": "Accept",
+    "decline": "Decline",
     "searchUsers": "Find new friends",
     "searchPlaceholder": "Search by username",
     "noUsers": "No users found.",

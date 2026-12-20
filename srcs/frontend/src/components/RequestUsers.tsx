@@ -9,7 +9,11 @@ export default function RequestUsers() {
     const {t} = useTranslation();
     const {token, logout} = useAuth();
     const [isLoading, setIsLoading] = useState(true);
+    const [isAccepting, setIsAccepting] = useState(false);
+    const [isDeclining, setIsDeclining] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    const [acceptErrorMessage, setAcceptErrorMessage] = useState('');
+    const [declineErrorMessage, setDeclineErrorMessage] = useState('');
     const [requests, setRequests] = useState<UserProfile[]>([]);
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
@@ -98,6 +102,36 @@ export default function RequestUsers() {
         loadRequests();
     }, [loadRequests]);
 
+    async function acceptRequest(userId: number) {
+        setIsAccepting(true);
+        setAcceptErrorMessage('');
+
+        if (token) {
+            try {
+                const response = await fetch(`/social/friends/accept/${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    },
+                });
+                if (!response.ok) {
+                    throw new Error(t('friends.errors.sendError'));
+                }
+            }
+            catch (error) {
+                setAcceptErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
+            }
+            finally {
+                setIsAccepting(false);
+            }
+        }
+        else {
+            setIsAccepting(false);
+            logout();
+            throw new Error('Unathorized');
+        }
+    }
+
     return (
         <div className="p-3 min-h-0 overflow-y-auto rounded-lg border-2 border-[#0059E4] bg-white/70">
 
@@ -119,10 +153,10 @@ export default function RequestUsers() {
                     </p>
             ) : (
 
-                <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+                <ul className="m-2 max-h-64 space-y-2 overflow-y-auto">
                     {requests.map(user => {
                         return (
-                            <li key={user.id} className="flex items-center gap-3 rounded border border-[#0059E4]/50 bg-white p-2">
+                            <li key={user.id} className="flex items-center gap-4 rounded border border-[#0059E4]/50 bg-white p-2">
 
                                 <img
                                     src={user.avatarUrl}
@@ -139,28 +173,19 @@ export default function RequestUsers() {
                                     </p>
                                 </div>
 
-{/* Convertir en botón para aceptar la solicitud
                                 <button
                                     type="button"
-                                    onClick={() => addFriend(user.id)}
-                                    disabled={isLoading || isFriend || requestSent}
+                                    onClick={() => acceptRequest(user.id)}
+                                    disabled={isAccepting}
                                     className="shrink-0 rounded border border-[#0059E4] px-2 py-1 text-sm text-[#0059E4] hover:bg-blue-50 disabled:opacity-50"
                                 >
-                                    {isLoading
-                                        ? t('common.loading')
-                                        : {isFriend
-                                            ? t('friendsPage.alreadyFriend')
-                                            : requestSent
-                                                ? t('friendsPage.requestSent')
-                                                : t('friendsPage.add')
-                                        }
-                                    }
+                                    {isAccepting ? t('common.loading') : t('friends.accept')}
                                 </button>
 
-                                {addErrorMessage &&
-                                    <p role="alert" className="mt-2 text-center text-red-700">{addErrorMessage}</p>
+                                {acceptErrorMessage &&
+                                    <p role="alert" className="mt-2 text-center text-red-700">{acceptErrorMessage}</p>
                                 }
-*/}
+
                             </li>
                         );
                     })}
