@@ -105,4 +105,12 @@ public class FriendshipService {
                 .findByRequesterIdAndAddresseeIdAndStatus(u2, u1, FriendshipStatus.ACCEPTED)
                 .isPresent();
     }
+
+    public List<FriendResponse> listIncomingRequestsSend(Long userId) {
+        return friendshipRepository
+                .findAllByRequesterIdAndStatus(userId, FriendshipStatus.PENDING)
+                .stream()
+                .map(f -> new FriendResponse(f.getAddresseeId()))
+                .toList();
+    }
 }
