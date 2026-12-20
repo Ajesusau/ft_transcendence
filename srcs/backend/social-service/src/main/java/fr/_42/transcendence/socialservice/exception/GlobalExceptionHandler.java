@@ -86,6 +86,15 @@ class GlobalExceptionHandler {
 					));
 	}
 
+	@ExceptionHandler(NotFriendsException.class)
+	public ResponseEntity<Map<String, String>> handleNotFriends(NotFriendsException ex)
+	{
+		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+				"error", "NOT_FRIENDS",
+				"message", ex.getMessage()
+		));
+	}
+
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	public ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException ex)
 	{
