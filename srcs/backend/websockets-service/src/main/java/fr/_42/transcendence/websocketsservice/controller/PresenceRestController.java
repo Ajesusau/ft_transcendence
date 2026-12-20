@@ -28,6 +28,7 @@ public class PresenceRestController {
 		if (ids.size() > MAX_IDS)
 			throw new InvalidData("too many ids(max" + MAX_IDS + ")");
 		List<PresenceEvent> result = ids.stream()
+										.distinct()
 										.map(id -> presenceService.getPresence(String.valueOf(id)))
 										.toList();
 		return ResponseEntity.ok(result);

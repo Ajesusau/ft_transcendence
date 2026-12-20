@@ -13,7 +13,9 @@ export function WebSocketProvider({ children }: { children: ReactNode })
 	useEffect(() => {
 		if (!token) return;
 
-			const stomp = new Client({
+		let cancelled = false;
+
+		const stomp = new Client({
 			brokerURL: `wss://${window.location.host}/websockets/ws`,
 			connectHeaders: { Authorization: `Bearer ${token}` },
 			reconnectDelay: 5000,
@@ -24,8 +26,8 @@ export function WebSocketProvider({ children }: { children: ReactNode })
 			onStompError: async (frame) => {
 			console.error('STOMP error:', frame.headers['message']);
 			try{
-				const out = await fetch('/user/me', { headers : {Authorization: 'Bearer ${token}'}, });
-
+				const out = await fetch('/user/me', { headers: { Authorization: `Bearer ${token}` } });
+				if (cancelled) return ;
 				if (out.status === 401 || out.status === 403) logout();
 			}
 			catch {
@@ -35,6 +37,7 @@ export function WebSocketProvider({ children }: { children: ReactNode })
 	stomp.activate();
 
 	return () => {
+			cancelled = true;
 			setClient(null);
 			 void stomp.deactivate();
 		};

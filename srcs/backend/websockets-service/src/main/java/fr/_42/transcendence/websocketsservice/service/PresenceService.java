@@ -1,6 +1,9 @@
 package fr._42.transcendence.websocketsservice.service;
 
+import java.util.List;
 import java.util.Set;
+
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -25,7 +28,7 @@ public class PresenceService
 	private final StringRedisTemplate			redis;
 	private final SimpMessagingTemplate			messaging;
 
-	public void userConnected(String userId, String sessionId)
+	public synchronized void userConnected(String userId, String sessionId)
 	{
 		redis.opsForSet().add(SESSIONS_KEY + userId, sessionId);
 		redis.opsForSet().add(CONNECTED_USERS, userId);
@@ -34,9 +37,10 @@ public class PresenceService
 	}
 
 
-	public void userDissconnected(String userId, String sessionId)
+	public synchronized void userDisconnected(String userId, String sessionId)
 	{
-		redis.opsForSet().remove(SESSIONS_KEY + userId, sessionId);
+		Long	removed = redis.opsForSet().remove(SESSIONS_KEY + userId, sessionId);
+		if (removed == null || removed == 0) return ;
 		Long	remaining = redis.opsForSet().size(SESSIONS_KEY + userId);
 		if(remaining == null || remaining == 0)
 		{
@@ -47,13 +51,15 @@ public class PresenceService
 		updateAndBroadcast(userId);
 	}
 
-	public void registerActivity(String userId)
+	public  synchronized void registerActivity(String userId)
 	{
+		if (!Boolean.TRUE.equals(redis.opsForSet().isMember(CONNECTED_USERS, userId)))
+			return ;
 		touch(userId);
 		updateAndBroadcast(userId);
 	}
 
-	public void checkIfAFK()
+	public synchronized void checkIfAFK()
 	{
 		Set<String> users = redis.opsForSet().members(CONNECTED_USERS);
 		if (users == null)
@@ -67,11 +73,16 @@ public class PresenceService
 		return new PresenceEvent(Long.valueOf(userId), computeStatus(userId), getLastSeen(userId));
 	}
 
+	@PostConstruct
 	public void clearAll()
 	{
-		Set<String> keys = redis.keys("presence:*");
-		if (keys != null && !keys.isEmpty())
-			redis.delete(keys);
+		for (String prefix: List.of(SESSIONS_KEY, ACTIVITY_KEY, STATUS_KEY))
+		{
+			Set<String> keys = redis.keys(prefix + "*");
+			if (keys != null && !keys.isEmpty())
+				redis.delete(keys);
+		}
+		redis.delete(CONNECTED_USERS);
 	}
 	
 	private void touch(String userId)
@@ -102,7 +113,7 @@ public class PresenceService
 		String previous = redis.opsForValue().getAndSet(STATUS_KEY + userId, current.name());
 		if (current.name().equals(previous))
 			return;
-		messaging.convertAndSend(TOPIC, getPresence(userId));
+		messaging.convertAndSend(TOPIC, new PresenceEvent(Long.valueOf(userId), current, getLastSeen(userId)));
 	}
 
 	private Long getLastSeen(String userId)

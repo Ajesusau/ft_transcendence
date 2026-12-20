@@ -2,7 +2,6 @@ package fr._42.transcendence.websocketsservice.listener;
 
 import java.security.Principal;
 
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.stereotype.Component;
@@ -17,12 +16,6 @@ import lombok.RequiredArgsConstructor;
 public class PresenceEventListener
 {
 	private final PresenceService presenceService;
-
-	@EventListener(ApplicationReadyEvent.class)
-	public void onStartup()
-	{
-		presenceService.clearAll();
-	}
 
 	@EventListener
 	public void onConnected(SessionConnectedEvent event)
@@ -44,6 +37,6 @@ public class PresenceEventListener
 		if (user == null)
 			return ;
 
-		presenceService.userDissconnected(user.getName(), event.getSessionId());
+		presenceService.userDisconnected(user.getName(), event.getSessionId());
 	}
 }

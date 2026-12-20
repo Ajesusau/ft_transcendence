@@ -17,6 +17,8 @@ public class PresenceController {
 	@MessageMapping("/presence/activity")
 	public void activity(Principal principal)
 	{
+		if (principal == null)
+			return ;
 		presenceService.registerActivity(principal.getName());
 	}
 }
