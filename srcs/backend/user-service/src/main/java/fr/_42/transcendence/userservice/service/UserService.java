@@ -326,11 +326,11 @@ public class UserService {
 				.toList();
 	}
 
-	public List<UserProfileResponse> searchByUsername(String username) {
+	public List<UserProfileResponse> searchByUsername(Long userId, String username) {
 		if (username == null || username.isBlank()) {
 			return List.of();
 		}
-		return userRepository.findTop20ByUsernameContainingIgnoreCase(username.trim()).stream()
+		return userRepository.findTop20ByUsernameContainingIgnoreCaseAndIdNot(username.trim(), userId).stream()
 				.map(user -> new UserProfileResponse(user.getId(), user.getName(), user.getUsername(), resolveAvatarUrl(user)))
 				.toList();
 	}

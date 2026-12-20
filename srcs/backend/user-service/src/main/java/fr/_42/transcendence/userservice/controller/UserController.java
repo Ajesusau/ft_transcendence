@@ -97,7 +97,8 @@ class UserController {
 	}
 
 	@GetMapping("/search")
-	public ResponseEntity<List<UserProfileResponse>> searchUsers(@RequestParam String username) {
-		return ResponseEntity.ok(userService.searchByUsername(username));
+	public ResponseEntity<List<UserProfileResponse>> searchUsers(Principal principal, @RequestParam String username) {
+		Long userId = Long.parseLong(principal.getName());
+		return ResponseEntity.ok(userService.searchByUsername(userId, username));
 	}
 }
