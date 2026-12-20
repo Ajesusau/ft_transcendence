@@ -65,4 +65,10 @@ public class FriendshipController {
         Long meId = Long.parseLong(principal.getName());
         return ResponseEntity.ok(friendshipService.listIncomingRequests(meId));
     }
+
+    @GetMapping("/requests/send")
+    public ResponseEntity<List<FriendResponse>> listRequestSend(Principal principal) {
+        Long meId = Long.parseLong(principal.getName());
+        return ResponseEntity.ok(friendshipService.listIncomingRequestsSend(meId));
+    }
 }
