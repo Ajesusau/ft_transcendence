@@ -6,8 +6,11 @@ import fr._42.transcendence.socialservice.entity.FriendshipStatus;
 import fr._42.transcendence.socialservice.exception.FriendshipAlreadyExistsException;
 import fr._42.transcendence.socialservice.exception.FriendshipNotFoundException;
 import fr._42.transcendence.socialservice.exception.InvalidData;
+import fr._42.transcendence.socialservice.exception.UserNotFoundException;
 import fr._42.transcendence.socialservice.repository.FriendshipRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -16,14 +19,25 @@ import java.util.stream.Stream;
 public class FriendshipService {
 
     public final FriendshipRepository friendshipRepository;
+    private final RestClient restClient = RestClient.create();
 
     public FriendshipService(FriendshipRepository friendshipRepository) {
         this.friendshipRepository = friendshipRepository;
     }
 
-    public void sendRequest(Long requesterId, Long addresseeId){
+    public void sendRequest(Long requesterId, Long addresseeId, String authHeader){
         if (requesterId.equals(addresseeId)) {
             throw new InvalidData("No puedes enviarte una solicitud a ti mismo");
+        }
+
+        try {
+            restClient.get()
+                    .uri("http://user-service:8080/user/{id}", addresseeId)
+                    .header("Authorization", authHeader)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound ex) {
+            throw new UserNotFoundException("Usuario no encontrado");
         }
 
         if (friendshipRepository.existsByRequesterIdAndAddresseeId(requesterId, addresseeId)
