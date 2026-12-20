@@ -5,7 +5,9 @@ import fr._42.transcendence.socialservice.dto.ChatMessageResponse;
 import fr._42.transcendence.socialservice.entity.ChatMessage;
 import fr._42.transcendence.socialservice.exception.InvalidData;
 import fr._42.transcendence.socialservice.repository.ChatMessagesRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,9 +15,11 @@ import java.util.List;
 public class ChatMessageService {
 
     public final ChatMessagesRepository chatMessagesRepository;
+    private final ApplicationEventPublisher events;
 
-    public ChatMessageService(ChatMessagesRepository chatMessagesRepository) {
+    public ChatMessageService(ChatMessagesRepository chatMessagesRepository, ApplicationEventPublisher events) {
         this.chatMessagesRepository = chatMessagesRepository;
+        this.events = events;
     }
 
     public List<ChatMessageResponse> getChatMessages(Long userId, Long otherId){
@@ -27,6 +31,7 @@ public class ChatMessageService {
                 .toList();
     }
 
+    @Transactional
     public ChatMessageResponse saveMessage(Long userId, ChatMessageRequest request){
         if (userId.equals(request.recipientId())) {
             throw new InvalidData("No puedes enviarte mensajes a ti mismo");
@@ -40,6 +45,7 @@ public class ChatMessageService {
         ChatMessage saved = chatMessagesRepository.save(message);
         ChatMessageResponse response = toResponse(saved);
 
+        events.publishEvent(response);
         return response;
     }
 

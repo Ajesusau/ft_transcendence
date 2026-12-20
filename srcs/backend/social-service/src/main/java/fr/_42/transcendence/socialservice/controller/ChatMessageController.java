@@ -17,6 +17,7 @@ public class ChatMessageController {
 
     private final ChatMessageService chatMessageService;
 
+
     public ChatMessageController(ChatMessageService chatMessageService) {
         this.chatMessageService = chatMessageService;
     }
