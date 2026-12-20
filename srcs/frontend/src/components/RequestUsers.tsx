@@ -36,15 +36,10 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
     }, [token]);
 
     const loadRequests = useCallback(async () => {
-        if (!token) {
-            setIsLoading(false);
-            return;
-        }
-
-        setIsLoading(true);
-        setErrorMessage('');
-
         if (token) {
+            setIsLoading(true);
+            setErrorMessage('');
+
             try {
                 const response = await fetch('/social/friends/requests', {
                     headers: {
@@ -99,7 +94,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
         else {
             setIsLoading(false);
             logout();
-            throw new Error('Unathorized');
+            setErrorMessage('Unathorized');
         }
     }, [token, logout, t, convertImage]);
 

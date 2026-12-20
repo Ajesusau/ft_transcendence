@@ -49,7 +49,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                 if (!response.ok) {
                     setIsLoading(false);
                     //const errorData = await response.json();
-                    if (response.status == 401) {
+                    if (response.status === 401) {
                         logout();
                         //throw new Error(errorData.message);
                         throw new Error('Unathorized, token invalid or expired.');
@@ -57,6 +57,11 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                     throw new Error(t('friends.errors.loadError'));
                 }
                 const ids: FriendId[] = await response.json();
+                if (ids.length === 0) {
+                    setFriends([]);
+                    friendsLoaded([]);
+                    return;
+                }
                 const friendProfile = await fetch('/user/batch', {
                     method: 'POST',
                     headers: {
@@ -66,8 +71,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                     body: JSON.stringify(ids.map(friend => friend.userId)),
                 });
                 if (!friendProfile.ok) {
-                    const details = await friendProfile.text();
-                    throw new Error(`/user/batch: HTTP ${friendProfile.status} — ${details}`);
+                    throw new Error('/user/batch no devolvió una lista de perfiles');
                 }
                 const profiles: UserProfile[] = await friendProfile.json();
                 if (!Array.isArray(profiles)) {
@@ -154,6 +158,12 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                 </p>
             }
 
+            {removeErrorMessage &&
+                <p role="alert" className="mb-3 text-center text-red-700">
+                    {removeErrorMessage}
+                </p>
+            }
+
             {!isLoading && !errorMessage && friends.length === 0 ? (
                 <p className="text-center text-[#0059E4]">
                     {t('friends.noFriends')}
@@ -185,17 +195,12 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                 <button
                                     type="button"
                                     onClick={() => removeFriend(friend.userId)}
-                                    disabled={isLoading}
+                                    disabled={isRemoving}
                                     className="shrink-0 rounded border border-red-600 px-2 py-1 text-sm text-red-700 hover:bg-red-100 disabled:opacity-50"
                                 >
                                     {isRemoving ? t('common.loading') : t('friends.remove')}
                                 </button>
 
-                                {removeErrorMessage &&
-                                    <p role="alert" className="mb-3 text-center text-red-700">
-                                        {removeErrorMessage}
-                                    </p>
-                                }
                             </li>
                         )
                     )}

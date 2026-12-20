@@ -15,8 +15,9 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
     const { t } = useTranslation();
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState(true);
-    const [isAdding, setIsAdding] = useState(false);
-    const [isRemoving, setIsRemoving] = useState(false);
+    //const [isAdding, setIsAdding] = useState(false);
+    //const [isRemoving, setIsRemoving] = useState(false);
+    const [pendindUsersIds, setPendindUsersIds] = useState<Set<number>>(() => new Set());
     const [errorMessage, setErrorMessage] = useState('');
     const [addErrorMessage, setAddErrorMessage] = useState('');
     const [removeErrorMessage, setRemoveErrorMessage] = useState('');
@@ -40,11 +41,19 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
 
     useEffect(() => {
         if (!token) {
+            setIsLoading(false);
             setSearchResults([]);
             setErrorMessage('');
             return;
         }
         const query = searchUsername.trim();
+        if (!query) {
+            setIsLoading(false);
+            setSearchResults([]);
+            setErrorMessage('');
+            return;
+        }
+
         setIsLoading(true);
         setErrorMessage('');
 
@@ -101,9 +110,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                     }
                 });
                 if (!response.ok) {
-                    //throw new Error(t('friends.errors.loadError'));
-                    const details = await response.text();
-                    throw new Error(`requests/send: HTTP ${response.status} — ${details}`);
+                    throw new Error(t('friends.errors.loadError'));
                 }
                 const requests: { userId: number }[] = await response.json();
                 setAddFriends(new Set(requests.map(request => request.userId)));
@@ -116,70 +123,74 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
     }, [token, t, refreshVersion]);
 
     async function addFriend(userId: number) {
-        setIsAdding(true);
+        if (!token) {
+            logout();
+            return;
+        }
+
+        setPendindUsersIds(prev => new Set(prev).add(userId));
         setAddErrorMessage('');
 
-        if (token) {
-            try {
-                const response = await fetch(`/social/friends/request/${userId}`, {
-                    method: 'POST',
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    },
-                });
-                if (!response.ok) {
-                    throw new Error(t('friends.errors.sendError'));
-                }
-                setAddFriends(previous => new Set(previous).add(userId));
-                onFriendshipChanged();
+        try {
+            const response = await fetch(`/social/friends/request/${userId}`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+            });
+            if (!response.ok) {
+                throw new Error(t('friends.errors.sendError'));
             }
-            catch (error) {
-                setAddErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
-            }
-            finally {
-                setIsAdding(false);
-            }
+            setAddFriends(previous => new Set(previous).add(userId));
+            onFriendshipChanged();
         }
-        else {
-            setIsAdding(false);
-            logout();
-            throw new Error('Unathorized');
+        catch (error) {
+            setAddErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
+        }
+        finally {
+            setPendindUsersIds(prev => {
+                const next = new Set(prev);
+                next.delete(userId);
+                return next;
+            });
         }
     }
 
     async function removeRequest(userId: number) {
-        setIsRemoving(true);
+        if (!token) {
+            logout();
+            return;
+        }
+
+        setPendindUsersIds(prev => new Set(prev).add(userId));
         setRemoveErrorMessage('');
 
-        if (token) {
-            try {
-                const response = await fetch(`/social/friends/request/${userId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    },
-                });
-                if (!response.ok) {
-                    throw new Error(t('friends.errors.sendError'));
-                }
-                setAddFriends(previous => {
-                    const next = new Set(previous);
-                    next.delete(userId);
-                    return next;
-                });
-                onFriendshipChanged();
+        try {
+            const response = await fetch(`/social/friends/request/${userId}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+            });
+            if (!response.ok) {
+                throw new Error(t('friends.errors.sendError'));
             }
-            catch (error) {
-                setRemoveErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
-            }
-            finally {
-                setIsRemoving(false);
-            }
+            setAddFriends(previous => {
+            const next = new Set(previous);
+                next.delete(userId);
+                return next;
+            });
+            onFriendshipChanged();
         }
-        else {
-            setIsRemoving(false);
-            logout();
-            throw new Error('Unathorized');
+        catch (error) {
+            setRemoveErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
+        }
+        finally {
+            setPendindUsersIds(prev => {
+                const next = new Set(prev);
+                next.delete(userId);
+                return next;
+            });
         }
     }
 
@@ -207,7 +218,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                 <p role="alert" className="m-2 text-center text-red-700">{errorMessage}</p>
             }
 
-            {!isLoading && !errorMessage && searchResults.length === 0 && (
+            {searchUsername.trim() && !isLoading && !errorMessage && searchResults.length === 0 && (
                 <p className="m-2 text-center text-[#0059E4]">{t('friends.noUsers')}</p>
             )}
 
@@ -224,6 +235,9 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                     {searchResults.map(user => {
                         const isFriend = friendIds.has(user.id);
                         const requestSent = addFriends.has(user.id);
+                        const isPending = pendindUsersIds.has(user.id);
+
+
 
                         return (
                             <li key={user.id} className="flex items-center gap-3 rounded border border-[#0059E4]/50 bg-white p-2">
@@ -253,13 +267,13 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                                             void addFriend(user.id)
                                         }
                                     }}
-                                    disabled={isAdding || isFriend || isRemoving}
+                                    disabled={isFriend || isPending}
                                     className="shrink-0 rounded border border-[#0059E4] px-2 py-1 text-sm text-[#0059E4] hover:bg-blue-50 disabled:opacity-50"
                                 >
-                                    {isAdding ? t('common.loading')
-                                        : isFriend ? t('friends.alreadyFriend')
-                                            : requestSent ? t('friends.deleteRequest')
-                                                : t('friends.add')
+                                    {isFriend ? t('friends.alreadyFriend')
+                                        : isPending ? t('common.loading')
+                                        : requestSent ? t('friends.deleteRequest')
+                                            : t('friends.add')
                                     }
                                 </button>
 

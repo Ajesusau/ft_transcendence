@@ -96,7 +96,6 @@ function Header() {
                 >
 
                     <button
-                        ref={settingsButtonRef}
                         type="button"
                         onClick={() => {navigate('/friends'); setMenuOpen(false); }}
                         className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
@@ -105,7 +104,6 @@ function Header() {
                     </button>
 
                     <button
-                        ref={settingsButtonRef}
                         type="button"
                         onClick={() => {navigate('/tournaments'); setMenuOpen(false); }}
                         className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
