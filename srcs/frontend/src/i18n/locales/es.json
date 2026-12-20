@@ -20,14 +20,14 @@
     "description": "Introduce tus datos",
     "forgotPassword": "¿Has olvidado tu contraseña?",
     "submit": "Iniciar sesión",
-    "googleOauth": "Iniciar sesión con Google",
+    "42Oauth": "Iniciar sesión con ",
     "noAccount": "¿No tienes una cuenta?"
   },
   "register": {
     "title": "Crear Cuenta",
     "namePlaceholder": "Elige tu nombre de usuario",
     "usernamePlaceholder": "Introduce tu nombre",
-    "googleOauth": "Registrarse con Google"
+    "42Oauth": "Registrarse con "
   },
   "loginRegister": {
     "emailPlaceholder": "Introduce tu dirección de correo electrónico",

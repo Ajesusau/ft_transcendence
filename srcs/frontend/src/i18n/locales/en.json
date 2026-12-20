@@ -14,21 +14,23 @@
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
     "connectionError": "Connection error",
-    "unequalPasswords": "Passwords do not match"
+    "unequalPasswords": "Passwords do not match",
+    "oauthFailed": "Could not sign in with 42. Please try again.",
+    "oauthEmailExists": "An account with this email already exists. Please sign in with your password."
   },
   "login": {
     "title": "Welcome back",
     "description": "Please enter your details",
     "forgotPassword": "Forgot password?",
     "submit": "Sign in",
-    "googleOauth": "Sign in with Google",
+    "42Oauth": "Sign in with ",
     "noAccount": "Don't have an account?"
   },
   "register": {
     "title": "Create Account",
     "namePlaceholder": "Choose your username",
     "usernamePlaceholder": "Enter your name",
-    "googleOauth": "Sign up with Google"
+    "42Oauth": "Sign up with "
   },
   "loginRegister": {
     "emailPlaceholder": "Enter your email address",
