@@ -67,10 +67,10 @@ class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(InvalidData.class)
-	public ResponseEntity<Map<String, String>>	handleTournamentAlreadyStartedException(RuntimeException ex)
+	public ResponseEntity<Map<String, String>> handleInvalidData(InvalidData ex)
 	{
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
-					"error","Tournament data error",
+					"error", "INVALID_DATA",
 					"message", ex.getMessage()
 					));
 	}
