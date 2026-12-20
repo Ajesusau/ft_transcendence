@@ -26,7 +26,6 @@ public class TournamentResultService {
     private final MatchRepository matchRepository;
     private final PositionRepository positionRepository;
     private final Clock clock;
-    
 
     public TournamentResultService(
             TournamentRepository tournamentRepository,
@@ -86,7 +85,7 @@ public class TournamentResultService {
             if (match.winner().isPresent()) {
                 continue;
             }
-            Result result = registerResult(tournamentId, match.id());
+            Result result = resolveMatch(tournamentId, all, match.id());
             if (result == Result.RECORDED) {
                 resolved.add(match.id());
             } else {
@@ -115,6 +114,10 @@ public class TournamentResultService {
         }
 
         List<Match> lockedMatches = matchRepository.findByTournamentIdForUpdate(tournamentId);
+        return resolveMatch(tournamentId, lockedMatches, matchId);
+    }
+
+    private Result resolveMatch(long tournamentId, List<Match> lockedMatches, long matchId) {
         Optional<Match> matchResult = lockedMatches.stream()
                 .filter(match -> match.id() == matchId)
                 .findFirst();
@@ -123,6 +126,9 @@ public class TournamentResultService {
         }
 
         Match match = matchResult.orElseThrow();
+        if (match.winner().isPresent()) {
+            return Result.ALREADY_PLAYED;
+        }
         if (match.participant1Id().isEmpty() || match.participant2Id().isEmpty()) {
             return Result.NOT_READY_TO_PLAY;
         }
@@ -133,17 +139,17 @@ public class TournamentResultService {
         if (previousRoundOpen) {
             return Result.NOT_READY_TO_PLAY;
         }
-        
+
         ParticipantId p1 = match.participant1Id().orElseThrow();
         ParticipantId p2 = match.participant2Id().orElseThrow();
-        
+
         Optional<Position> position1 = positionOf(tournamentId, p1);
         Optional<Position> position2 = positionOf(tournamentId, p2);
         if (position1.isEmpty() || position2.isEmpty()
-            || !position1.get().pointsEntered() || !position2.get().pointsEntered()
-            || !Objects.equals(position1.get().pointsRound(), match.roundNumber())
-            || !Objects.equals(position2.get().pointsRound(), match.roundNumber())) {
-        return Result.POINTS_PENDING;
+                || !position1.get().pointsEntered() || !position2.get().pointsEntered()
+                || !Objects.equals(position1.get().pointsRound(), match.roundNumber())
+                || !Objects.equals(position2.get().pointsRound(), match.roundNumber())) {
+            return Result.POINTS_PENDING;
         }
         int points1 = position1.get().points();
         int points2 = position2.get().points();
@@ -172,7 +178,6 @@ public class TournamentResultService {
             case NEXT_SLOT_OCCUPIED -> Result.NEXT_SLOT_OCCUPIED;
         };
     }
-
 
     public enum CloseRoundStatus {
         OK,
