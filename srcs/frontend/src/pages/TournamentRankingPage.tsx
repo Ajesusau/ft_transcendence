@@ -209,6 +209,16 @@ function getEliminationRanks(rounds: TournamentRound[]): Map<string, number> {
     return ranks;
 }
 
+function getActiveRoundParticipantIds(tournament: TournamentView, roundNumber: number): Set<string> {
+    const round = tournament.bracket?.find((candidate) => candidate.name === `Ronda ${roundNumber}`);
+    return new Set(
+        round?.matches
+            .filter((match) => !match.winnerId)
+            .flatMap((match) => [match.participant1Id, match.participant2Id])
+            .filter((participantId) => participantId !== '') ?? [],
+    );
+}
+
 async function loadTournament(id: number, token: string | null): Promise<TournamentView> {
     const base = `/tournament/${id}`;
     const [details, bracket, ranking, state] = await Promise.all([
@@ -558,6 +568,9 @@ export default function TournamentRankingPage() {
     const visibleError = isValidId ? errorMessage : 'El identificador del torneo no es válido.';
 
     const getToken = () => localStorage.getItem('token') ?? token;
+    const activeParticipantIds = tournament && tournament.openRound !== null
+        ? getActiveRoundParticipantIds(tournament, tournament.openRound)
+        : new Set<string>();
 
     // entra en modo edicion y precarga los puntos de quien ya los tiene introducidos
    const startEditing = () => {
@@ -566,7 +579,11 @@ export default function TournamentRankingPage() {
         setEditingRound(tournament.openRound);
         const initialDrafts: Record<string, string> = {};
             for (const entry of tournament.ranking) {
-                if (entry.pointsEntered) {
+                if (
+                    activeParticipantIds.has(entry.id) &&
+                    entry.pointsEntered &&
+                    entry.pointsRound === tournament.openRound
+                ) {
                     initialDrafts[entry.id] = String(entry.points);
                 }
             }
@@ -637,16 +654,19 @@ export default function TournamentRankingPage() {
             return;
         }
 
+        const activeRoundParticipantIds = getActiveRoundParticipantIds(tournament, editingRound);
         const invalid: Record<string, string> = {};
         const changes: PointsChange[] = [];
         for (const entry of tournament.ranking) {
+            if (!activeRoundParticipantIds.has(entry.id)) continue;
             const raw = drafts[entry.id];
             if (raw === undefined) continue;
             const value = Number(raw);
             if (raw.trim() === '' || !Number.isInteger(value) || value < 0) {
                 invalid[entry.id] = 'Introduce un número entero mayor o igual que 0.';
             } else if (entry.pointsRound !== tournament.openRound || value !== entry.points) {
-                changes.push({ participantId: entry.id, points: value });
+                const totalPoints = entry.pointsRound === editingRound ? value : entry.points + value;
+                changes.push({ participantId: entry.id, points: totalPoints });
             }
         }
         if (Object.keys(invalid).length > 0) {
@@ -932,7 +952,7 @@ useEffect(() => {
                                                     </td>
                                                     <td className="border-b border-black px-3 py-[0.6rem]">{usernames[entry.id] ?? entry.id}</td>
                                                     <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem]">
-                                                      {editing && isAdmin && canEdit ? (
+                                                      {editing && isAdmin && canEdit && activeParticipantIds.has(entry.id) ? (
                                                             <>
                                                                 <input
                                                                     type="number"
