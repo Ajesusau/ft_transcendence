@@ -10,4 +10,6 @@ public interface TournamentRepository {
     Optional<Tournament> findById(long id);
 
     List<Tournament> findAll();
+
+    List<Long> findAllIds();
 }

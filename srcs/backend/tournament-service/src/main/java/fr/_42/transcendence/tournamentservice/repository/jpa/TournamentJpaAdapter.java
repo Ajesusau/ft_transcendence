@@ -36,6 +36,13 @@ public class TournamentJpaAdapter implements TournamentRepository {
                 .toList();
     }
 
+    @Override
+    public List<Long> findAllIds() {
+        return inscriptionRepository.findAll().stream()
+                .map(Inscription::getId)
+                .toList();
+    }
+
     private Tournament toDomain(Inscription entity) {
         return new Tournament(
                 entity.getId(),
