@@ -255,18 +255,25 @@ public class UserService {
 		return adminGetUserData(userId);
 	}
 
-	public void adminDeleteUser(Long adminId, Long userId) {
+	public void adminDeleteUser(Long adminId, Long userId, String confirmation) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		if (userId.equals(adminId)) {
 			throw new ForbiddenOperationException("No puedes eliminar tu usuario");
 		}
+		if (!user.getUsername().equals(confirmation)) {
+			throw new InvalidRequestException("Confirmación inválida: escribe el username del usuario a eliminar");
+		}
 		if (user.getRole() == UserRole.ADMIN && userRepository.countByRole(UserRole.ADMIN) <= 1) {
 			throw new ForbiddenOperationException("No puedes eliminar al último administrador. Asigna primero otro administrador.");
 		}
+		String email = user.getEmail();
+		String username = user.getUsername();
+
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(user.getId());
 		tokenBlacklistService.revokeUserTokens(user.getId());
+		emailService.sendDeletionConfirmation(email, username);
 	}
 
 	public void exportUserData(Long userId) {

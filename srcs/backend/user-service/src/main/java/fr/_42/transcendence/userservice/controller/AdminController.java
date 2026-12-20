@@ -2,6 +2,7 @@ package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.AdminUserDataResponse;
 import fr._42.transcendence.userservice.dto.AdminUserUpdateRequest;
+import fr._42.transcendence.userservice.dto.DeleteUserRequest;
 import fr._42.transcendence.userservice.service.TwoFactorService;
 import fr._42.transcendence.userservice.service.UserService;
 import jakarta.validation.Valid;
@@ -42,9 +43,10 @@ public class AdminController {
     }
 
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<Void> deleteUser(Principal principal, @PathVariable Long id) {
+    public ResponseEntity<Void> deleteUser(Principal principal, @PathVariable Long id,
+                                           @Valid @RequestBody DeleteUserRequest request) {
         Long adminId = Long.parseLong(principal.getName());
-        userService.adminDeleteUser(adminId, id);
+        userService.adminDeleteUser(adminId, id, request.confirmation());
         return ResponseEntity.noContent().build();
     }
 
