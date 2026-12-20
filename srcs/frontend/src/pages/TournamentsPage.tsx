@@ -10,7 +10,7 @@ import type { Tournament, TournamentEvent } from '../types/tournament';
 
 function TournamentPanel(){
     const { t } = useTranslation();
-    const { navigate } = useNavigate();
+    const navigate = useNavigate();
     const { token, logout, isAdmin } = useAuth();
 	const client = useWebSocket();
     const [tournaments, setTournaments] = useState<Tournament[]>([]);
