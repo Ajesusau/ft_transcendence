@@ -1,87 +1,23 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Header from '../components/Header'; // componente header
 import Footer from '../components/Footer'; // componente pie de pagina
 import { useAuth } from '../hooks/useAuth'; // para el token
 import { useNavigate, useParams } from 'react-router-dom'; // para navegar y leer parámetros de la URL
+import type {
+    ApiBracket,
+    ApiDetails,
+    ApiRanking,
+    ApiState,
+    ApiUserBatchProfile,
+    CloseRoundOutcome,
+    PointsChange,
+    TournamentEditForm,
+    TournamentMatch,
+    TournamentRound,
+    TournamentView,
+} from '../types/tournamentRanking';
 
 const REFRESH_INTERVAL_MS = 30000; // refresca la pagina cada 30s
-
-// interfacer Api* describen lo que devuelve el backend: detalles, cuadro, ranking y estado.
-interface TournamentMatch { // modelo interno que usa la pagina para partidos
-    id: string;
-    participant1Id: string;
-    participant2Id: string;
-    winnerId?: string;
-}
-
-interface TournamentRound { // modelo interno para rondas
-    name: string;
-    matches: TournamentMatch[];
-}
-
-interface ApiParticipant {
-    id: string;
-    name: string;
-}
-
-interface ApiDetails {
-    name: string;
-    description: string;
-    creationTime: string;
-    initTime: string;
-    inscriptionFinalTime: string;
-    capacity: number;
-    participants: ApiParticipant[];
-}
-
-interface ApiBracket {
-    rounds: {
-        roundNumber: number;
-        matches: {
-            id: number;
-            participant1: ApiParticipant | null;
-            participant2: ApiParticipant | null;
-            winnerId?: string | null;
-        }[];
-    }[];
-}
-
-interface ApiRanking {
-    entries: { participantId: string; points: number; pointsEntered: boolean; pointsRound: number | null; rank: number }[];
-}
-
-interface ApiState {
-    status: 'NOT_OPEN_YET' | 'OPEN' | 'FULL' | 'READY_FOR_DRAW' | 'CANCELLED' | 'STARTED';
-    registrationOpen: boolean;
-}
-
-interface TournamentView { //modelo interno
-    name: string;
-    description: string;
-    creationTime: string;
-    initTime: string;
-    inscriptionFinalTime: string;
-    capacity: number;
-    enrolled: string[];
-    ranking: { id: string; points: number; pointsEntered: boolean, pointsRound: number | null; rank: number }[];
-    bracket: TournamentRound[] | null;
-    status: ApiState['status'];
-    registrationOpen: boolean;
-    cancelled: boolean;
-    started: boolean;
-    openRound: number | null;
-}
-
-interface PointsChange { //cambios de puntos que se envían
-    participantId: string;
-    points: number;
-}
-
-interface CloseRoundOutcome {
-    mensaje: string;
-    resolved: number[];
-    pending: Record<string, string>;
-}
 
 async function authenticatedFetch(
     input: RequestInfo | URL,
@@ -525,15 +461,29 @@ export default function TournamentRankingPage() {
     const [reloadTick, setReloadTick] = useState(0);
     const [closing, setClosing] = useState(false);
     const [inscrit, setInscrit] = useState(false);
+    const [inscriptionError, setInscriptionError] = useState<string | null>(null);
     const [loadingInscrit, setLoadingInscrit] = useState(false);
     const [editingTournament, setEditingTournament] = useState(false);
-    const [editForm, setEditForm] = useState({
+    const [editForm, setEditForm] = useState<TournamentEditForm>({
         name: '',
         description: '',
         inscriptionEventTime: '',
         initEventTime: '',
     });
     const [usernames, setUsernames] = useState<Record<number, string>>({});
+    const [usernamesError, setUsernamesError] = useState<string | null>(null);
+    const loadedUsernameIds = useRef(new Set<number>());
+    const loadingUsernameIds = useRef(new Set<number>());
+
+    const checkInscrito = useCallback(async (currentTournamentId: number): Promise<boolean> => {
+        if (!token) return false;
+        const response = await authenticatedFetch('/tournament/inscription/get-mine', {}, token, logout);
+        if (!response.ok) {
+            throw new Error(`No se pudo comprobar la inscripción (HTTP ${response.status}).`);
+        }
+        const mine: { id: number }[] = await response.json();
+        return mine.some((entry) => Number(entry.id) === currentTournamentId);
+    }, [token, logout]);
 
     //llama a loadTournament al entrar y cada 30s. limpia temporizador al salir y distingue "torneo no encontrado"
     useEffect(() => {
@@ -548,7 +498,18 @@ export default function TournamentRankingPage() {
                     if (cancelled) return;
                     loaded = true;
                     setTournament(data);
-                    checkInscrito(Number(id)).then(setInscrit);
+                    checkInscrito(tournamentId)
+                        .then((isEnrolled) => {
+                            if (cancelled) return;
+                            setInscrit(isEnrolled);
+                            setInscriptionError(null);
+                        })
+                        .catch((error: unknown) => {
+                            if (cancelled) return;
+                            setInscriptionError(error instanceof Error
+                                ? error.message
+                                : 'No se pudo comprobar la inscripción.');
+                        });
                     setErrorMessage(null);
                 })
                 .catch((error: unknown) => {
@@ -574,7 +535,7 @@ export default function TournamentRankingPage() {
             cancelled = true;
             window.clearInterval(timer);
         };
-    }, [tournamentId, isValidId, token, logout, reloadTick]);
+    }, [tournamentId, isValidId, token, logout, reloadTick, checkInscrito]);
 
     const visibleError = isValidId ? errorMessage : 'El identificador del torneo no es válido.';
 
@@ -603,24 +564,29 @@ export default function TournamentRankingPage() {
     };
 
     const loadTournamentConfig = async () => {
-        const res = await authenticatedFetch(
-            `/tournament/inscription/${tournamentId}/get`,
-            {},
-            token,
-            logout,
-        );
-        if (!res.ok) {
-            alert('No se pudieron cargar los datos del torneo.');
-            return;
+        try {
+            const res = await authenticatedFetch(
+                `/tournament/inscription/${tournamentId}/get`,
+                {},
+                token,
+                logout,
+            );
+            if (!res.ok) {
+                throw new Error(`No se pudieron cargar los datos del torneo (HTTP ${res.status}).`);
+            }
+            const data = await res.json();
+            setEditForm({
+                name: data.name,
+                description: data.description,
+                inscriptionEventTime: toLocalInput(data.inscriptionEventTime),
+                initEventTime: toLocalInput(data.initEventTime),
+            });
+            setEditingTournament(true);
+        } catch (error) {
+            alert(error instanceof Error
+                ? error.message
+                : 'No se pudieron cargar los datos del torneo.');
         }
-        const data = await res.json();
-        setEditForm({
-            name: data.name,
-            description: data.description,
-            inscriptionEventTime: toLocalInput(data.inscriptionEventTime),
-            initEventTime: toLocalInput(data.initEventTime),
-        });
-        setEditingTournament(true);
     };
 
     const handleSaveEdition = async () => {
@@ -774,31 +740,73 @@ const handleUnsubscribe = async () => {
     setLoadingInscrit(false);
 };
 
-// verifica si el usuario actual está inscrito en el torneo
-const checkInscrito = async (tournamentId: number) => {
-    if (!token) return false;
-    const res = await authenticatedFetch('/tournament/inscription/get-mine', {}, token, logout);
-    if (!res.ok) return false;
-    const mine: { id: number }[] = await res.json();
-    return mine.some((t) => Number(t.id) === Number(tournamentId));
-};
-
-const getUsername = async (userId: number): Promise<string> => {
-    const res = await authenticatedFetch(`/user/${userId}`, {}, token, logout);
-    if (!res.ok) return String(userId);
-    const data: { username: string } = await res.json();
-    return data.username;
-};
-
+const enrolledIdsKey = [...new Set((tournament?.enrolled ?? [])
+    .map(Number)
+    .filter((userId) => Number.isSafeInteger(userId) && userId > 0))]
+    .join(',');
 useEffect(() => {
-    if (!tournament) return;
-    tournament.enrolled.forEach((userId) => {
-        if (usernames[userId]) return;
-        getUsername(userId).then((name) =>
-            setUsernames((prev) => ({ ...prev, [userId]: name }))
-        );
-    });
-}, [tournament]);
+    if (!enrolledIdsKey) return;
+
+    const loadingIds = loadingUsernameIds.current;
+    const participantIds = enrolledIdsKey.split(',').map(Number);
+    const idsToLoad = participantIds.filter((userId) =>
+        !loadedUsernameIds.current.has(userId) && !loadingIds.has(userId)
+    );
+    if (idsToLoad.length === 0) return;
+
+    idsToLoad.forEach((userId) => loadingIds.add(userId));
+    let cancelled = false;
+
+    const loadUsernames = async () => {
+        try {
+            setUsernamesError(null);
+            const response = await authenticatedFetch('/user/batch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(idsToLoad),
+            }, token, logout);
+            if (!response.ok) {
+                throw new Error(`No se pudieron cargar los nombres de los participantes (HTTP ${response.status}).`);
+            }
+
+            const users: unknown = await response.json();
+            if (!Array.isArray(users)) {
+                throw new Error('La respuesta de nombres de usuario no es válida.');
+            }
+
+            const namesById: Record<number, string> = {};
+            for (const user of users) {
+                if (typeof user !== 'object' || user === null) continue;
+                const profile = user as Partial<ApiUserBatchProfile>;
+                const userId = Number(profile.id);
+                if (idsToLoad.includes(userId) && typeof profile.username === 'string') {
+                    namesById[userId] = profile.username;
+                }
+            }
+
+            if (cancelled) return;
+            Object.keys(namesById).forEach((userId) => loadedUsernameIds.current.add(Number(userId)));
+            setUsernames((previous) => ({ ...previous, ...namesById }));
+            if (idsToLoad.some((userId) => !namesById[userId])) {
+                setUsernamesError('No se encontraron nombres para algunos participantes.');
+            }
+        } catch (error) {
+            if (!cancelled) {
+                setUsernamesError(error instanceof Error
+                    ? error.message
+                    : 'No se pudieron cargar los nombres de los participantes.');
+            }
+        } finally {
+            idsToLoad.forEach((userId) => loadingIds.delete(userId));
+        }
+    };
+
+    void loadUsernames();
+    return () => {
+        cancelled = true;
+        idsToLoad.forEach((userId) => loadingIds.delete(userId));
+    };
+}, [enrolledIdsKey, token, logout]);
 
     const canEdit = !!tournament && !tournament.cancelled && tournament.openRound !== null && tournament.started; //controlador de botones
     const hasBracket = !!tournament?.bracket?.length;
@@ -889,6 +897,9 @@ useEffect(() => {
                                         </p>
                                     )}
 
+                                    {inscriptionError && (
+                                        <p className="text-sm text-red-700" role="alert">{inscriptionError}</p>
+                                    )}
                                     <div className="mt-auto flex items-center justify-between gap-2 pt-4">
                                         <div className="flex gap-2">
                                             {!inscrit && (
@@ -957,6 +968,11 @@ useEffect(() => {
                                     <h2 className="mb-3 font-bold text-[#0059E4] [font-size:1rem]">
                                         Cuadro de eliminatorias
                                     </h2>
+                                    {usernamesError && (
+                                        <p className="mb-3 text-sm text-red-700" role="alert">
+                                            {usernamesError}
+                                        </p>
+                                    )}
                                     <TournamentBracket tournament={tournament} usernames={usernames} />
                                 </section>
                             </section>
