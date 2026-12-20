@@ -9,17 +9,17 @@ import jakarta.transaction.Transactional;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
-import fr._42.transcendence.tournamentservice.dto.InscriptionRequest;
 import fr._42.transcendence.tournamentservice.dto.InscriptionDto;
+import fr._42.transcendence.tournamentservice.dto.InscriptionRequest;
 import fr._42.transcendence.tournamentservice.dto.InscriptionWebsocketEvent;
 import fr._42.transcendence.tournamentservice.dto.UpdateInscriptionRequest;
 import fr._42.transcendence.tournamentservice.entity.Inscription;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
 import fr._42.transcendence.tournamentservice.exception.CapacityIsFullException;
-import fr._42.transcendence.tournamentservice.exception.InscriptionClosedException;
-import fr._42.transcendence.tournamentservice.exception.InvalidData;
 import fr._42.transcendence.tournamentservice.exception.InscriptionAlreadyStartedException;
+import fr._42.transcendence.tournamentservice.exception.InscriptionClosedException;
 import fr._42.transcendence.tournamentservice.exception.InscriptionNotFoundException;
+import fr._42.transcendence.tournamentservice.exception.InvalidData;
 import fr._42.transcendence.tournamentservice.exception.UserIsAlreadyJoinedException;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
@@ -95,8 +95,8 @@ public class InscriptionService {
 	{
 		Inscription tour = tournamentRepository.findById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
 
-		if (Instant.now().isAfter(tour.getInitEventTime()))
-			throw new InscriptionAlreadyStartedException("Tournament just started");
+		if (Instant.now().isAfter(tour.getInscriptionEventFinalTime()))
+			throw new InscriptionAlreadyStartedException("Tournament is closed");
 
 		InscriptionUsers participant = tournamentUsersRepository
 			.findByTournamentIdAndUserId(id, userId)
@@ -150,7 +150,7 @@ public class InscriptionService {
 	{
 		Inscription	tour = tournamentRepository.findById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
 		
-		if (Instant.now().isAfter(tour.getInitEventTime()))
+		if (Instant.now().isAfter(tour.getInscriptionEventFinalTime()))
 			throw new InscriptionAlreadyStartedException("Tournament in progress");
 		
 		tour.setName(data.name());
