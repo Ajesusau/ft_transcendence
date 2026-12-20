@@ -1,5 +1,4 @@
-import React,{ useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom';
+import React,{ useState, useEffect, useRef } from 'react';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import Header from '../components/Header.tsx';
@@ -11,7 +10,6 @@ const BASE_AVATAR = "/user_image.jpeg";
 
 export default function SettingsPage() {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { token } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -27,7 +25,7 @@ export default function SettingsPage() {
     const [passwordMessage, setPasswordMessage] = useState<string>('');
     const [errorPasswordMessage, setErrorPasswordMessage] = useState<string>('');
 
-    const [avatarUrl, setAvatarUrl] = useState<string>('');
+    const [avatarUrl, setAvatarUrl] = useState<string>(BASE_AVATAR);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [avatarMessage, setAvatarMessage] = useState<string>('');
     const [errorAvatarMessage, setErrorAvatarMessage] = useState<string>('');
@@ -223,7 +221,6 @@ export default function SettingsPage() {
                 if (prev.startsWith('blob:')) URL.revokeObjectURL(prev);
                 return objectUrl;
             });
-
             setAvatarMessage('Avatar changed successfully');
         }
         catch (error) {
@@ -451,7 +448,7 @@ export default function SettingsPage() {
                                     value={currentPassword}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCurrentPassword(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
-                                    required
+
                                 />
                             </div>
 

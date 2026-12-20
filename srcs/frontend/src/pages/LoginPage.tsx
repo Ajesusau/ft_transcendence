@@ -1,11 +1,11 @@
 import React,{ useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
 import Footer from '../components/Footer.tsx';
 import Language from "../components/Language.tsx";
 import { PiAvocadoFill } from "react-icons/pi";
-import { FaGoogle } from "react-icons/fa";
+import { Si42 } from "react-icons/si";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 export default function LoginForm() {
@@ -18,14 +18,25 @@ export default function LoginForm() {
 
     const navigate = useNavigate();
     const location = useLocation();
+    const [searchParams] = useSearchParams();
 
     useEffect(() => {
         const redirectedError = location.state?.error as string | undefined;
         if (redirectedError) {
             setErrorMessage(redirectedError);
             navigate(location.pathname, { replace: true, state: null });
+            return;
         }
-    }, [location.state, location.pathname, navigate]);
+        const oauthError = searchParams.get('error');
+        if (oauthError) {
+            if (oauthError === 'email_exists') {
+                setErrorMessage(t('errors.oauthEmailExists'));
+            } else {
+                setErrorMessage(t('errors.oauthFailed'));
+            }
+            navigate(location.pathname, { replace: true });
+        }
+    }, [location.state, location.pathname, navigate, searchParams, t]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -156,8 +167,10 @@ export default function LoginForm() {
                 </div>
 
                 <button
+                    type="button"
+                    onClick={() => { window.location.href = '/user/auth/42/login'; }}
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
-                    <FaGoogle className="me-2"/> {t('login.googleOauth')}
+                    {t('login.42Oauth')} <Si42 className="ml-2"/>
                 </button>
 
                 <div className="mt-2 text-center text-white text-sm">
