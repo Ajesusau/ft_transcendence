@@ -67,8 +67,13 @@ public class JwtChannelInterceptor implements ChannelInterceptor
 						)
 					);
 		}
+		else if (StompCommand.DISCONNECT.equals(accessor.getCommand()))
+			return message;
 		else if(accessor.getUser() == null)
 			throw new MessagingException("Not authenticated");
+		else if (StompCommand.SEND.equals(accessor.getCommand())
+				&& (accessor.getDestination() == null || !accessor.getDestination().startsWith("/app/")))
+			throw new MessagingException("Forbidden destination");
 		return message;
 	}
 }
