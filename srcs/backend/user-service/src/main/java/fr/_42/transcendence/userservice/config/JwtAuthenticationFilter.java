@@ -43,6 +43,11 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
                 jwtUtils.validateJwtToken(token);
                 String userId = jwtUtils.getUserIdFromJwtToken(token);
                 String userRole = jwtUtils.getRoleFromJwtToken(token);
+                long issuedAtMs = jwtUtils.getIssuedAtMsFromJwtToken(token);
+                if (blacklistService.isUserRevoked(userId, issuedAtMs)) {
+                    AuthErrors.unauthorized(response);
+                    return;
+                }
 
                 List<GrantedAuthority> authorities = Collections.singletonList(
                         new SimpleGrantedAuthority("ROLE_" + userRole)
