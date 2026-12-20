@@ -49,6 +49,9 @@ public class TournamentDrawService {
         if (!state.readyForDraw()) {
             return DrawOutcome.NOT_READY;
         }
+        if (matchRepository.existsByTournamentId(tournamentId)) {
+            return DrawOutcome.ALREADY_EXISTS;
+}
 
         List<Participant> participants = new ArrayList<>(
                 participantRepository.findByTournamentId(tournamentId)

@@ -27,4 +27,6 @@ public interface MatchRepository {
     boolean saveResultIfUnplayed(Match match);
 
     ResultAdvanceOutcome recordResultAndAdvance(Match matchWithScore);
+
+    boolean existsByTournamentId(long tournamentId);
 }

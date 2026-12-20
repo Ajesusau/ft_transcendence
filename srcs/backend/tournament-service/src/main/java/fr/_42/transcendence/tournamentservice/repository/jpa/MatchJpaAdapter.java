@@ -53,6 +53,12 @@ public class MatchJpaAdapter implements MatchRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean existsByTournamentId(long tournamentId) {
+        return repository.existsByTournamentId(tournamentId);
+    }
+
+    @Override
     public boolean saveBracketIfAbsent(long tournamentId, List<Match> matches) {
         Objects.requireNonNull(matches, "La lista de partidos es obligatoria");
         if (matches.isEmpty()) {

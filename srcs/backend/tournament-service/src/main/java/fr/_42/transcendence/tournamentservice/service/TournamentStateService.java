@@ -43,7 +43,6 @@ public class TournamentStateService {
                 && !started
                 && enrolledParticipants < tournament.capacity();
         boolean readyForDraw = !now.isBefore(tournament.inscriptionFinalTime())
-                && !started
                 && enrolledParticipants == tournament.capacity();
 
         TournamentStatus status;
