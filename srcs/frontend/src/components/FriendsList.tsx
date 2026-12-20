@@ -157,7 +157,7 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
                 </p>
             ) : (
 
-                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-3">
 
                     {friends.map(friend => (
                             <li
@@ -185,7 +185,7 @@ export default function FriendsList({ friendsLoaded }: FriendsListProps) {
                                     disabled={isLoading}
                                     className="shrink-0 rounded border border-red-600 px-2 py-1 text-sm text-red-700 hover:bg-red-100 disabled:opacity-50"
                                 >
-                                    {isRemoving ? t('common.loading') : t('friendsPage.remove')}
+                                    {isRemoving ? t('common.loading') : t('friends.remove')}
                                 </button>
 
                                 {removeErrorMessage &&
