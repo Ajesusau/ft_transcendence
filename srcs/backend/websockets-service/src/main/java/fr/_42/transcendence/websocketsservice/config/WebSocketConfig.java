@@ -1,5 +1,6 @@
 package fr._42.transcendence.websocketsservice.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.ChannelRegistration;
@@ -13,6 +14,8 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
+	@Value("${app.appUrl}")
+	private String appUrl;
 	private final JwtChannelInterceptor jwtChannelInterceptor;
 
 	public WebSocketConfig(JwtChannelInterceptor jwtChannelInterceptor)
@@ -25,6 +28,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 	{
 		registry.addEndpoint("/ws")
 				.setAllowedOrigins(
+						appUrl,
 						"https://trans.42.fr",
 						"https://localhost",
 						"https://127.0.0.1"
