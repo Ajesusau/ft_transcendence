@@ -71,11 +71,9 @@ vault kv put secret/tournament-service \
 	redis_password="${REDIS_PASSWORD:-redis_pass}"
 
 vault kv put secret/websockets-service \
-	db_username="${POSTGRES_USER:-postgres}" \
-	db_password="${POSTGRES_PASSWORD:-postgres_pass}" \
-	database="${POSTGRES_DB:-transcendence_db}" \
 	jwt_password="${JWT_PASSWORD:-jwt_passssssssssssssssssssssssss}" \
-	redis_password="${REDIS_PASSWORD:-redis_pass}"
+	redis_password="${REDIS_PASSWORD:-redis_pass}" \
+	app_url="${APP_URL:-https://localhost}"
 
 vault auth enable approle 2>/dev/null || true
 

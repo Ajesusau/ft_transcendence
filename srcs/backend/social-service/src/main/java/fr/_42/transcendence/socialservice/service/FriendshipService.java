@@ -96,4 +96,13 @@ public class FriendshipService {
                 .map(f -> new FriendResponse(f.getRequesterId()))
                 .toList();
     }
+
+    public boolean areFriends(Long u1, Long u2) {
+        return friendshipRepository
+                .findByRequesterIdAndAddresseeIdAndStatus(u1, u2, FriendshipStatus.ACCEPTED)
+                .isPresent()
+            || friendshipRepository
+                .findByRequesterIdAndAddresseeIdAndStatus(u2, u1, FriendshipStatus.ACCEPTED)
+                .isPresent();
+    }
 }
