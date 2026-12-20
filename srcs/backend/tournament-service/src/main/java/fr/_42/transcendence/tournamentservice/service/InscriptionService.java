@@ -40,6 +40,7 @@ public class InscriptionService {
 			tournament.getId(),
 			tournament.getName(),
 			tournament.getDescription(),
+			tournament.getLocation(),
 			tournament.getInscriptionEventFinalTime(),
 			tournament.getInitEventTime(),
 			tournament.getCapacity(),
@@ -54,6 +55,7 @@ public class InscriptionService {
 
 		newTournament.setName(dto.name());
 		newTournament.setDescription(dto.description());
+		newTournament.setLocation(dto.location());
 		newTournament.setCreationEventTime(Instant.now());
 		newTournament.setInitEventTime(dto.initEventTime());
 		newTournament.setInscriptionEventFinalTime(dto.inscriptionEventTime());
@@ -155,6 +157,7 @@ public class InscriptionService {
 		
 		tour.setName(data.name());
 		tour.setDescription(data.description());
+		tour.setLocation(data.location());
 		tour.setInscriptionEventFinalTime(data.inscriptionEventTime());
 		tour.setInitEventTime(data.initEventTime());
 		tournamentRepository.save(tour);

@@ -46,6 +46,9 @@ public class Inscription
 	@NotBlank
 	private String	description;
 	
+	@NotBlank 
+	private String	location;
+
 	@NotNull
 	private Instant	creationEventTime;
 
