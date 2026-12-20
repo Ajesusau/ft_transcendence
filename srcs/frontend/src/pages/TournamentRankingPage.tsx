@@ -920,16 +920,6 @@ useEffect(() => {
                                             {saving ? 'Guardando…' : editing ? 'Guardar puntos' : 'Editar puntos'}
                                         </button>
                                     )}
-                                    {isAdmin && canEdit && !editing && (
-                                        <button
-                                            type="button"
-                                            className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:opacity-60"
-                                            disabled={closing}
-                                            onClick={handleCloseRound}
-                                        >
-                                            {closing ? 'Cerrando…' : `Cerrar fase (ronda ${tournament.openRound})`}
-                                        </button>
-                                    )}
                                 </div>
                                 
                                 <div className="w-full overflow-x-auto">
@@ -973,6 +963,18 @@ useEffect(() => {
                                         </tbody>
                                     </table>
                                 </div>
+                                {isAdmin && canEdit && !editing && (
+                                    <div className="mt-4 flex justify-center">
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:opacity-60"
+                                            disabled={closing}
+                                            onClick={handleCloseRound}
+                                        >
+                                            {closing ? 'Cerrando…' : `Cerrar fase (ronda ${tournament.openRound})`}
+                                        </button>
+                                    </div>
+                                )}
                             </section>
                         </>
                     )}
