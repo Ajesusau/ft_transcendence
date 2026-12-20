@@ -1,6 +1,7 @@
 package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.*;
+import fr._42.transcendence.userservice.exception.InvalidRequestException;
 import fr._42.transcendence.userservice.service.AuthService;
 import fr._42.transcendence.userservice.service.UserService;
 import jakarta.validation.Valid;
@@ -16,6 +17,7 @@ import java.util.List;
 @RequestMapping("/user")
 class UserController {
 
+	private static final int MAX_BATCH_IDS = 100;
 
 	private final UserService userService;
     private final AuthService authService;
@@ -93,7 +95,12 @@ class UserController {
 
 	@PostMapping("/batch")
 	public ResponseEntity<List<UserProfileResponse>> getUsersByIds(@RequestBody List<Long> ids) {
-		return ResponseEntity.ok(userService.getUsersByIds(ids));
+		if (ids == null || ids.isEmpty())
+			return ResponseEntity.ok(List.of());
+		if (ids.size() > MAX_BATCH_IDS)
+			throw new InvalidRequestException("too many ids (max " + MAX_BATCH_IDS + ")");
+		List<Long> uniqueIds = ids.stream().filter(java.util.Objects::nonNull).distinct().toList();
+		return ResponseEntity.ok(userService.getUsersByIds(uniqueIds));
 	}
 
 	@GetMapping("/search")
