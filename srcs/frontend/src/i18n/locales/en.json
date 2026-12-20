@@ -109,5 +109,21 @@
     "save": "Save Tournament",
     "new-text": "Provide all information related to the tournament",
     "description": "Description"
+  },
+  "friendsPage": {
+    "empty": "You don't have any friends yet.",
+    "loadError": "Couldn't load your friends. Please try again.",
+    "remove": "Unfriend",
+    "removeError": "Couldn't remove this friend. Please try again.",
+    "searchUsers": "Find new friends",
+    "searchPlaceholder": "Search by username",
+    "searchError": "Couldn't search users. Please try again.",
+    "noResults": "No users found.",
+    "add": "Add",
+    "sending": "Sending...",
+    "requestSent": "Request sent",
+    "alreadyFriend": "Already friends",
+    "sendError": "Couldn't send the friend request. Please try again.",
+    "yourFriends": "Your friends"
   }
 }
