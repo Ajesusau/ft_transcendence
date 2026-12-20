@@ -21,6 +21,7 @@ public class TournamentPointsService {
     private final TournamentResultService resultService;
     private final PositionRepository positionRepository;
     private final ParticipantRepository participantRepository;
+    
 
     public TournamentPointsService(
             TournamentDrawService drawService,

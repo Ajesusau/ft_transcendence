@@ -14,6 +14,7 @@ public class TournamentStateService {
 
     private final TournamentRepository tournamentRepository;
     private final ParticipantRepository participantRepository;
+    
 
     public TournamentStateService(
             TournamentRepository tournamentRepository,

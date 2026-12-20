@@ -3,6 +3,7 @@ package fr._42.transcendence.tournamentservice.service;
 import fr._42.transcendence.tournamentservice.domain.Participant;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.domain.Position;
+import fr._42.transcendence.tournamentservice.domain.Match;
 import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.PointEntry;
 import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
@@ -11,6 +12,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
 import java.util.OptionalInt;
+import java.time.Clock;
+import java.util.stream.Stream;
+import java.util.Optional;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -27,17 +31,23 @@ public class TournamentPointsEditService {
     private final ParticipantRepository participantRepository;
     private final PositionRepository positionRepository;
     private final MatchRepository matchRepository;
+    private final Clock clock; 
+    private final TournamentStateService tournamentStateService;
 
     public TournamentPointsEditService(
             TournamentRepository tournamentRepository,
             ParticipantRepository participantRepository,
             PositionRepository positionRepository,
-            MatchRepository matchRepository
+            MatchRepository matchRepository,
+            Clock clock,
+            TournamentStateService tournamentStateService
     ) {
         this.tournamentRepository = Objects.requireNonNull(tournamentRepository);
         this.participantRepository = Objects.requireNonNull(participantRepository);
         this.positionRepository = Objects.requireNonNull(positionRepository);
         this.matchRepository = Objects.requireNonNull(matchRepository);
+        this.clock = Objects.requireNonNull(clock);
+        this.tournamentStateService = Objects.requireNonNull(tournamentStateService);
     }
 
     @Transactional
@@ -45,14 +55,28 @@ public class TournamentPointsEditService {
         if (tournamentRepository.findById(tournamentId).isEmpty()) {
             return new Outcome(Status.TOURNAMENT_NOT_FOUND, Map.of());
         }
+        TournamentStateService.TournamentStatus status = tournamentStateService
+                .getState(tournamentId, clock.instant())
+                .map(TournamentStateService.TournamentStateView::status)
+                .orElse(null);
+        if (status != TournamentStateService.TournamentStatus.STARTED) {
+            return invalid(Map.of("general", "El torneo no está en curso"));
+        }
         if (entries.isEmpty()) {
             return invalid(Map.of("general", "No hay puntos que actualizar"));
         }
 
-        OptionalInt openRound = matchRepository.findByTournamentIdForUpdate(tournamentId).stream()
+        List<Match> matches = matchRepository.findByTournamentIdForUpdate(tournamentId);
+        OptionalInt openRound = matches.stream()
                 .filter(match -> match.winner().isEmpty())
-                .mapToInt(match -> match.roundNumber())
+                .mapToInt(Match::roundNumber)
                 .min();
+        
+        Set<ParticipantId> playingInOpenRound = matches.stream()
+                .filter(match -> match.winner().isEmpty() && openRound.isPresent() && match.roundNumber() == openRound.getAsInt())
+                .flatMap(match -> Stream.of(match.participant1Id(), match.participant2Id()))
+                .flatMap(Optional::stream)
+                .collect(Collectors.toSet());
 
         if (round == null || openRound.isEmpty() || round != openRound.getAsInt()) {
             return invalid(Map.of("general", "La fase ya no está abierta"));
@@ -75,6 +99,8 @@ public class TournamentPointsEditService {
             ParticipantId participantId = new ParticipantId(key);
             if (!members.contains(participantId)) {
                 errors.put(key, "El participante no pertenece al torneo");
+            } else if (!playingInOpenRound.contains(participantId)) {
+                errors.put(key, "El participante no tiene un partido pendiente en la fase abierta");
             } else if (!positions.containsKey(participantId)) {
                 errors.put(key, "El participante aún no tiene posición en el torneo");
             } else if (entry.points() == null || entry.points() < 0) {
