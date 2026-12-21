@@ -25,17 +25,17 @@ type ChatMessageItem = {
     isOwn: boolean;
 };
 
-function formatMessageTime(isoDate: string): string {
+function formatMessageTime(isoDate: string, locale: string): string {
     const date = new Date(isoDate);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleTimeString('es-ES', {
+    return date.toLocaleTimeString(locale, {
         hour: '2-digit',
         minute: '2-digit',
     });
 }
 
 function ChatPage() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { username } = useParams<{ username: string }>();
     const { token, logout } = useAuth();
     const [messages, setMessages] = useState<ChatMessageItem[]>([]);
@@ -274,7 +274,7 @@ function ChatPage() {
                                                             {msg.content}
                                                         </p>
                                                         <span className="shrink-0 text-[10px] text-slate-500">
-                                                            {formatMessageTime(msg.createdAt)}
+                                                            {formatMessageTime(msg.createdAt, i18n.language)}
                                                         </span>
                                                     </div>
                                                 </div>

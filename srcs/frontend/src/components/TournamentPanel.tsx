@@ -13,7 +13,7 @@ type Tournament = {
 };
 
 function TournamentPanel(){
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token, logout } = useAuth();
     const [tournaments, setTournaments] = useState<Tournament[]>([]);
     const [errorMessage, setErrorMessage] = useState<string>('');
@@ -87,11 +87,11 @@ function TournamentPanel(){
                         key={tournament.id}
                         className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
                     >
-                        <span className="font-semibold">
+                        <span dir="auto" className="font-semibold">
                             {tournament.name}
                         </span>
-                        <span className="text-xs ms-2 opacity-70">
-                            {new Date(tournament.initEventTime).toLocaleDateString('es-ES')}
+                        <span dir="ltr" className="text-xs ms-2 opacity-70">
+                            {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
                         </span>
                     </li>
                 ))}

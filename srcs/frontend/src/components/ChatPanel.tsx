@@ -18,10 +18,10 @@ type ChatItem = Friend & {
     lastMessageAt: string;
 };
 
-function formatMessageDate(isoDate: string): string {
+function formatMessageDate(isoDate: string, locale: string): string {
     const date = new Date(isoDate);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleString('es-ES', {
+    return date.toLocaleString(locale, {
         day: '2-digit',
         month: '2-digit',
         year: '2-digit',
@@ -31,7 +31,7 @@ function formatMessageDate(isoDate: string): string {
 }
 
 function ChatPanel() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const { token, logout } = useAuth();
     const [friends, setFriends] = useState<ChatItem[]>([]);
@@ -169,7 +169,7 @@ function ChatPanel() {
                                             {friend.lastMessage}
                                         </p>
                                         <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
-                                            {formatMessageDate(friend.lastMessageAt)}
+                                            {formatMessageDate(friend.lastMessageAt, i18n.language)}
                                         </span>
                                     </div>
                                 </div>

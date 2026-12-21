@@ -9,7 +9,7 @@ import { useWebSocket, useSubscription } from '../hooks/useWebSocket';
 import type { Tournament, TournamentEvent } from '../types/tournament';
 
 function TournamentPanel(){
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token, logout, isAdmin } = useAuth();
     const navigate = useNavigate();
 	const client = useWebSocket();
@@ -131,10 +131,10 @@ function TournamentPanel(){
 
                                         </td>
                                         <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
-                                            {new Date(tournament.inscriptionEventTime).toLocaleDateString('es-ES')}
+                                            {new Date(tournament.inscriptionEventTime).toLocaleDateString(i18n.language)}
                                         </td>
                                         <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
-                                            {new Date(tournament.initEventTime).toLocaleDateString('es-ES')}
+                                            {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
                                         </td>
                                         <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg">
                                             {tournament.capacity} / {tournament.maxCapacity}
