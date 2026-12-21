@@ -1,4 +1,4 @@
-import React,{ useState, useEffect, useRef } from 'react';
+import React,{ useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import Header from '../components/Header.tsx';
@@ -40,7 +40,7 @@ export default function SettingsPage() {
     const [deleteAccount, setDeleteAccount] = useState<boolean>(false);
     const [errorDeleteMessage, setErrorDeleteMessage] = useState<string>('');
 
-    async function convertImage(imageUrl: string): Promise<string> {
+    const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
         const response = await fetch(`/${imageUrl}`, {
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -51,7 +51,7 @@ export default function SettingsPage() {
         }
         const blob = await response.blob();
         return URL.createObjectURL(blob);
-    }
+    }, [token]);
 
     useEffect(() => {
         if (!token) return;

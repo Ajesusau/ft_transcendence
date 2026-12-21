@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type RefObject } from 'react';
+import { useState, useEffect, useRef, useCallback, type RefObject } from 'react';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -20,7 +20,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [user, setUser] = useState<User>();
 
-    async function convertImage(imageUrl: string): Promise<string> {
+    const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
         const response = await fetch(`/${imageUrl}`, {
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -31,7 +31,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
         }
         const blob = await response.blob();
         return URL.createObjectURL(blob);
-    }
+    }, [token]);
 
     useEffect(() => {
         if (!isOpen || !token) return;
