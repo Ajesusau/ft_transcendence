@@ -7,6 +7,7 @@ import java.util.List;
 import jakarta.transaction.Transactional;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import fr._42.transcendence.tournamentservice.dto.InscriptionDto;
@@ -139,6 +140,8 @@ public class InscriptionService {
 
 	public List<InscriptionDto>	getMyTournament(Long userId)
 	{
+		if (userId == null)
+			throw new InvalidData("Invalid user id");
 		return tournamentUsersRepository.findByUserId(userId)
 			.stream()
 			.map(InscriptionUsers::getTournament)

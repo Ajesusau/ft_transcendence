@@ -52,8 +52,7 @@ export default function UserSettingsPage() {
     const [avatarMessage, setAvatarMessage] = useState('');
     const [errorAvatarMessage, setErrorAvatarMessage] = useState('');
 
-    const [role, setRole] = useState('USER');
-    const isAdmin = role === 'ADMIN';
+    const isAdmin = user?.role === 'ADMIN';
     const [isUpdatingRole, setIsUpdatingRole] = useState(false);
     const [errorRoleMessage, setErrorRoleMessage] = useState('');
 
@@ -93,7 +92,6 @@ export default function UserSettingsPage() {
             setEmail('');
             setTwoFactor(false);
             setAvatarUrl(BASE_AVATAR);
-            setRole('USER');
             setProfileMessage('');
             setErrorProfileMessage('');
             setAvatarMessage('');
@@ -113,7 +111,6 @@ export default function UserSettingsPage() {
                 setUsername(data.username);
                 setEmail(data.email);
                 setTwoFactor(data.twoFactor);
-                setRole(data.role);
 
                 if (data.avatarUrl) {
                     try {
@@ -216,32 +213,23 @@ export default function UserSettingsPage() {
     const handleAdmin = async () => {
         if (!token || !id || !user) return;
 
-        setRole(isAdmin ? 'USER' : 'ADMIN');
         setIsUpdatingRole(true);
         setErrorRoleMessage('');
 
         try {
-            const response = await fetch(`/user/admin/users/${id}`, {
-                method: 'PATCH',
+            const wasAdmin = user.role === 'ADMIN';
+            const response = await fetch(`/user/admin/users/${id}/privileges`, {
+                method: wasAdmin ? 'DELETE' : 'PATCH',
                 headers: {
-                    'Content-Type': 'application/json',
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({
-                    name: user.name,
-                    username: user.username,
-                    email: user.email,
-                    role,
-                }),
             });
 
             if (!response.ok) {
                 throw new Error(await getResponseError(response, 'Failed to update role'));
             }
-
-            const updatedUser: UserAdmin = await response.json();
-            setUser(updatedUser);
-            setRole(updatedUser.role);
+            const newRole = wasAdmin ? 'USER' : 'ADMIN';
+            setUser(current => current ? { ...current, role: newRole } : current);
         }
         catch (error) {
             setErrorRoleMessage(error instanceof Error ? error.message : 'Connection error');
@@ -412,62 +400,61 @@ export default function UserSettingsPage() {
 
 {/*REMOVE AVATAR*/}
                             <div className="p-2 ps-4 pe-4 rounded border border-red-700">
-                                <div className="p-2 ps-4 pe-4 rounded border border-red-700">
-                                    <div className="flex flex-col items-center justify-center">
-                                        <b className="m-2 text-sm text-red-700">
-                                            {t('settingsPage.deleteAvatar')}
-                                        </b>
-                                        <p className="m-2 text-xs">
-                                            {t('manage.settings.deleteAvatarDescription')}
-                                        </p>
-                                        <img
-                                            src={avatarUrl}
-                                            alt=""
-                                            className="m-2 w-15 h-15 rounded-full border border-black object-contain bg-white"
-                                        />
-                                        <button
-                                            type="button"
-                                            disabled={!user || isLoading || !user.avatarUrl}
-                                            onClick={handleDeleteAvatar}
-                                            className="p-2 m-2 rounded-sm bg-red-700 text-xs font-semibold text-gray-200 hover:text-black disabled:opacity-50 disabled:hover:text-gray-200"
-                                        >
-                                            {t('settingsPage.deleteAvatar')}
-                                        </button>
-                                        {avatarMessage && <p className="text-xs text-lime-600 mt-2">{avatarMessage}</p>}
-                                        {errorAvatarMessage && <p className="text-xs text-red-700 mt-2">{errorAvatarMessage}</p>}
-                                    </div>
-                                </div>
-
-{/*ADMIN ROLE*/}
-                                <div className="mt-4 p-2 ps-4 pe-4 rounded border border-[#0059E4]">
-                                    <div className="flex flex-col items-center justify-center">
-                                        <b className="m-2 text-sm text-[#0059E4]">
-                                            {t('manage.settings.changeRole')}
-                                        </b>
-                                        <p className="m-2 text-xs">
-                                            {t('manage.settings.changeRoleDescription')}
-                                        </p>
-                                        <button
-                                            type="button"
-                                            disabled={!user || isLoading || isUpdatingRole}
-                                            onClick={handleAdmin}
-                                            className={`p-2 m-2 rounded-sm text-xs font-semibold text-gray-200 hover:text-black disabled:opacity-50 disabled:hover:text-gray-200
-                                            ${ isAdmin
-                                                ? 'bg-red-700'
-                                                : 'bg-[#0059E4]'
-                                            }`}
-                                        >
-                                            {isUpdatingRole
-                                                ? t('common.loading')
-                                                : isAdmin
-                                                    ? t('manage.settings.removeAdmin')
-                                                    : t('manage.settings.addAdmin')
-                                            }
-                                        </button>
-                                        {errorRoleMessage && <p className="text-xs text-[#0059E4] mt-2">{errorRoleMessage}</p>}
-                                    </div>
+                                <div className="flex flex-col items-center justify-center">
+                                    <b className="m-2 text-sm text-red-700">
+                                        {t('settingsPage.deleteAvatar')}
+                                    </b>
+                                    <p className="m-2 text-xs">
+                                        {t('manage.settings.deleteAvatarDescription')}
+                                    </p>
+                                    <img
+                                        src={avatarUrl}
+                                        alt=""
+                                        className="m-2 w-15 h-15 rounded-full border border-black object-cover bg-white"
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={!user || isLoading || !user.avatarUrl}
+                                        onClick={handleDeleteAvatar}
+                                        className="p-2 m-2 rounded-sm bg-red-700 text-xs font-semibold text-gray-200 hover:text-black disabled:opacity-50 disabled:hover:text-gray-200"
+                                    >
+                                        {t('settingsPage.deleteAvatar')}
+                                    </button>
+                                    {avatarMessage && <p className="text-xs text-lime-600 mt-2">{avatarMessage}</p>}
+                                    {errorAvatarMessage && <p className="text-xs text-red-700 mt-2">{errorAvatarMessage}</p>}
                                 </div>
                             </div>
+
+{/*ADMIN ROLE*/}
+                            <div className="mt-4 p-2 ps-4 pe-4 rounded border border-[#0059E4]">
+                                <div className="flex flex-col items-center justify-center">
+                                    <b className="m-2 text-sm text-[#0059E4]">
+                                        {t('manage.settings.changeRole')}
+                                    </b>
+                                    <p className="m-2 text-xs">
+                                        {t('manage.settings.changeRoleDescription')}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        disabled={!user || isLoading || isUpdatingRole}
+                                        onClick={handleAdmin}
+                                        className={`p-2 m-2 rounded-sm text-xs font-semibold text-gray-200 hover:text-black disabled:opacity-50 disabled:hover:text-gray-200
+                                        ${ isAdmin
+                                            ? 'bg-red-700'
+                                            : 'bg-[#0059E4]'
+                                        }`}
+                                    >
+                                        {isUpdatingRole
+                                            ? t('common.loading')
+                                            : isAdmin
+                                                ? t('manage.settings.removeAdmin')
+                                                : t('manage.settings.addAdmin')
+                                        }
+                                    </button>
+                                    {errorRoleMessage && <p className="text-xs text-[#0059E4] mt-2">{errorRoleMessage}</p>}
+                                </div>
+                            </div>
+
                         </div>
 
 {/*DISABLE 2FA*/}

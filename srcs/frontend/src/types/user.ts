@@ -5,6 +5,7 @@ export type User = {
     email: string;
     avatarUrl: string;
     twoFactor: boolean;
+    role: string;
 };
 
 export type UserId = {
