@@ -44,8 +44,6 @@ export default function RegisterForm() {
                     //throw new Error('Invalid data');
                 }
             }
-            const data = await response.json();
-            //console.log('Register success:', data);
             navigate('/');
         }
         catch (error) {
