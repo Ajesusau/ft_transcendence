@@ -21,6 +21,7 @@ import AdminPage from "./pages/AdminPage.tsx"
 import UserSettingsPage from "./pages/UserSettingsPage.tsx";
 import ChatPage from "./pages/ChatPage.tsx";
 import { WebSocketProvider } from './context/WebSocketContext';
+import TournamentRankingPage from './pages/TournamentRankingPage.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -44,6 +45,7 @@ createRoot(document.getElementById('root')!).render(
 						  <Route path="/tournaments" element={<TournamentsPage />} />
 						  <Route path="/friends" element={<FriendsPage />} />
 						  <Route path="/chat/:username" element={<ChatPage />} />
+						  <Route path="/tournament-ranking/:id" element={<TournamentRankingPage />} />
                       </Route>
 					  <Route element={<ProtectedRoute requireAdmin />}>
 						  <Route path="/manage" element={<AdminPage />} />

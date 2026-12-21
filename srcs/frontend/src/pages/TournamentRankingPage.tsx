@@ -389,7 +389,7 @@ function TournamentBracket({ tournament, usernames }: { tournament: TournamentVi
 
     return (
         <div className="w-full overflow-auto border border-black rounded bg-white p-3">
-            <div className="relative grid items-center" style={boardStyle}>
+            <div className="relative mx-auto grid items-center" style={boardStyle}>
                 <svg
                     className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
                     viewBox={`0 0 ${columnCount * 100} ${boardHeight}`}
