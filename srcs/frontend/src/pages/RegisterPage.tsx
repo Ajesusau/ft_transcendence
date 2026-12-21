@@ -44,8 +44,6 @@ export default function RegisterForm() {
                     //throw new Error('Invalid data');
                 }
             }
-            const data = await response.json();
-            //console.log('Register success:', data);
             navigate('/');
         }
         catch (error) {
@@ -106,7 +104,7 @@ export default function RegisterForm() {
                     </label>
                     <input
                         id="username"
-                        type="username"
+                        type="text"
                         dir="auto"
                         value={username}
                         placeholder={t('register.usernamePlaceholder')}

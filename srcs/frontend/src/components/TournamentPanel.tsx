@@ -61,7 +61,7 @@ function TournamentPanel(){
             }
         }
         loadTournaments();
-    }, [token]);
+    }, [token, logout]);
 
     return (
         <div className="p-2 flex flex-1 flex-col items-center justify-center font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">

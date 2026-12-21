@@ -1,4 +1,4 @@
-import React,{ useState, useEffect, useRef } from 'react';
+import React,{ useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import Header from '../components/Header.tsx';
@@ -40,7 +40,7 @@ export default function SettingsPage() {
     const [deleteAccount, setDeleteAccount] = useState<boolean>(false);
     const [errorDeleteMessage, setErrorDeleteMessage] = useState<string>('');
 
-    async function convertImage(imageUrl: string): Promise<string> {
+    const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
         const response = await fetch(`/${imageUrl}`, {
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -51,7 +51,7 @@ export default function SettingsPage() {
         }
         const blob = await response.blob();
         return URL.createObjectURL(blob);
-    }
+    }, [token]);
 
     useEffect(() => {
         if (!token) return;
@@ -63,6 +63,7 @@ export default function SettingsPage() {
                 const response = await fetch('/user/me', {
                     method: 'GET',
                     headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal,
                 });
                 if (!response.ok) {
                     throw new Error('Failed to load user data');
@@ -93,7 +94,7 @@ export default function SettingsPage() {
         };
         getUserData();
         return () => controller.abort();
-    }, [token]);
+    }, [token, convertImage]);
 
     const handleProfileSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -291,13 +292,13 @@ export default function SettingsPage() {
     };
 
     return (
-        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
+        <div className="bg-[url(/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
 
             <Header />
 
             <div className="p-4 flex flex-1 min-h-0 items-center justify-center font-mono">
 
-                <div className="p-2 w-full max-w-4xl max-h-full flex flex-col border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
+                <div className="p-2 w-full max-w-4xl max-h-full flex flex-col border-4 border-[#0059E4] rounded-lg bg-[#AFCEFA]">
                     <div className="m-2 shrink-0 text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                         {t('settingsPage.title')}
                     </div>
@@ -324,7 +325,8 @@ export default function SettingsPage() {
                                 <div className="grid grid-cols-5 gap-4 items-center">
                                     <img
                                         src={avatarUrl}
-                                        className="m-2 w-15 h-15 rounded-full border border-black object-contain bg-white"
+                                        alt=''
+                                        className="m-2 w-15 h-15 shrink-0 rounded-full border border-black object-cover"
                                     />
 
                                     <input
