@@ -29,7 +29,7 @@ function FriendsPage() {
     );
 
     useEffect(() => {
-			if (client) refreshFriendshipData();
+        if (client) refreshFriendshipData();
     }, [client, refreshFriendshipData]);
 
     return (

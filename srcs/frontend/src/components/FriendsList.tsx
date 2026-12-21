@@ -201,7 +201,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                 <button
                                     type="button"
                                     onClick={() => setSelectedProfile(friend)}
-                                    className="shrink-0 cursor-pointer rounded-full object-cover focus:outline-2 focus:outline-offset-2 focus:outline-[#0059E4]"
+                                    className="relative shrink-0 cursor-pointer rounded-full object-cover focus:outline-2 focus:outline-offset-2 focus:outline-[#0059E4]"
                                 >
                                     <img
                                         src={friend.avatarUrl}
