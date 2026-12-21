@@ -111,7 +111,8 @@
     "blank": "Any tournament registered",
     "save": "Save Tournament",
     "new-text": "Provide all information related to the tournament",
-    "description": "Description"
+    "description": "Description",
+    "location": "Location"
   },
   "friends": {
     "yourFriends": "Your Friends",

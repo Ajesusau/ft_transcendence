@@ -6,7 +6,8 @@ import Header from "../components/Header.tsx";
 import Footer from "../components/Footer";
 import NewTournament from "../components/NewTournament.tsx";
 import { useWebSocket, useSubscription } from '../hooks/useWebSocket';
-import type { Tournament, TournamentEvent } from '../types/tournament';
+import type { Tournament } from '../types/tournament';
+import type { TournamentEvent } from '../types/tournamentEvent';
 
 function TournamentPanel(){
     const { t, i18n } = useTranslation();
@@ -54,7 +55,7 @@ function TournamentPanel(){
         finally {
             setIsLoading(false);
         }
-    }, [token]);
+    }, [token, logout]);
 
 	useSubscription<TournamentEvent>('/topic/tournaments', ({type, tournament}) => {
 		setTournaments((prev) => {
@@ -77,7 +78,7 @@ function TournamentPanel(){
 
             <div className="p-4 flex flex-1 min-h-0 items-center justify-center font-mono">
 
-                <div className="p-2 m-2 w-full max-w-5xl max-h-full flex flex-col border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
+                <div className="p-2 m-2 w-full max-w-5xl max-h-full flex flex-col border-4 border-[#0059E4] rounded-lg bg-[#AFCEFA]">
 
                     {/* TITLE */}
                     <div className="m-2 shrink-0 text-center text-[#0059E4] text-2xl md:text-4xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
@@ -91,6 +92,9 @@ function TournamentPanel(){
                                 <tr>
                                     <th className="p-2 border-e border-black">
                                         {t('common.name')}
+                                    </th>
+                                    <th className="p-2 border-e border-black">
+                                        {t('tournaments.location')}
                                     </th>
                                     <th className="p-2 border-e border-black">
                                         {t('tournaments.inscription-end')}
@@ -129,6 +133,9 @@ function TournamentPanel(){
                                                 {tournament.name}
                                             </button>
 
+                                        </td>
+                                        <td dir="auto" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                            {tournament.location}
                                         </td>
                                         <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
                                             {new Date(tournament.inscriptionEventTime).toLocaleDateString(i18n.language)}
