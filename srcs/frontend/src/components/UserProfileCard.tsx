@@ -2,6 +2,20 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import type { Friend } from '../types/friend';
+import { usePresence } from '../hooks/usePresence';
+import type { PresenceStatus } from '../types/presence';
+
+const STATUS_COLOR: Record<PresenceStatus, string> = {
+    ONLINE: 'bg-green-500',
+    AFK: 'bg-yellow-400',
+    OFFLINE: 'bg-gray-400',
+};
+
+const STATUS_LABEL: Record<PresenceStatus, string> = {
+    ONLINE: 'presence.online',
+    AFK: 'presence.afk',
+    OFFLINE: 'presence.offline',
+};
 
 type UserProfileProps = {
     profile: Friend | null;
@@ -13,6 +27,7 @@ const BASE_AVATAR = '/user_image.jpeg';
 function UserProfileCard({ profile, onClose }: UserProfileProps) {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const presence = usePresence(profile ? [profile.userId] : []);
 
     useEffect(() => {
         if (!profile) return;
@@ -26,6 +41,8 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
     }, [profile, onClose]);
 
     if (!profile) return null;
+
+    const status: PresenceStatus = presence[profile.userId]?.status ?? 'OFFLINE';
 
     return (
         <div
@@ -48,11 +65,20 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                 </button>
 
                 <div className="flex flex-col items-center text-center">
-                    <img
-                        src={profile.avatarUrl || BASE_AVATAR}
-                        alt=''
-                        className="mb-3 h-24 w-24 rounded-full border-2 border-[#0059E4] object-cover"
-                    />
+
+                    <div className="mb-3 relative shrink-0">
+                        <img
+                            src={profile.avatarUrl || BASE_AVATAR}
+                            alt=''
+                            className=" h-24 w-24 rounded-full border-2 border-[#0059E4] object-cover"
+                        />
+                        <span
+                            className={`absolute bottom-0 end-0 h-4 w-4 rounded-full border-2 border-white ${STATUS_COLOR[status]}`}
+                            title={t(STATUS_LABEL[status])}
+                            aria-label={t(STATUS_LABEL[status])}
+                        />
+                    </div>
+
                     <h2 id="user-profile-title" dir="auto" className="text-xl font-bold text-[#0059E4]">
                         {profile.name}
                     </h2>

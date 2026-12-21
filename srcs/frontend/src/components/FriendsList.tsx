@@ -29,7 +29,6 @@ type FriendsListProps = {
 
 export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsListProps) {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { token, logout } = useAuth();
     const [friends, setFriends] = useState<Friend[]>([]);
     const [selectedProfile, setSelectedProfile] = useState<Friend | null>(null);
