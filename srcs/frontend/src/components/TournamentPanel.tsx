@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
-import type { MyTournaments } from "../types/myTournaments.ts"
+import type { Tournament } from "../types/tournament"
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 function TournamentPanel(){
     const { t, i18n } = useTranslation();
     const { token, logout } = useAuth();
-    const [tournaments, setTournaments] = useState<MyTournaments[]>([]);
+    const [tournaments, setTournaments] = useState<Tournament[]>([]);
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -35,7 +35,7 @@ function TournamentPanel(){
                             throw new Error('Loading error');
                         }
                     }
-                    const data: MyTournaments[] = await response.json();
+                    const data: Tournament[] = await response.json();
                     setTournaments(data);
                 }
                 else {

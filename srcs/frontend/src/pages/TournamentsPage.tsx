@@ -6,7 +6,8 @@ import Header from "../components/Header.tsx";
 import Footer from "../components/Footer";
 import NewTournament from "../components/NewTournament.tsx";
 import { useWebSocket, useSubscription } from '../hooks/useWebSocket';
-import type { Tournament, TournamentEvent } from '../types/tournament';
+import type { Tournament } from '../types/tournament';
+import type { TournamentEvent } from '../types/tournamentEvent';
 
 function TournamentPanel(){
     const { t, i18n } = useTranslation();
