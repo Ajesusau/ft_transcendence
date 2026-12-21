@@ -5,6 +5,7 @@ import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentDe
 import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentRankingResponse;
 import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentStateResponse;
 import fr._42.transcendence.tournamentservice.service.TournamentReadService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,22 +24,22 @@ public class TournamentQueryController {
     }
 
     @GetMapping("/{id}")
-    public TournamentDetailsResponse getDetails(@PathVariable("id") long tournamentId) {
-        return tournamentReadService.getDetails(tournamentId);
+    public ResponseEntity<TournamentDetailsResponse> getDetails(@PathVariable("id") long tournamentId) {
+        return ResponseEntity.ok(tournamentReadService.getDetails(tournamentId));
     }
 
     @GetMapping("/{id}/state")
-    public TournamentStateResponse getState(@PathVariable("id") long tournamentId) {
-        return tournamentReadService.getState(tournamentId);
+    public ResponseEntity<TournamentStateResponse> getState(@PathVariable("id") long tournamentId) {
+        return ResponseEntity.ok(tournamentReadService.getState(tournamentId));
     }
 
     @GetMapping("/{id}/bracket")
-    public TournamentBracketResponse getBracket(@PathVariable("id") long tournamentId) {
-        return tournamentReadService.getBracket(tournamentId);
+    public ResponseEntity<TournamentBracketResponse> getBracket(@PathVariable("id") long tournamentId) {
+        return ResponseEntity.ok(tournamentReadService.getBracket(tournamentId));
     }
 
     @GetMapping("/{id}/ranking")
-    public TournamentRankingResponse getRanking(@PathVariable("id") long tournamentId) {
-        return tournamentReadService.getRanking(tournamentId);
+    public ResponseEntity<TournamentRankingResponse> getRanking(@PathVariable("id") long tournamentId) {
+        return ResponseEntity.ok(tournamentReadService.getRanking(tournamentId));
     }
 }
