@@ -116,8 +116,8 @@ export default function LoginForm() {
                     <input
                         id="email"
                         type="email"
-                        value={email}
                         dir="ltr"
+                        value={email}
                         placeholder={t('loginRegister.emailPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
