@@ -27,8 +27,6 @@ function TournamentPanel(){
                         if (response.status == 401){
                             //throw new Error(errorData.message);
                             throw new Error('Unathorized, token invalid or expired.');
-                            logout();
-                            return;
                         }
                         else{
                             //throw new Error(errorData.message);
@@ -40,7 +38,6 @@ function TournamentPanel(){
                 }
                 else {
                     setIsLoading(false);
-                    throw new Error('Unathorized');
                     logout();
                     return;
                 }
