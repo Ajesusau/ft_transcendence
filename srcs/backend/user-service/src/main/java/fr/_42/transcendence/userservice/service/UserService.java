@@ -298,7 +298,10 @@ public class UserService {
 		internalUserDataClient.deleteSocialData(userId);
 		internalUserDataClient.deleteTournamentData(userId);
 		tokenBlacklistService.revokeUserTokens(user.getId());
-		emailService.sendDeletionConfirmation(email, username);
+		try {
+			emailService.sendDeletionConfirmation(email, username);
+		} catch (EmailSendException ignored) {
+		}
 	}
 
 	public void exportUserData(Long userId) {
@@ -359,12 +362,11 @@ public class UserService {
 		userRepository.flush();
 		internalUserDataClient.deleteSocialData(userId);
 		internalUserDataClient.deleteTournamentData(userId);
+		tokenBlacklistService.revokeUserTokens(userId);
 		try {
 			emailService.sendDeletionConfirmation(email, username);
 		} catch (EmailSendException ignored) {
 		}
-		tokenBlacklistService.revokeUserTokens(userId);
-		emailService.sendDeletionConfirmation(email, username);
 	}
 
 	public List<UserProfileResponse> getUsersByIds(List<Long> ids) {
