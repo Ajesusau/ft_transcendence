@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
+import UserProfileCard from "./UserProfileCard.tsx";
 import type { Friend, FriendId } from "../types/friend.ts";
 import type { UserProfile } from "../types/user.ts";
 
@@ -17,6 +18,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
     const navigate = useNavigate();
     const { token, logout } = useAuth();
     const [friends, setFriends] = useState<Friend[]>([]);
+    const [selectedProfile, setSelectedProfile] = useState<Friend | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isRemoving, setIsRemoving] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
@@ -177,15 +179,22 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                     {friends.map(friend => (
                             <li
                                 key={friend.userId}
-                                className="flex items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-3">
+                                className="flex flex-col md:flex-row items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-3">
 
-                                <img
-                                    src={friend.avatarUrl}
-                                    alt=''
-                                    className="h-14 w-14 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
-                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedProfile(friend)}
+                                    aria-label={`Ver perfil de ${friend.username}`}
+                                    className="shrink-0 cursor-pointer rounded-full focus:outline-2 focus:outline-offset-2 focus:outline-[#0059E4]"
+                                >
+                                    <img
+                                        src={friend.avatarUrl}
+                                        alt=""
+                                        className="h-14 w-14 rounded-full border-2 border-[#0059E4] object-cover"
+                                    />
+                                </button>
 
-                                <div className="min-w-0 flex-1">
+                                <div className="min-w-0 flex-1 text-center md:text-start">
                                     <p dir="auto" className="truncate font-bold text-[#0059E4]">
                                         {friend.name}
                                     </p>
@@ -195,14 +204,6 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                 </div>
 
                                 <div className="flex shrink-0 items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => navigate(`/chat/${encodeURIComponent(friend.username)}`)}
-                                        className="shrink-0 rounded border border-lime-600 px-2 py-1 text-sm text-lime-700 hover:bg-lime-100 cursor-pointer"
-                                    >
-                                        {t('common.chat', 'Chat')}
-                                    </button>
-
                                     <button
                                         type="button"
                                         onClick={() => removeFriend(friend.userId)}
@@ -218,6 +219,12 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                     )}
                 </ul>
             )}
+
+            <UserProfileCard
+                profile={selectedProfile}
+                onClose={() => setSelectedProfile(null)}
+            />
+
         </div>
     )
 }

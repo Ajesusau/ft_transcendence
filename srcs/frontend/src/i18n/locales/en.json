@@ -129,6 +129,9 @@
     "sending": "Sending...",
     "deleteRequest": "Delete Request",
     "alreadyFriend": "Already friends",
+    "userProfile": {
+      "tournaments": "Tournaments your friend has signed up for:"
+    },
     "errors": {
       "loadError": "Couldn't load your friends. Please try again",
       "removeError": "Couldn't remove this friend. Please try again",
