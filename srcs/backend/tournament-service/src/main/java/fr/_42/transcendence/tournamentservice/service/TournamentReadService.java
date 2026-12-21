@@ -1,7 +1,7 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.entity.MatchEntity;
-import fr._42.transcendence.tournamentservice.entity.PositionEntity;
+import fr._42.transcendence.tournamentservice.entity.Match;
+import fr._42.transcendence.tournamentservice.entity.Position;
 import fr._42.transcendence.tournamentservice.dto.BracketMatchResponse;
 import fr._42.transcendence.tournamentservice.dto.BracketRoundResponse;
 import fr._42.transcendence.tournamentservice.dto.ParticipantResponse;
@@ -91,7 +91,7 @@ public class TournamentReadService {
         requireTournament(tournamentId);
         Map<Long, ParticipantResponse> participantResponses =
                 participantResponsesById(inscriptionUsersRepository.findByTournamentId(tournamentId));
-        Map<Integer, List<MatchEntity>> matchesByRound = new TreeMap<>();
+        Map<Integer, List<Match>> matchesByRound = new TreeMap<>();
 
         matchRepository.findByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId)
                 .forEach(match -> matchesByRound
@@ -113,15 +113,15 @@ public class TournamentReadService {
         requireTournament(tournamentId);
         List<InscriptionUsers> participants = inscriptionUsersRepository.findByTournamentId(tournamentId);
         Map<Long, ParticipantResponse> participantResponses = participantResponsesById(participants);
-        List<PositionEntity> ranking = tournamentRankingService.getRanking(tournamentId, participants);
+        List<Position> ranking = tournamentRankingService.getRanking(tournamentId, participants);
 
         Map<Long, Integer> stages = computeStages(
                 matchRepository.findByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId));
-        ToIntFunction<PositionEntity> stageOf = position -> stages.getOrDefault(position.getUserId(), 0);
+        ToIntFunction<Position> stageOf = position -> stages.getOrDefault(position.getUserId(), 0);
 
-        List<PositionEntity> ordered = new ArrayList<>(ranking);
+        List<Position> ordered = new ArrayList<>(ranking);
         ordered.sort(Comparator.comparingInt(stageOf).reversed()
-                .thenComparing(Comparator.comparingInt(PositionEntity::getPoints).reversed()));
+                .thenComparing(Comparator.comparingInt(Position::getPoints).reversed()));
 
         List<RankingEntryResponse> entries = ordered.stream()
                 .map(position -> {
@@ -149,10 +149,10 @@ public class TournamentReadService {
         return new TournamentRankingResponse(entries);
     }
 
-    private Map<Long, Integer> computeStages(List<MatchEntity> matches) {
-        int lastRound = matches.stream().mapToInt(MatchEntity::getRoundNumber).max().orElse(0);
+    private Map<Long, Integer> computeStages(List<Match> matches) {
+        int lastRound = matches.stream().mapToInt(Match::getRoundNumber).max().orElse(0);
         Map<Long, Integer> stages = new HashMap<>();
-        for (MatchEntity match : matches) {
+        for (Match match : matches) {
             if (match.getParticipantA() != null) {
                 stages.putIfAbsent(match.getParticipantA(), lastRound + 1);
             }
@@ -160,7 +160,7 @@ public class TournamentReadService {
                 stages.putIfAbsent(match.getParticipantB(), lastRound + 1);
             }
         }
-        for (MatchEntity match : matches) {
+        for (Match match : matches) {
             if (match.getWinner() == null) {
                 continue;
             }
@@ -194,7 +194,7 @@ public class TournamentReadService {
     }
 
     private BracketMatchResponse toBracketMatchResponse(
-            MatchEntity match,
+            Match match,
             Map<Long, ParticipantResponse> participantResponses
     ) {
         return new BracketMatchResponse(

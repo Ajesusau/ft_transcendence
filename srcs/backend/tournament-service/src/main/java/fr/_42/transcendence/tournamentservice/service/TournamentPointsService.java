@@ -2,7 +2,7 @@ package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.entity.Inscription;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
-import fr._42.transcendence.tournamentservice.entity.PositionEntity;
+import fr._42.transcendence.tournamentservice.entity.Position;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
@@ -98,9 +98,9 @@ public class TournamentPointsService {
                 .sorted(Comparator.comparing(String::valueOf))
                 .toList();
         Inscription tournament = inscriptionRepository.getReferenceById(tournamentId);
-        List<PositionEntity> positions = new ArrayList<>(participants.size());
+        List<Position> positions = new ArrayList<>(participants.size());
         for (int index = 0; index < participants.size(); index++) {
-            positions.add(new PositionEntity(null, tournament, participants.get(index), index + 1, 0, false, null));
+            positions.add(new Position(null, tournament, participants.get(index), index + 1, 0, false, null));
         }
         positionRepository.saveAll(positions);
     }

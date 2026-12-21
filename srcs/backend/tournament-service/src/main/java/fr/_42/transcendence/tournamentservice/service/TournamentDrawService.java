@@ -2,7 +2,7 @@ package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.entity.Inscription;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
-import fr._42.transcendence.tournamentservice.entity.MatchEntity;
+import fr._42.transcendence.tournamentservice.entity.Match;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
@@ -80,12 +80,12 @@ public class TournamentDrawService {
             matchCounts.add(count);
         }
 
-        List<MatchEntity> nextRound = List.of();
+        List<Match> nextRound = List.of();
         for (int roundIndex = matchCounts.size() - 1; roundIndex >= 0; roundIndex--) {
             boolean firstRound = roundIndex == 0;
-            List<MatchEntity> currentRound = new ArrayList<>();
+            List<Match> currentRound = new ArrayList<>();
             for (int position = 1; position <= matchCounts.get(roundIndex); position++) {
-                MatchEntity match = new MatchEntity();
+                Match match = new Match();
                 match.setTournament(tournament);
                 match.setRoundNumber(roundIndex + 1);
                 match.setPositionInRound(position);

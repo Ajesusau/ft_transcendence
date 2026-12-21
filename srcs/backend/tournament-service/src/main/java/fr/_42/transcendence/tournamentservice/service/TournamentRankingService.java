@@ -1,7 +1,7 @@
 package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
-import fr._42.transcendence.tournamentservice.entity.PositionEntity;
+import fr._42.transcendence.tournamentservice.entity.Position;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
 import org.springframework.stereotype.Service;
 
@@ -21,23 +21,23 @@ public class TournamentRankingService {
         this.positionRepository = Objects.requireNonNull(positionRepository);
     }
 
-    public List<PositionEntity> getRanking(long tournamentId, List<InscriptionUsers> participants) {
+    public List<Position> getRanking(long tournamentId, List<InscriptionUsers> participants) {
         Map<Long, Integer> registrationOrder = new HashMap<>();
         for (int index = 0; index < participants.size(); index++) {
             registrationOrder.putIfAbsent(participants.get(index).getUserId(), index);
         }
 
-        Comparator<PositionEntity> rankingOrder = Comparator
-                .comparingInt(PositionEntity::getPoints)
+        Comparator<Position> rankingOrder = Comparator
+                .comparingInt(Position::getPoints)
                 .reversed()
-                .thenComparingInt(PositionEntity::getIndexPlace)
+                .thenComparingInt(Position::getIndexPlace)
                 .thenComparingInt(position -> registrationOrder.getOrDefault(
                         position.getUserId(),
                         Integer.MAX_VALUE
                 ))
                 .thenComparing(position -> String.valueOf(position.getUserId()));
 
-        List<PositionEntity> ranking = new ArrayList<>(positionRepository.findByTournament_Id(tournamentId));
+        List<Position> ranking = new ArrayList<>(positionRepository.findByTournament_Id(tournamentId));
         ranking.sort(rankingOrder);
         return List.copyOf(ranking);
     }

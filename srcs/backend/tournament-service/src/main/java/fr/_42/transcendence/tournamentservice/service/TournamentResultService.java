@@ -1,7 +1,7 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.entity.MatchEntity;
-import fr._42.transcendence.tournamentservice.entity.PositionEntity;
+import fr._42.transcendence.tournamentservice.entity.Match;
+import fr._42.transcendence.tournamentservice.entity.Position;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
@@ -40,9 +40,9 @@ public class TournamentResultService {
         this.clock = Objects.requireNonNull(clock);
     }
 
-    private Map<Long, PositionEntity> positionsByUser(long tournamentId) {
+    private Map<Long, Position> positionsByUser(long tournamentId) {
         return positionRepository.findByTournament_Id(tournamentId).stream()
-                .collect(Collectors.toMap(PositionEntity::getUserId, position -> position, (a, b) -> a));
+                .collect(Collectors.toMap(Position::getUserId, position -> position, (a, b) -> a));
     }
 
     @Transactional
@@ -62,9 +62,9 @@ public class TournamentResultService {
             return CloseRoundOutcome.failed(CloseRoundStatus.TOURNAMENT_NOT_STARTED);
         }
 
-        List<MatchEntity> all = matchRepository
+        List<Match> all = matchRepository
                 .findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
-        List<MatchEntity> roundMatches = all.stream()
+        List<Match> roundMatches = all.stream()
                 .filter(match -> match.getRoundNumber() == round)
                 .toList();
         if (roundMatches.isEmpty()) {
@@ -79,10 +79,10 @@ public class TournamentResultService {
             return CloseRoundOutcome.failed(CloseRoundStatus.ROUND_ALREADY_CLOSED);
         }
 
-        Map<Long, PositionEntity> positions = positionsByUser(tournamentId);
+        Map<Long, Position> positions = positionsByUser(tournamentId);
         List<Long> resolved = new ArrayList<>();
         Map<Long, Result> pending = new LinkedHashMap<>();
-        for (MatchEntity match : roundMatches) {
+        for (Match match : roundMatches) {
             if (match.getWinner() != null) {
                 continue;
             }
@@ -114,17 +114,17 @@ public class TournamentResultService {
             return Result.TOURNAMENT_NOT_STARTED;
         }
 
-        List<MatchEntity> lockedMatches = matchRepository
+        List<Match> lockedMatches = matchRepository
                 .findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
         return resolveMatch(lockedMatches, positionsByUser(tournamentId), matchId);
     }
 
     private Result resolveMatch(
-            List<MatchEntity> lockedMatches,
-            Map<Long, PositionEntity> positions,
+            List<Match> lockedMatches,
+            Map<Long, Position> positions,
             long matchId
     ) {
-        MatchEntity match = lockedMatches.stream()
+        Match match = lockedMatches.stream()
                 .filter(candidate -> candidate.getId() == matchId)
                 .findFirst()
                 .orElse(null);
@@ -147,8 +147,8 @@ public class TournamentResultService {
         Long p1 = match.getParticipantA();
         Long p2 = match.getParticipantB();
 
-        PositionEntity position1 = positions.get(p1);
-        PositionEntity position2 = positions.get(p2);
+        Position position1 = positions.get(p1);
+        Position position2 = positions.get(p2);
         if (position1 == null || position2 == null
                 || !position1.isPointsEntered() || !position2.isPointsEntered()
                 || !Objects.equals(position1.getPointsRound(), match.getRoundNumber())
@@ -163,7 +163,7 @@ public class TournamentResultService {
         Long winner = points1 > points2 ? p1 : p2;
 
         if (match.getNextMatchId() != null) {
-            MatchEntity next = lockedMatches.stream()
+            Match next = lockedMatches.stream()
                     .filter(candidate -> candidate.getId().equals(match.getNextMatchId()))
                     .findFirst()
                     .orElse(null);

@@ -1,9 +1,9 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.entity.MatchEntity;
+import fr._42.transcendence.tournamentservice.entity.Match;
 import fr._42.transcendence.tournamentservice.dto.PointEntry;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
-import fr._42.transcendence.tournamentservice.entity.PositionEntity;
+import fr._42.transcendence.tournamentservice.entity.Position;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
@@ -64,11 +64,11 @@ public class TournamentPointsEditService {
             return invalid(Map.of("general", "No hay puntos que actualizar"));
         }
 
-        List<MatchEntity> matches = matchRepository
+        List<Match> matches = matchRepository
                 .findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
         OptionalInt openRound = matches.stream()
                 .filter(match -> match.getWinner() == null)
-                .mapToInt(MatchEntity::getRoundNumber)
+                .mapToInt(Match::getRoundNumber)
                 .min();
 
         Set<Long> playingInOpenRound = matches.stream()
@@ -84,8 +84,8 @@ public class TournamentPointsEditService {
         Set<Long> members = inscriptionUsersRepository.findByTournamentId(tournamentId).stream()
                 .map(InscriptionUsers::getUserId)
                 .collect(Collectors.toSet());
-        Map<Long, PositionEntity> positions = positionRepository.findByTournament_Id(tournamentId).stream()
-                .collect(Collectors.toMap(PositionEntity::getUserId, position -> position, (a, b) -> a));
+        Map<Long, Position> positions = positionRepository.findByTournament_Id(tournamentId).stream()
+                .collect(Collectors.toMap(Position::getUserId, position -> position, (a, b) -> a));
 
         Map<String, String> errors = new LinkedHashMap<>();
         Map<Long, Integer> newPoints = new LinkedHashMap<>();
@@ -112,9 +112,9 @@ public class TournamentPointsEditService {
             return invalid(errors);
         }
 
-        List<PositionEntity> updated = new ArrayList<>(newPoints.size());
+        List<Position> updated = new ArrayList<>(newPoints.size());
         newPoints.forEach((participantId, points) -> {
-            PositionEntity position = positions.get(participantId);
+            Position position = positions.get(participantId);
             position.updatePlacementAndPoints(position.getIndexPlace(), points, true, round);
             updated.add(position);
         });

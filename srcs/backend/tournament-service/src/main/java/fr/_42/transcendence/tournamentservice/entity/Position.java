@@ -23,13 +23,13 @@ import org.hibernate.annotations.OnDeleteAction;
 @AllArgsConstructor
 @Entity
 @Table(
-        name = "tournament_matches",
+        name = "position",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_match_slot",
-                columnNames = {"tournament_id", "round_number", "position_in_round"}
+                name = "uk_position_tournament_user",
+                columnNames = {"tournament_id", "user_id"}
         )
 )
-public class MatchEntity {
+public class Position {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,20 +40,24 @@ public class MatchEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Inscription tournament;
 
-    @Column(name = "round_number", nullable = false)
-    private Integer roundNumber;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
-    @Column(name = "position_in_round", nullable = false)
-    private Integer positionInRound;
+    @Column(name = "index_place")
+    private Integer indexPlace;
 
-    @Column(name = "participant_a")
-    private Long participantA;
+    private Integer points;
 
-    @Column(name = "participant_b")
-    private Long participantB;
+    @Column(name = "points_entered", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean pointsEntered;
 
-    private Long winner;
+    @Column(name = "points_round")
+    private Integer pointsRound;
 
-    @Column(name = "next_match_id")
-    private Long nextMatchId;
+    public void updatePlacementAndPoints(Integer indexPlace, Integer points, boolean pointsEntered, Integer pointsRound) {
+        this.indexPlace = indexPlace;
+        this.points = points;
+        this.pointsEntered = pointsEntered;
+        this.pointsRound = pointsRound;
+    }
 }
