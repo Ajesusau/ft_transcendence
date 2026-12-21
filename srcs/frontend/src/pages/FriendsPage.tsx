@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useWebSocket, useSubscription } from '../hooks/useWebSocket';
+import type { FriendshipEvent } from '../types/friend.ts';
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
 import FriendsList from '../components/FriendsList.tsx'
@@ -16,6 +18,10 @@ function FriendsPage() {
        [],
     );
 
+	const client = useWebSocket();
+	useSubscription<FriendshipEvent>('/user/queue/friendships', () => {
+		refreshFriendshipData();
+	})
     const [friendIds, setFriendIds] = useState<Set<number>>(() => new Set());
     const handleFriendsLoaded = useCallback(
         (ids: number[]) => setFriendIds(new Set(ids)),
@@ -23,9 +29,8 @@ function FriendsPage() {
     );
 
     useEffect(() => {
-        const intervalId = window.setInterval(refreshFriendshipData, 10_000);
-        return () => window.clearInterval(intervalId);
-    }, [refreshFriendshipData]);
+			if (client) refreshFriendshipData();
+    }, [client, refreshFriendshipData]);
 
     return (
         <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
