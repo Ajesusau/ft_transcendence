@@ -535,7 +535,7 @@ export default function UserSettingsPage() {
                                 disabled={isDeleting}
                                 className="p-2 m-2 rounded-md bg-gray-500 text-white border border-white"
                             >
-                                Cancel
+                                {t('common.cancel')}
                             </button>
                             <button
                                 type="submit"

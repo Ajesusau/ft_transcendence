@@ -199,7 +199,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
                     disabled={isLoading}
                     className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600"
                 >
-                    {isLoading ? 'Loading...' : mode === 'enable' ? t('twoFA.enableButton') : t('twoFA.disableButton')}
+                    {isLoading ? t('common.loading') : mode === 'enable' ? t('twoFA.enableButton') : t('twoFA.disableButton')}
                 </button>
 
                 <button

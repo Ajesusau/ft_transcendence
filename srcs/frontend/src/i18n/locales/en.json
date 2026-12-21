@@ -12,7 +12,8 @@
     "tournaments": "Tournaments",
     "friends": "Friends",
     "manage": "Management",
-    "chat": "Chat"
+    "chat": "Chat",
+    "continue": "Continue"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
@@ -31,8 +32,8 @@
   },
   "register": {
     "title": "Create Account",
-    "namePlaceholder": "Choose your username",
-    "usernamePlaceholder": "Enter your name",
+    "namePlaceholder": "Enter your name",
+    "usernamePlaceholder": "Choose your username",
     "42Oauth": "Sign up with "
   },
   "loginRegister": {
@@ -98,7 +99,9 @@
     "scanQR": "Scan the QR code below",
     "enterCode": "Enter the code from your two-factor authenticator app",
     "enableButton": "Enable 2FA",
-    "disableButton": "Disable 2FA"
+    "disableButton": "Disable 2FA",
+    "confirmAccount": "Confirm your account",
+    "sendCode": "We sent a code to your 2FA authenticator app"
   },
   "tournaments": {
     "registered": "Your Tournaments",
@@ -107,7 +110,7 @@
     "inscription-end": "Inscription Finish Date",
     "date": "Tournament Init Date",
     "players": "Players",
-    "blank": "Any tournament registered",
+    "blank": "No tournament registered",
     "save": "Save Tournament",
     "new-text": "Provide all information related to the tournament",
     "description": "Description",
@@ -140,7 +143,7 @@
   },
   "manage": {
     "title": "Users Management",
-    "noUsers": "Any user registered",
+    "noUsers": "No user registered",
     "edit": "Edit or Delete User",
     "settings": {
       "title": "Manage User Settings",
@@ -155,7 +158,7 @@
       "removeAdmin": "Remove Admin",
       "twoFA": "Disable two-factor user authentication.",
       "deleteTitle": "Delete Account",
-      "deleteDescription": "Once you delete this account, all of his information will be lost."
+      "deleteDescription": "Once you delete this account, all of their information will be lost."
     }
   },
   "chat": {
