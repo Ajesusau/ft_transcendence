@@ -21,12 +21,14 @@ import AdminPage from "./pages/AdminPage.tsx"
 import UserSettingsPage from "./pages/UserSettingsPage.tsx";
 import ChatPage from "./pages/ChatPage.tsx";
 import { WebSocketProvider } from './context/WebSocketContext';
+import PresenceReporter from './components/PresenceReporter.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
       <BrowserRouter>
           <AuthProvider>
 		  	<WebSocketProvider>
+				<PresenceReporter/>
 				  <Routes>
 					  {/* Public */}
 					  <Route path="/" element={<LoginForm />} />

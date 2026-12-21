@@ -166,5 +166,10 @@
       "missingUser": "User not specified",
       "userNotFound": "User not found"
     }
+  },
+  "presence": {
+    "online": "Online",
+    "afk": "Away",
+    "offline": "Offline"
   }
 }

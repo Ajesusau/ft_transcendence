@@ -118,7 +118,8 @@ public class UserService {
 				user.getUsername(),
 				user.getEmail(),
 				resolveAvatarUrl(user),
-				user.isTwoFactorEnabled()
+				user.isTwoFactorEnabled(),
+				user.getRole()
 		);
 	}
 
@@ -220,7 +221,7 @@ public class UserService {
 		return toAdminUserDataResponse(user);
 	}
 
-	public AdminUserDataResponse adminUpdateUserData(Long adminId, Long userId, AdminUserUpdateRequest request) {
+	public AdminUserDataResponse adminUpdateUserData(Long userId, AdminUserUpdateRequest request) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		if (!request.name().equals(user.getName())) {
@@ -238,35 +239,59 @@ public class UserService {
 			}
 			user.setEmail(request.email());
 		}
-		boolean roleChanged = request.role() != user.getRole();
-		if (roleChanged) {
-			if (userId.equals(adminId)) {
-				throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
-			}
-			if (user.getRole() == UserRole.ADMIN && userRepository.countByRole(UserRole.ADMIN) <= 1) {
-				throw new ForbiddenOperationException("No puedes quitar permisos al último administrador. Asigna primero otro administrador.");
-			}
-			user.setRole(request.role());
-		}
 		userRepository.save(user);
-		if (roleChanged) {
-			tokenBlacklistService.revokeUserTokens(userId);
-		}
-		return adminGetUserData(userId);
+		return toAdminUserDataResponse(user);
 	}
 
-	public void adminDeleteUser(Long adminId, Long userId) {
+	public AdminUserDataResponse adminGrantPrivileges(Long userId) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
+		if (user.getRole() == UserRole.ADMIN) {
+			return toAdminUserDataResponse(user);
+		}
+		user.setRole(UserRole.ADMIN);
+		userRepository.save(user);
+		tokenBlacklistService.revokeUserTokens(userId);
+		return toAdminUserDataResponse(user);
+	}
+
+	public AdminUserDataResponse adminRevokePrivileges(Long adminId, Long userId) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
+		if (userId.equals(adminId)) {
+			throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
+		}
+		if (user.getRole() == UserRole.USER) {
+			return toAdminUserDataResponse(user);
+		}
+		if (userRepository.countByRole(UserRole.ADMIN) <= 1) {
+			throw new ForbiddenOperationException("No puedes quitar permisos al último administrador. Asigna primero otro administrador.");
+		}
+		user.setRole(UserRole.USER);
+		userRepository.save(user);
+		tokenBlacklistService.revokeUserTokens(userId);
+		return toAdminUserDataResponse(user);
+	}
+
+	public void adminDeleteUser(Long adminId, Long userId, String confirmation) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		if (userId.equals(adminId)) {
 			throw new ForbiddenOperationException("No puedes eliminar tu usuario");
 		}
+		if (!user.getUsername().equals(confirmation)) {
+			throw new InvalidRequestException("Confirmación inválida: escribe el username del usuario a eliminar");
+		}
 		if (user.getRole() == UserRole.ADMIN && userRepository.countByRole(UserRole.ADMIN) <= 1) {
 			throw new ForbiddenOperationException("No puedes eliminar al último administrador. Asigna primero otro administrador.");
 		}
+		String email = user.getEmail();
+		String username = user.getUsername();
+
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(user.getId());
 		tokenBlacklistService.revokeUserTokens(user.getId());
+		emailService.sendDeletionConfirmation(email, username);
 	}
 
 	public void exportUserData(Long userId) {
@@ -326,11 +351,11 @@ public class UserService {
 				.toList();
 	}
 
-	public List<UserProfileResponse> searchByUsername(String username) {
+	public List<UserProfileResponse> searchByUsername(Long userId, String username) {
 		if (username == null || username.isBlank()) {
 			return List.of();
 		}
-		return userRepository.findTop20ByUsernameContainingIgnoreCase(username.trim()).stream()
+		return userRepository.findTop20ByUsernameContainingIgnoreCaseAndIdNot(username.trim(), userId).stream()
 				.map(user -> new UserProfileResponse(user.getId(), user.getName(), user.getUsername(), resolveAvatarUrl(user)))
 				.toList();
 	}

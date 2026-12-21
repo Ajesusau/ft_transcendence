@@ -4,8 +4,22 @@ import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
 import type { Friend, FriendId } from "../types/friend.ts";
 import type { UserProfile } from "../types/user.ts";
+import { usePresence } from '../hooks/usePresence';
+import type { PresenceStatus } from '../types/presence';
 
 const BASE_AVATAR = '/user_image.jpeg';
+
+const STATUS_COLOR: Record<PresenceStatus, string> = {
+    ONLINE: 'bg-green-500',
+    AFK: 'bg-yellow-400',
+    OFFLINE: 'bg-gray-400',
+};
+
+const STATUS_LABEL: Record<PresenceStatus, string> = {
+    ONLINE: 'presence.online',
+    AFK: 'presence.afk',
+    OFFLINE: 'presence.offline',
+};
 
 type FriendsListProps = {
     refreshVersion: number;
@@ -21,6 +35,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
     const [isRemoving, setIsRemoving] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [removeErrorMessage, setRemoveErrorMessage] = useState('');
+	const presence = usePresence(friends.map(friend => friend.userId));
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
         if (!token) throw new Error('No hay sesión activa');
@@ -174,16 +189,25 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
 
                 <ul className="grid grid-cols-1 gap-3">
 
-                    {friends.map(friend => (
+                    {friends.map(friend => {
+						const status: PresenceStatus = presence[friend.userId]?.status ?? 'OFFLINE';
+						return(
                             <li
                                 key={friend.userId}
                                 className="flex items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-3">
 
-                                <img
-                                    src={friend.avatarUrl}
-                                    alt=''
-                                    className="h-14 w-14 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
-                                />
+                          <div className="relative shrink-0">
+                                    <img
+                                        src={friend.avatarUrl}
+                                        alt=''
+                                        className="h-14 w-14 rounded-full border-2 border-[#0059E4] object-cover"
+                                    />
+                                    <span
+                                        className={`absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-white ${STATUS_COLOR[status]}`}
+                                        title={t(STATUS_LABEL[status])}
+                                        aria-label={t(STATUS_LABEL[status])}
+                                    />
+                                </div>
 
                                 <div className="min-w-0 flex-1">
                                     <p dir="auto" className="truncate font-bold text-[#0059E4]">
@@ -191,6 +215,9 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                     </p>
                                     <p dir="auto" className="truncate text-sm text-slate-700">
                                         @{friend.username}
+                                    </p>
+                                    <p className="truncate text-xs text-slate-600">
+                                        {t(STATUS_LABEL[status])}
                                     </p>
                                 </div>
 
@@ -214,8 +241,8 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                 </div>
 
                             </li>
-                        )
-                    )}
+						);
+                    })}
                 </ul>
             )}
         </div>
