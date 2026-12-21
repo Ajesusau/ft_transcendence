@@ -170,7 +170,7 @@ export default function LoginForm() {
                     type="button"
                     onClick={() => { window.location.href = '/user/auth/42/login'; }}
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
-                    {t('login.42Oauth')} <Si42 className="ml-2"/>
+                    {t('login.42Oauth')} <Si42 className="ms-2"/>
                 </button>
 
                 <div className="mt-2 text-center text-white text-sm">
