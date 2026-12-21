@@ -1,4 +1,4 @@
-import React,{ useState, useEffect, useRef, type RefObject } from 'react';
+import { useState, useEffect, useRef, type RefObject } from 'react';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -18,7 +18,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     const { token, logout } = useAuth();
     const navigate = useNavigate();
     const [errorMessage, setErrorMessage] = useState<string>('');
-    const [user, setUser] = useState<User[]>([]);
+    const [user, setUser] = useState<User>();
 
     async function convertImage(imageUrl: string): Promise<string> {
         const response = await fetch(`/${imageUrl}`, {
@@ -62,6 +62,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     }
                 }
                 setUser({
+                    id: data.id,
                     name: data.name,
                     username: data.username,
                     email: data.email,
