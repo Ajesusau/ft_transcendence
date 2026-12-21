@@ -129,14 +129,14 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     return (
         <div
             ref={modalRef}
-            className="fixed top-14 right-4 z-[9999] w-72 bg-[#AFCEFA]/50 border border-[#0059E4] rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
+            className="fixed top-14 end-4 z-9999 w-72 bg-[#AFCEFA]/50 border border-[#0059E4] rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
         >
 
             <div className="my-2 mx-4 flex items-center justify-end">
                 <button
                     type="button"
                     onClick={onClose}
-                    className="text-right hover:text-white text-lg cursor-pointer"
+                    className="text-end hover:text-white text-lg cursor-pointer"
                 >
                     ✕
                 </button>
@@ -146,13 +146,14 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
 
                 <img
                     src={user?.avatarUrl ?? BASE_AVATAR}
+                    alt=''
                     className="m-2 w-15 h-15 rounded-full object-cover"
                 />
 
-                <h1 className="text-m font-semibold">
+                <h1 dir="auto" className="text-m font-semibold">
                     {user?.username}
                 </h1>
-                <p className="mb-2 text-sm">
+                <p dir="ltr" className="mb-2 text-sm">
                     {user?.email}
                 </p>
 

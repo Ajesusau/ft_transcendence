@@ -9,7 +9,7 @@ import { useWebSocket, useSubscription } from '../hooks/useWebSocket';
 import type { Tournament, TournamentEvent } from '../types/tournament';
 
 function TournamentPanel(){
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token, logout, isAdmin } = useAuth();
     const navigate = useNavigate();
 	const client = useWebSocket();
@@ -86,16 +86,16 @@ function TournamentPanel(){
 
                     {/* LIST */}
                     <div className="m-4 flex-1 min-h-0 overflow-auto border border-black rounded bg-white">
-                        <table className="w-full border-collapse text-left text-black">
+                        <table className="w-full border-collapse text-start text-black">
                             <thead className="w-full sticky top-0 bg-lime-600/50 text-center text-sm md:text-lg text-neutral-800 text-bold border-b border-black">
                                 <tr>
-                                    <th className="p-2 border-r border-black">
+                                    <th className="p-2 border-e border-black">
                                         {t('common.name')}
                                     </th>
-                                    <th className="p-2 border-r border-black">
+                                    <th className="p-2 border-e border-black">
                                         {t('tournaments.inscription-end')}
                                     </th>
-                                    <th className="p-2 border-r border-black">
+                                    <th className="p-2 border-e border-black">
                                         {t('tournaments.date')}
                                     </th>
                                     <th className="p-2">
@@ -119,23 +119,24 @@ function TournamentPanel(){
                                         key={tournament.id}
                                         className="border-t border-black hover:bg-white/40"
                                     >
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg font-semibold border-r border-black">
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg font-semibold border-e border-black">
 
                                             <button
                                                 type="button"
+                                                dir="auto"
                                                 onClick={() => navigate(`/tournament-ranking/${tournament.id}`)}
                                                 className="hover:text-lime-600">
                                                 {tournament.name}
                                             </button>
 
                                         </td>
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-r border-black">
-                                            {new Date(tournament.inscriptionEventTime).toLocaleDateString('es-ES')}
+                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                            {new Date(tournament.inscriptionEventTime).toLocaleDateString(i18n.language)}
                                         </td>
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-r border-black">
-                                            {new Date(tournament.initEventTime).toLocaleDateString('es-ES')}
+                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                            {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
                                         </td>
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg">
+                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg">
                                             {tournament.capacity} / {tournament.maxCapacity}
                                         </td>
                                     </tr>

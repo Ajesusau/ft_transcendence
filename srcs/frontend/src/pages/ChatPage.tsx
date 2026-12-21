@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
 import type { User, UserProfile } from '../types/user.ts';
+import { useWebSocket, useSubscription } from "../hooks/useWebSocket.ts";
 
 const BASE_AVATAR = '/user_image.jpeg';
 
@@ -25,22 +26,24 @@ type ChatMessageItem = {
     isOwn: boolean;
 };
 
-function formatMessageTime(isoDate: string): string {
+function formatMessageTime(isoDate: string, locale: string): string {
     const date = new Date(isoDate);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleTimeString('es-ES', {
+    return date.toLocaleTimeString(locale, {
         hour: '2-digit',
         minute: '2-digit',
     });
 }
 
 function ChatPage() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { username } = useParams<{ username: string }>();
     const { token, logout } = useAuth();
+    const client = useWebSocket();
     const [messages, setMessages] = useState<ChatMessageItem[]>([]);
     const [otherAvatar, setOtherAvatar] = useState<string>(BASE_AVATAR);
     const [otherUserId, setOtherUserId] = useState<number | null>(null);
+    const [myUserId, setMyUserId] = useState<number | null>(null);
     const [myUsername, setMyUsername] = useState<string>('');
     const [newMessage, setNewMessage] = useState<string>('');
     const [isSending, setIsSending] = useState<boolean>(false);
@@ -131,6 +134,7 @@ function ChatPage() {
 
                 if (!cancelled) {
                     setOtherUserId(otherUser.id);
+                    setMyUserId(me.id);
                     setMyUsername(me.username);
                     setOtherAvatar(resolvedAvatar);
                     setMessages(items);
@@ -148,7 +152,28 @@ function ChatPage() {
         return () => {
             cancelled = true;
         };
-    }, [token, username, logout, t, convertImage]);
+    }, [token, username, logout, t, convertImage, client]);
+
+    useSubscription<ChatMessage>('/user/queue/messages', (msg) => {
+        if (otherUserId === null) return;
+        if (msg.senderId !== otherUserId && msg.recipientId !== otherUserId) return;
+
+        const isOwn = msg.senderId === myUserId;
+        setMessages(prev =>
+            prev.some(m => m.id === msg.id)
+                ? prev
+                : [
+                      ...prev,
+                      {
+                          id: msg.id,
+                          username: isOwn ? (myUsername || 'me') : (username || ''),
+                          content: msg.content,
+                          createdAt: msg.createdAt,
+                          isOwn,
+                      },
+                  ],
+        );
+    });
 
     useEffect(() => {
         if (messagesListRef.current) {
@@ -190,16 +215,20 @@ function ChatPage() {
             }
 
             const saved: ChatMessage = await response.json();
-            setMessages(prev => [
-                ...prev,
-                {
-                    id: saved.id,
-                    username: myUsername || 'me',
-                    content: saved.content,
-                    createdAt: saved.createdAt,
-                    isOwn: true,
-                },
-            ]);
+            setMessages(prev =>
+                prev.some(m => m.id === saved.id)
+                    ? prev
+                    : [
+                          ...prev,
+                          {
+                              id: saved.id,
+                              username: myUsername || 'me',
+                              content: saved.content,
+                              createdAt: saved.createdAt,
+                              isOwn: true,
+                          },
+                      ],
+            );
             setNewMessage('');
         } catch (error) {
             setSendErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
@@ -226,7 +255,7 @@ function ChatPage() {
                                         alt=""
                                         className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                     />
-                                    <h2 className="truncate font-bold text-[#0059E4]">
+                                    <h2 dir="auto" className="truncate font-bold text-[#0059E4]">
                                         @{username}
                                     </h2>
                                 </div>
@@ -252,7 +281,7 @@ function ChatPage() {
                                 ) : (
                                     <ul
                                         ref={messagesListRef}
-                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pr-1"
+                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pe-1"
                                     >
                                         {messages.map(msg => (
                                             <li
@@ -264,17 +293,17 @@ function ChatPage() {
                                                 }`}
                                             >
                                                 <div className="min-w-0 flex flex-col">
-                                                    <p className={`truncate font-bold text-sm ${
+                                                    <p dir="auto" className={`truncate font-bold text-sm ${
                                                         msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
                                                     }`}>
                                                         @{msg.username}
                                                     </p>
                                                     <div className="mt-1 flex items-end justify-between gap-3">
-                                                        <p className="text-xs text-slate-700 break-words">
+                                                        <p dir="auto" className="text-xs text-slate-700 break-words">
                                                             {msg.content}
                                                         </p>
-                                                        <span className="shrink-0 text-[10px] text-slate-500">
-                                                            {formatMessageTime(msg.createdAt)}
+                                                        <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
+                                                            {formatMessageTime(msg.createdAt, i18n.language)}
                                                         </span>
                                                     </div>
                                                 </div>

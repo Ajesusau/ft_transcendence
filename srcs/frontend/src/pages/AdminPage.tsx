@@ -126,15 +126,15 @@ function AdminPage(){
                                             />
 
                                             <div className="flex min-w-0 flex-col">
-                                                <p className="font-bold text-[#0059E4]">
+                                                <p dir="auto" className="font-bold text-[#0059E4]">
                                                     {user.name}
                                                 </p>
 
-                                                <p className="text-sm text-slate-700">
+                                                <p dir="auto" className="text-sm text-slate-700">
                                                     @{user.username}
                                                 </p>
 
-                                                <p className="break-all text-sm text-slate-700">
+                                                <p dir="ltr" className="break-all text-sm text-slate-700">
                                                     {user.email}
                                                 </p>
                                             </div>

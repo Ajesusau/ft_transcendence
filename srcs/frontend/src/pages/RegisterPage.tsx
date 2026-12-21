@@ -58,7 +58,7 @@ export default function RegisterForm() {
     <div className="flex flex-col min-h-screen">
         <div className="bg-custom flex-1 relative">
 
-            <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+            <div className="absolute top-4 end-6 z-50 border-none rounded-lg bg-neutral-800/70">
                 <div className="hidden md:flex text-xs">
                     <Language variant="desktop" />
                 </div>
@@ -73,8 +73,7 @@ export default function RegisterForm() {
             >
 
                 <div className="m-2 flex items-center text-black text-l font-bold text-shadow-lime-600 text-shadow-lg">
-                    <PiAvocadoFill className="mr-2"/>
-                    Transcendencitos
+                    <PiAvocadoFill className="me-2"/>Transcendencitos
                 </div>
 
                 <div>
@@ -84,7 +83,7 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="name" className="text-sm font-medium text-white text-left">
+                    <label htmlFor="name" className="text-sm font-medium text-white text-start">
                         {t('common.name')}
                     </label>
                     <input
@@ -100,7 +99,7 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="username" className="text-sm font-medium text-white text-left">
+                    <label htmlFor="username" className="text-sm font-medium text-white text-start">
                         {t('common.username')}
                     </label>
                     <input
@@ -116,7 +115,7 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="email" className="text-sm font-medium text-white text-left">
+                    <label htmlFor="email" className="text-sm font-medium text-white text-start">
                         {t('common.email')}
                     </label>
                     <input
@@ -132,7 +131,7 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="password" className="text-sm font-medium text-white text-left">
+                    <label htmlFor="password" className="text-sm font-medium text-white text-start">
                         {t('common.password')}
                     </label>
                     <input
@@ -159,14 +158,14 @@ export default function RegisterForm() {
                 </button>
 
                 <div className="flex flex-cols text-center text-gray-300 text-xs">
-                    <TfiLayoutLineSolid className="mr-2"/> {t('loginRegister.separator')} <TfiLayoutLineSolid className="ml-2"/>
+                    <TfiLayoutLineSolid className="me-2"/> {t('loginRegister.separator')} <TfiLayoutLineSolid className="ms-2"/>
                 </div>
 
                 <button
                     type="button"
                     onClick={() => { window.location.href = '/user/auth/42/login'; }}
                     className="button-custom border border-lime-600 text-lime-600 hover:bg-gray-300">
-                    {t('register.42Oauth')} <Si42 className="ml-2"/>
+                    {t('register.42Oauth')} <Si42 className="ms-2"/>
                 </button>
 
             </form>

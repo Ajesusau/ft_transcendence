@@ -91,37 +91,39 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                 >
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="name" className="text-xs font-medium text-left">
+                        <label htmlFor="name" className="text-xs font-medium text-start">
                             {t('common.name')}
                         </label>
                         <input
                             id="name"
                             type="text"
+                            dir="auto"
                             value={name}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-                            className="p-2 w-full bg-white border border-black rounded-sm text-left text-xs"
+                            className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
                             required
                         />
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="description" className="text-xs font-medium text-left">
+                        <label htmlFor="description" className="text-xs font-medium text-start">
                             {t('tournaments.description')}
                         </label>
                         <textarea
                             id="description"
                             name="description"
+                            dir="auto"
                             rows={10}
                             cols={30}
                             value={description}
                             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
-                            className="p-2 w-full bg-white border border-black rounded-sm text-left text-xs"
+                            className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
                             required
                         />
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="inscription" className="text-xs font-medium text-left">
+                        <label htmlFor="inscription" className="text-xs font-medium text-start">
                             {t('tournaments.inscription-end')}
                         </label>
                         <input
@@ -135,7 +137,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="init" className="text-xs font-medium text-left">
+                        <label htmlFor="init" className="text-xs font-medium text-start">
                             {t('tournaments.date')}
                         </label>
                         <input
