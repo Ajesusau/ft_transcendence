@@ -479,7 +479,7 @@ export default function TournamentRankingPage() {
 
     const checkInscrito = useCallback(async (currentTournamentId: number): Promise<boolean> => {
         if (!token) return false;
-        const response = await authenticatedFetch('/tournament/inscription/get-mine', {}, token, logout);
+        const response = await authenticatedFetch('/tournament/inscription/me', {}, token, logout);
         if (!response.ok) {
             throw new Error(`No se pudo comprobar la inscripción (HTTP ${response.status}).`);
         }
