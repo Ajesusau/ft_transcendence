@@ -9,6 +9,7 @@ import fr._42.transcendence.tournamentservice.repository.MatchRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -80,6 +81,8 @@ public class TournamentPointsService {
                 if (outcome == TournamentDrawService.DrawOutcome.GENERATED) {
                     log.info("Sorteo generado para el torneo {}", tournamentId);
                 }
+            } catch (DataIntegrityViolationException e) {
+                log.info("El torneo {} ya fue sorteado por otra instancia", tournamentId);
             } catch (RuntimeException e) {
                 log.error("Error al sortear el torneo {}", tournamentId, e);
             }
