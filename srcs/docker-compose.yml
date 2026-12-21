@@ -17,7 +17,7 @@ services:
       - data:/var/lib/postgresql/data
 
   user-service:
-    #build: ./backend/user-service
+    build: ./backend/user-service
     container_name: backend_user_service
     networks:
       - transcendence-net
@@ -29,21 +29,12 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    #  volumes:
-    #    - vault_approle_user:/vault/approle:ro
-    #    - avatars_data:/uploads
-    # --- AÑADIDO PARA MODO DESARROLLO ---
-    build:
-      context: ./backend/user-service
-      dockerfile: Dockerfile.dev
     volumes:
-      - ./backend/user-service/src:/app/src
-      - ./backend/user-service/pom.xml:/app/pom.xml
       - vault_approle_user:/vault/approle:ro
       - avatars_data:/uploads
 
   social-service:
-    #build: ./backend/social-service
+    build: ./backend/social-service
     container_name: backend_social_service
     networks:
       - transcendence-net
@@ -55,19 +46,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    #  volumes:
-    #    - vault_approle_social:/vault/approle:ro
-    # --- AÑADIDO PARA MODO DESARROLLO ---
-    build:
-      context: ./backend/social-service
-      dockerfile: Dockerfile.dev
     volumes:
-      - ./backend/social-service/src:/app/src
-      - ./backend/social-service/pom.xml:/app/pom.xml
       - vault_approle_social:/vault/approle:ro
 
   tournament-service:
-    #build: ./backend/tournament-service
+    build: ./backend/tournament-service
     container_name: backend_tournament_service
     networks:
       - transcendence-net
@@ -79,18 +62,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    #  volumes:
-    #    - vault_approle_tournament:/vault/approle:ro
-    # --- AÑADIDO PARA MODO DESARROLLO ---
-    build:
-      context: ./backend/tournament-service
-      dockerfile: Dockerfile.dev
     volumes:
-      - ./backend/tournament-service/src:/app/src
-      - ./backend/tournament-service/pom.xml:/app/pom.xml
       - vault_approle_tournament:/vault/approle:ro
 
   websockets-service:
+    build: ./backend/websockets-service
     container_name: backend_websockets_service
     networks:
       - transcendence-net
@@ -100,12 +76,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    build:
-      context: ./backend/websockets-service
-      dockerfile: Dockerfile.dev
     volumes:
-      - ./backend/websockets-service/src:/app/src
-      - ./backend/websockets-service/pom.xml:/app/pom.xml
       - vault_approle_websockets:/vault/approle:ro
 
   frontend:
@@ -119,10 +90,6 @@ services:
       - social-service
       - tournament-service
       - websockets-service
-    # --- AÑADIDO PARA MODO DESARROLLO ---
-    volumes:
-      - ./frontend/src:/app/src:ro
-      - ./frontend/public:/app/public:ro
 
   nginx:
     build: ./nginx
