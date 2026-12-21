@@ -143,7 +143,7 @@ function ChatPanel() {
                 {friends.map(friend => (
                     <li
                         key={friend.userId}
-                        onClick={() => navigate(`/chat/${friend.userId}`)}  // o la ruta que definas
+                        onClick={() => navigate(`/chat/${encodeURIComponent(friend.username)}`)}
                         className="flex items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-2 cursor-pointer hover:bg-white/40"
                     >
                         <img
