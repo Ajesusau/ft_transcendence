@@ -63,7 +63,7 @@ export default function HomePage() {
             <button
                 type="button"
                 onClick={() => setOpenPanel('chat')}
-                className="md:hidden fixed bottom-15 right-5 z-30 w-20 h-20 rounded-lg bg-none border-none text-5xl hover:opacity-50 cursor-pointer"
+                className="md:hidden fixed bottom-15 end-5 z-30 w-20 h-20 rounded-lg bg-none border-none text-5xl hover:opacity-50 cursor-pointer"
             >
                 💬
             </button>
@@ -80,7 +80,7 @@ export default function HomePage() {
                         <button
                             type="button"
                             onClick={closePanel}
-                            className="absolute top-3 right-3 w-5 h-5 flex items-center justify-center text-[#0059E4] text-xl font-bold cursor-pointer"
+                            className="absolute top-3 end-3 w-5 h-5 flex items-center justify-center text-[#0059E4] text-xl font-bold cursor-pointer"
                             aria-label="Cerrar"
                         >
                             ×
