@@ -1,10 +1,10 @@
 package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.domain.Match;
-import fr._42.transcendence.tournamentservice.domain.Participant;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
+import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
+import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
-import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -23,16 +23,16 @@ import java.util.Set;
 public class TournamentDrawService {
 
     private final TournamentStateService tournamentStateService;
-    private final ParticipantRepository participantRepository;
+    private final InscriptionUsersRepository inscriptionUsersRepository;
     private final MatchRepository matchRepository;
 
     public TournamentDrawService(
             TournamentStateService tournamentStateService,
-            ParticipantRepository participantRepository,
+            InscriptionUsersRepository inscriptionUsersRepository,
             MatchRepository matchRepository
     ) {
         this.tournamentStateService = tournamentStateService;
-        this.participantRepository = participantRepository;
+        this.inscriptionUsersRepository = inscriptionUsersRepository;
         this.matchRepository = matchRepository;
     }
 
@@ -53,17 +53,16 @@ public class TournamentDrawService {
             return DrawOutcome.ALREADY_EXISTS;
 }
 
-        List<Participant> participants = new ArrayList<>(
-                participantRepository.findByTournamentId(tournamentId)
-        );
+        List<ParticipantId> participants = inscriptionUsersRepository.findByTournamentId(tournamentId).stream()
+                .map(InscriptionUsers::getUserId)
+                .map(userId -> new ParticipantId(String.valueOf(userId)))
+                .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
         if (participants.size() != state.capacity()) {
             throw new IllegalStateException("El número de inscritos cambió durante la preparación del sorteo");
         }
 
-        participants.sort(Comparator.comparing(participant -> participant.id().value()));
-        Set<ParticipantId> uniqueParticipantIds = new HashSet<>(
-                participants.stream().map(Participant::id).toList()
-        );
+        participants.sort(Comparator.comparing(ParticipantId::value));
+        Set<ParticipantId> uniqueParticipantIds = new HashSet<>(participants);
         if (uniqueParticipantIds.size() != participants.size()) {
             throw new IllegalStateException("El torneo contiene identificadores de participante duplicados");
         }
@@ -75,7 +74,7 @@ public class TournamentDrawService {
                 : DrawOutcome.ALREADY_EXISTS;
     }
 
-    private List<Match> createBracket(long tournamentId, int capacity, List<Participant> shuffledParticipants) {
+    private List<Match> createBracket(long tournamentId, int capacity, List<ParticipantId> shuffledParticipants) {
         List<RoundPlan> rounds = new ArrayList<>();
         int matchCount = capacity / 2;
         long nextMatchId = 1;
@@ -101,11 +100,11 @@ public class TournamentDrawService {
 
                 Optional<ParticipantId> participant1 =
                         firstRound
-                                ? Optional.of(shuffledParticipants.get((position - 1) * 2).id())
+                                ? Optional.of(shuffledParticipants.get((position - 1) * 2))
                                 : Optional.empty();
                 Optional<ParticipantId> participant2 =
                         firstRound
-                                ? Optional.of(shuffledParticipants.get((position - 1) * 2 + 1).id())
+                                ? Optional.of(shuffledParticipants.get((position - 1) * 2 + 1))
                                 : Optional.empty();
 
                 matches.add(new Match(

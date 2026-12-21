@@ -3,9 +3,9 @@ package fr._42.transcendence.tournamentservice.service;
 import fr._42.transcendence.tournamentservice.domain.Match;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.domain.Position;
+import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
-import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,20 +21,20 @@ import java.util.Optional;
 @Service
 public class TournamentResultService {
 
-    private final TournamentRepository tournamentRepository;
+    private final InscriptionRepository inscriptionRepository;
     private final TournamentStateService tournamentStateService;
     private final MatchRepository matchRepository;
     private final PositionRepository positionRepository;
     private final Clock clock;
 
     public TournamentResultService(
-            TournamentRepository tournamentRepository,
+            InscriptionRepository inscriptionRepository,
             TournamentStateService tournamentStateService,
             MatchRepository matchRepository,
             PositionRepository positionRepository,
             Clock clock
     ) {
-        this.tournamentRepository = Objects.requireNonNull(tournamentRepository);
+        this.inscriptionRepository = Objects.requireNonNull(inscriptionRepository);
         this.tournamentStateService = Objects.requireNonNull(tournamentStateService);
         this.matchRepository = Objects.requireNonNull(matchRepository);
         this.positionRepository = Objects.requireNonNull(positionRepository);
@@ -47,7 +47,7 @@ public class TournamentResultService {
 
     @Transactional
     public CloseRoundOutcome closeRound(long tournamentId, int round) {
-        if (tournamentRepository.findById(tournamentId).isEmpty()) {
+        if (!inscriptionRepository.existsById(tournamentId)) {
             return CloseRoundOutcome.failed(CloseRoundStatus.TOURNAMENT_NOT_FOUND);
         }
         Optional<TournamentStateService.TournamentStateView> state =
@@ -97,7 +97,7 @@ public class TournamentResultService {
 
     @Transactional
     public Result registerResult(long tournamentId, long matchId) {
-        if (tournamentRepository.findById(tournamentId).isEmpty()) {
+        if (!inscriptionRepository.existsById(tournamentId)) {
             return Result.TOURNAMENT_NOT_FOUND;
         }
 

@@ -1,8 +1,8 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.domain.Tournament;
-import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
-import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
+import fr._42.transcendence.tournamentservice.entity.Inscription;
+import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
+import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -12,53 +12,53 @@ import java.util.Optional;
 @Service
 public class TournamentStateService {
 
-    private final TournamentRepository tournamentRepository;
-    private final ParticipantRepository participantRepository;
-    
+    private final InscriptionRepository inscriptionRepository;
+    private final InscriptionUsersRepository inscriptionUsersRepository;
 
     public TournamentStateService(
-            TournamentRepository tournamentRepository,
-            ParticipantRepository participantRepository
+            InscriptionRepository inscriptionRepository,
+            InscriptionUsersRepository inscriptionUsersRepository
     ) {
-        this.tournamentRepository = tournamentRepository;
-        this.participantRepository = participantRepository;
+        this.inscriptionRepository = inscriptionRepository;
+        this.inscriptionUsersRepository = inscriptionUsersRepository;
     }
 
     public Optional<TournamentStateView> getState(long tournamentId, Instant now) {
         Objects.requireNonNull(now, "El instante actual es obligatorio");
-        Optional<Tournament> tournamentResult = tournamentRepository.findById(tournamentId);
+        Optional<Inscription> tournamentResult = inscriptionRepository.findById(tournamentId);
         if (tournamentResult.isEmpty()) {
             return Optional.empty();
         }
-        Tournament tournament = tournamentResult.orElseThrow();
+        Inscription tournament = tournamentResult.orElseThrow();
+        int capacity = Inscription.MAX_CAPACITY;
 
-        int enrolledParticipants = participantRepository.findByTournamentId(tournamentId).size();
-        if (enrolledParticipants > tournament.capacity()) {
+        int enrolledParticipants = inscriptionUsersRepository.findByTournamentId(tournamentId).size();
+        if (enrolledParticipants > capacity) {
             throw new IllegalStateException("El número de inscritos supera la capacidad del torneo");
         }
 
-        boolean started = !now.isBefore(tournament.initTime());
-        boolean beforeCreation = now.isBefore(tournament.creationTime());
+        boolean started = !now.isBefore(tournament.getInitEventTime());
+        boolean beforeCreation = now.isBefore(tournament.getCreationEventTime());
         boolean registrationOpen = !beforeCreation
-                && now.isBefore(tournament.inscriptionFinalTime())
+                && now.isBefore(tournament.getInscriptionEventFinalTime())
                 && !started
-                && enrolledParticipants < tournament.capacity();
-        boolean readyForDraw = !now.isBefore(tournament.inscriptionFinalTime())
-                && enrolledParticipants == tournament.capacity();
+                && enrolledParticipants < capacity;
+        boolean readyForDraw = !now.isBefore(tournament.getInscriptionEventFinalTime())
+                && enrolledParticipants == capacity;
 
         TournamentStatus status;
         if (started) {
-            status = !now.isBefore(tournament.inscriptionFinalTime())
-                    && enrolledParticipants < tournament.capacity()
+            status = !now.isBefore(tournament.getInscriptionEventFinalTime())
+                    && enrolledParticipants < capacity
                     ? TournamentStatus.CANCELLED
                     : TournamentStatus.STARTED;
         } else if (beforeCreation) {
             status = TournamentStatus.NOT_OPEN_YET;
         } else if (readyForDraw) {
             status = TournamentStatus.READY_FOR_DRAW;
-        } else if (!now.isBefore(tournament.inscriptionFinalTime())) {
+        } else if (!now.isBefore(tournament.getInscriptionEventFinalTime())) {
             status = TournamentStatus.CANCELLED;
-        } else if (enrolledParticipants == tournament.capacity()) {
+        } else if (enrolledParticipants == capacity) {
             status = TournamentStatus.FULL;
         } else {
             status = TournamentStatus.OPEN;
@@ -66,7 +66,7 @@ public class TournamentStateService {
 
         return Optional.of(new TournamentStateView(
                 enrolledParticipants,
-                tournament.capacity(),
+                capacity,
                 registrationOpen,
                 readyForDraw,
                 status

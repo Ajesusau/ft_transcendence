@@ -1,11 +1,11 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.domain.Participant;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.domain.Position;
-import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
+import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
+import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
+import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
-import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -19,29 +19,32 @@ import java.util.Optional;
 @Service
 public class TournamentRankingService {
 
-    private final TournamentRepository tournamentRepository;
+    private final InscriptionRepository inscriptionRepository;
     private final PositionRepository positionRepository;
-    private final ParticipantRepository participantRepository;
+    private final InscriptionUsersRepository inscriptionUsersRepository;
 
     public TournamentRankingService(
-            TournamentRepository tournamentRepository,
+            InscriptionRepository inscriptionRepository,
             PositionRepository positionRepository,
-            ParticipantRepository participantRepository
+            InscriptionUsersRepository inscriptionUsersRepository
     ) {
-        this.tournamentRepository = Objects.requireNonNull(tournamentRepository);
+        this.inscriptionRepository = Objects.requireNonNull(inscriptionRepository);
         this.positionRepository = Objects.requireNonNull(positionRepository);
-        this.participantRepository = Objects.requireNonNull(participantRepository);
+        this.inscriptionUsersRepository = Objects.requireNonNull(inscriptionUsersRepository);
     }
 
     public Optional<List<Position>> getRanking(long tournamentId) {
-        if (tournamentRepository.findById(tournamentId).isEmpty()) {
+        if (!inscriptionRepository.existsById(tournamentId)) {
             return Optional.empty();
         }
 
-        List<Participant> participants = participantRepository.findByTournamentId(tournamentId);
+        List<InscriptionUsers> participants = inscriptionUsersRepository.findByTournamentId(tournamentId);
         Map<ParticipantId, Integer> registrationOrder = new HashMap<>();
         for (int index = 0; index < participants.size(); index++) {
-            registrationOrder.putIfAbsent(participants.get(index).id(), index);
+            registrationOrder.putIfAbsent(
+                    new ParticipantId(String.valueOf(participants.get(index).getUserId())),
+                    index
+            );
         }
 
         Comparator<Position> rankingOrder = Comparator

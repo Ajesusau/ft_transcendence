@@ -1,11 +1,13 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.domain.Participant;
+import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.domain.Position;
+import fr._42.transcendence.tournamentservice.entity.Inscription;
+import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
+import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
+import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
-import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
-import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -27,8 +29,8 @@ public class TournamentPointsService {
     private final TournamentDrawService drawService;
     private final TournamentResultService resultService;
     private final PositionRepository positionRepository;
-    private final ParticipantRepository participantRepository;
-    private final TournamentRepository tournamentRepository;
+    private final InscriptionUsersRepository inscriptionUsersRepository;
+    private final InscriptionRepository inscriptionRepository;
     private final MatchRepository matchRepository;
     private final TransactionTemplate transactionTemplate;
 
@@ -36,16 +38,16 @@ public class TournamentPointsService {
             TournamentDrawService drawService,
             TournamentResultService resultService,
             PositionRepository positionRepository,
-            ParticipantRepository participantRepository,
-            TournamentRepository tournamentRepository,
+            InscriptionUsersRepository inscriptionUsersRepository,
+            InscriptionRepository inscriptionRepository,
             MatchRepository matchRepository,
             TransactionTemplate transactionTemplate
     ) {
         this.drawService = Objects.requireNonNull(drawService);
         this.resultService = Objects.requireNonNull(resultService);
         this.positionRepository = Objects.requireNonNull(positionRepository);
-        this.participantRepository = Objects.requireNonNull(participantRepository);
-        this.tournamentRepository = Objects.requireNonNull(tournamentRepository);
+        this.inscriptionUsersRepository = Objects.requireNonNull(inscriptionUsersRepository);
+        this.inscriptionRepository = Objects.requireNonNull(inscriptionRepository);
         this.matchRepository = Objects.requireNonNull(matchRepository);
         this.transactionTemplate = Objects.requireNonNull(transactionTemplate);
     }
@@ -65,7 +67,7 @@ public class TournamentPointsService {
     }
 
     public void drawReadyTournaments(Instant now) {
-        for (Long tournamentId : tournamentRepository.findAllIds()) {
+        for (Long tournamentId : inscriptionRepository.findAll().stream().map(Inscription::getId).toList()) {
             if (matchRepository.existsByTournamentId(tournamentId)) {
                 continue;
             }
@@ -85,15 +87,17 @@ public class TournamentPointsService {
         if (!positionRepository.findByTournamentId(tournamentId).isEmpty()) {
             return;
         }
-        List<Participant> participants = participantRepository.findByTournamentId(tournamentId).stream()
-                .sorted(Comparator.comparing(participant -> participant.id().value()))
+        List<ParticipantId> participants = inscriptionUsersRepository.findByTournamentId(tournamentId).stream()
+                .map(InscriptionUsers::getUserId)
+                .map(userId -> new ParticipantId(String.valueOf(userId)))
+                .sorted(Comparator.comparing(ParticipantId::value))
                 .toList();
         List<Position> positions = new ArrayList<>(participants.size());
         for (int index = 0; index < participants.size(); index++) {
             positions.add(new Position(
                     0,
                     tournamentId,
-                    participants.get(index).id(),
+                    participants.get(index),
                     index + 1,
                     0
             ));

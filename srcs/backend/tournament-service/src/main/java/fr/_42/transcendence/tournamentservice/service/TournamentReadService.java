@@ -1,10 +1,8 @@
 package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.domain.Match;
-import fr._42.transcendence.tournamentservice.domain.Participant;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.domain.Position;
-import fr._42.transcendence.tournamentservice.domain.Tournament;
 import fr._42.transcendence.tournamentservice.dto.BracketMatchResponse;
 import fr._42.transcendence.tournamentservice.dto.BracketRoundResponse;
 import fr._42.transcendence.tournamentservice.dto.ParticipantResponse;
@@ -13,10 +11,12 @@ import fr._42.transcendence.tournamentservice.dto.TournamentBracketResponse;
 import fr._42.transcendence.tournamentservice.dto.TournamentDetailsResponse;
 import fr._42.transcendence.tournamentservice.dto.TournamentRankingResponse;
 import fr._42.transcendence.tournamentservice.dto.TournamentStateResponse;
+import fr._42.transcendence.tournamentservice.entity.Inscription;
+import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
 import fr._42.transcendence.tournamentservice.exception.InscriptionNotFoundException;
+import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
+import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
-import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
-import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -32,23 +32,23 @@ import java.util.function.ToIntFunction;
 @Service
 public class TournamentReadService {
 
-    private final TournamentRepository tournamentRepository;
-    private final ParticipantRepository participantRepository;
+    private final InscriptionRepository inscriptionRepository;
+    private final InscriptionUsersRepository inscriptionUsersRepository;
     private final MatchRepository matchRepository;
     private final TournamentStateService tournamentStateService;
     private final TournamentRankingService tournamentRankingService;
     private final Clock clock;
 
     public TournamentReadService(
-            TournamentRepository tournamentRepository,
-            ParticipantRepository participantRepository,
+            InscriptionRepository inscriptionRepository,
+            InscriptionUsersRepository inscriptionUsersRepository,
             MatchRepository matchRepository,
             TournamentStateService tournamentStateService,
             TournamentRankingService tournamentRankingService,
             Clock clock
     ) {
-        this.tournamentRepository = Objects.requireNonNull(tournamentRepository);
-        this.participantRepository = Objects.requireNonNull(participantRepository);
+        this.inscriptionRepository = Objects.requireNonNull(inscriptionRepository);
+        this.inscriptionUsersRepository = Objects.requireNonNull(inscriptionUsersRepository);
         this.matchRepository = Objects.requireNonNull(matchRepository);
         this.tournamentStateService = Objects.requireNonNull(tournamentStateService);
         this.tournamentRankingService = Objects.requireNonNull(tournamentRankingService);
@@ -56,19 +56,19 @@ public class TournamentReadService {
     }
 
     public TournamentDetailsResponse getDetails(long tournamentId) {
-        Tournament tournament = requireTournament(tournamentId);
-        List<ParticipantResponse> participants = participantRepository.findByTournamentId(tournamentId).stream()
+        Inscription tournament = requireTournament(tournamentId);
+        List<ParticipantResponse> participants = inscriptionUsersRepository.findByTournamentId(tournamentId).stream()
                 .map(this::toParticipantResponse)
                 .toList();
 
         return new TournamentDetailsResponse(
-                tournament.id(),
-                tournament.name(),
-                tournament.description(),
-                tournament.creationTime(),
-                tournament.initTime(),
-                tournament.inscriptionFinalTime(),
-                tournament.capacity(),
+                tournament.getId(),
+                tournament.getName(),
+                tournament.getDescription(),
+                tournament.getCreationEventTime(),
+                tournament.getInitEventTime(),
+                tournament.getInscriptionEventFinalTime(),
+                Inscription.MAX_CAPACITY,
                 participants
         );
     }
@@ -173,24 +173,22 @@ public class TournamentReadService {
         return stages;
     }
 
-    private Tournament requireTournament(long tournamentId) {
-        return tournamentRepository.findById(tournamentId)
+    private Inscription requireTournament(long tournamentId) {
+        return inscriptionRepository.findById(tournamentId)
                 .orElseThrow(() -> tournamentNotFound(tournamentId));
     }
 
     private Map<ParticipantId, ParticipantResponse> participantResponsesById(long tournamentId) {
         Map<ParticipantId, ParticipantResponse> participantResponses = new HashMap<>();
-        for (Participant participant : participantRepository.findByTournamentId(tournamentId)) {
-            participantResponses.putIfAbsent(participant.id(), toParticipantResponse(participant));
+        for (InscriptionUsers participant : inscriptionUsersRepository.findByTournamentId(tournamentId)) {
+            ParticipantResponse response = toParticipantResponse(participant);
+            participantResponses.putIfAbsent(new ParticipantId(response.id()), response);
         }
         return participantResponses;
     }
 
-    private ParticipantResponse toParticipantResponse(Participant participant) {
-        return new ParticipantResponse(
-                participant.id().value(),
-                participant.name() == null ? "Participante" : participant.name()
-        );
+    private ParticipantResponse toParticipantResponse(InscriptionUsers participant) {
+        return new ParticipantResponse(String.valueOf(participant.getUserId()), "Participante");
     }
 
     private BracketMatchResponse toBracketMatchResponse(

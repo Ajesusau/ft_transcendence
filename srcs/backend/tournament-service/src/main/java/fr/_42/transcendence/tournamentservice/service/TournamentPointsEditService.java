@@ -1,13 +1,13 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.domain.Participant;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.domain.Position;
 import fr._42.transcendence.tournamentservice.domain.Match;
 import fr._42.transcendence.tournamentservice.dto.PointEntry;
-import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
+import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
+import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
+import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
-import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
@@ -27,23 +27,23 @@ import java.util.stream.Collectors;
 @Service
 public class TournamentPointsEditService {
 
-    private final TournamentRepository tournamentRepository;
-    private final ParticipantRepository participantRepository;
+    private final InscriptionRepository inscriptionRepository;
+    private final InscriptionUsersRepository inscriptionUsersRepository;
     private final PositionRepository positionRepository;
     private final MatchRepository matchRepository;
     private final Clock clock; 
     private final TournamentStateService tournamentStateService;
 
     public TournamentPointsEditService(
-            TournamentRepository tournamentRepository,
-            ParticipantRepository participantRepository,
+            InscriptionRepository inscriptionRepository,
+            InscriptionUsersRepository inscriptionUsersRepository,
             PositionRepository positionRepository,
             MatchRepository matchRepository,
             Clock clock,
             TournamentStateService tournamentStateService
     ) {
-        this.tournamentRepository = Objects.requireNonNull(tournamentRepository);
-        this.participantRepository = Objects.requireNonNull(participantRepository);
+        this.inscriptionRepository = Objects.requireNonNull(inscriptionRepository);
+        this.inscriptionUsersRepository = Objects.requireNonNull(inscriptionUsersRepository);
         this.positionRepository = Objects.requireNonNull(positionRepository);
         this.matchRepository = Objects.requireNonNull(matchRepository);
         this.clock = Objects.requireNonNull(clock);
@@ -52,7 +52,7 @@ public class TournamentPointsEditService {
 
     @Transactional
     public Outcome updatePoints(long tournamentId, Integer round, List<PointEntry> entries) {
-        if (tournamentRepository.findById(tournamentId).isEmpty()) {
+        if (!inscriptionRepository.existsById(tournamentId)) {
             return new Outcome(Status.TOURNAMENT_NOT_FOUND, Map.of());
         }
         TournamentStateService.TournamentStatus status = tournamentStateService
@@ -82,8 +82,9 @@ public class TournamentPointsEditService {
             return invalid(Map.of("general", "La fase ya no está abierta"));
         }
 
-        Set<ParticipantId> members = participantRepository.findByTournamentId(tournamentId).stream()
-                .map(Participant::id)
+        Set<ParticipantId> members = inscriptionUsersRepository.findByTournamentId(tournamentId).stream()
+                .map(InscriptionUsers::getUserId)
+                .map(userId -> new ParticipantId(String.valueOf(userId)))
                 .collect(Collectors.toSet());
         Map<ParticipantId, Position> positions = positionRepository.findByTournamentId(tournamentId).stream()
                 .collect(Collectors.toMap(Position::participantId, position -> position, (a, b) -> a));
