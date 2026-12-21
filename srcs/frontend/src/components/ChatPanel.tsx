@@ -4,8 +4,17 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import type { Friend } from '../types/friend.ts';
 import type { UserProfile } from '../types/user.ts';
+import { useWebSocket, useSubscription } from '../hooks/useWebSocket';
 
 const BASE_AVATAR = '/user_image.jpeg';
+
+type ChatMessage = {
+    id: number;
+    senderId: number;
+    recipientId: number;
+    content: string;
+    createdAt: string;
+};
 
 type ChatConversation = {
     otherUserId: number;
@@ -34,7 +43,9 @@ function ChatPanel() {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const { token, logout } = useAuth();
+    const client = useWebSocket();
     const [friends, setFriends] = useState<ChatItem[]>([]);
+    const [reloadCount, setReloadCount] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -120,7 +131,25 @@ function ChatPanel() {
         return () => {
             cancelled = true;
         };
-    }, [token, logout, t, convertImage]);
+    }, [token, logout, t, convertImage, client, reloadCount]);
+
+    useSubscription<ChatMessage>('/user/queue/messages', (msg) => {
+        const existing = friends.find(
+            f => f.userId === msg.senderId || f.userId === msg.recipientId
+        );
+        if (!existing) {
+            setReloadCount(c => c + 1);
+            return;
+        }
+        setFriends(prev => {
+            const target = prev.find(f => f.userId === existing.userId);
+            if (!target) return prev;
+            return [
+                { ...target, lastMessage: msg.content, lastMessageAt: msg.createdAt },
+                ...prev.filter(f => f.userId !== existing.userId),
+            ];
+        });
+    });
     return (
         <div className="p-2 flex flex-1 flex-col font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
             <div className="m-2 text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/40 text-shadow-lg">
