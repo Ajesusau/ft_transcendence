@@ -8,3 +8,9 @@ export type Friend = {
 export type FriendId = {
     userId: number;
 }
+
+export type FriendshipEvent = {
+	type:			'REQUESTED' | 'CANCELLED' | 'ACCEPTED' | 'REJECTED' | 'REMOVED';
+	requesterId:		number;
+	addresseeId:	number;
+}
