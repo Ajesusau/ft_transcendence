@@ -27,11 +27,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 	public void registerStompEndpoints(StompEndpointRegistry registry)
 	{
 		registry.addEndpoint("/ws")
-				.setAllowedOrigins(
+				.setAllowedOriginPatterns(
 						appUrl,
-						"https://trans.42.fr",
-						"https://localhost",
-						"https://127.0.0.1"
+						"https://*.42malaga.com:*",
+        		        "https://localhost:*",
+            		    "https://127.0.0.1:*",
+             			"https://trans.42.fr"
 						);
 	}
 
