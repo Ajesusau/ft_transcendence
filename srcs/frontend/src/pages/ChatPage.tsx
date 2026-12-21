@@ -25,17 +25,17 @@ type ChatMessageItem = {
     isOwn: boolean;
 };
 
-function formatMessageTime(isoDate: string): string {
+function formatMessageTime(isoDate: string, locale: string): string {
     const date = new Date(isoDate);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleTimeString('es-ES', {
+    return date.toLocaleTimeString(locale, {
         hour: '2-digit',
         minute: '2-digit',
     });
 }
 
 function ChatPage() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { username } = useParams<{ username: string }>();
     const { token, logout } = useAuth();
     const [messages, setMessages] = useState<ChatMessageItem[]>([]);
@@ -226,7 +226,7 @@ function ChatPage() {
                                         alt=""
                                         className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                     />
-                                    <h2 className="truncate font-bold text-[#0059E4]">
+                                    <h2 dir="auto" className="truncate font-bold text-[#0059E4]">
                                         @{username}
                                     </h2>
                                 </div>
@@ -252,7 +252,7 @@ function ChatPage() {
                                 ) : (
                                     <ul
                                         ref={messagesListRef}
-                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pr-1"
+                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pe-1"
                                     >
                                         {messages.map(msg => (
                                             <li
@@ -264,17 +264,17 @@ function ChatPage() {
                                                 }`}
                                             >
                                                 <div className="min-w-0 flex flex-col">
-                                                    <p className={`truncate font-bold text-sm ${
+                                                    <p dir="auto" className={`truncate font-bold text-sm ${
                                                         msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
                                                     }`}>
                                                         @{msg.username}
                                                     </p>
                                                     <div className="mt-1 flex items-end justify-between gap-3">
-                                                        <p className="text-xs text-slate-700 break-words">
+                                                        <p dir="auto" className="text-xs text-slate-700 break-words">
                                                             {msg.content}
                                                         </p>
-                                                        <span className="shrink-0 text-[10px] text-slate-500">
-                                                            {formatMessageTime(msg.createdAt)}
+                                                        <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
+                                                            {formatMessageTime(msg.createdAt, i18n.language)}
                                                         </span>
                                                     </div>
                                                 </div>

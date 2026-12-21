@@ -18,10 +18,10 @@ type ChatItem = Friend & {
     lastMessageAt: string;
 };
 
-function formatMessageDate(isoDate: string): string {
+function formatMessageDate(isoDate: string, locale: string): string {
     const date = new Date(isoDate);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleString('es-ES', {
+    return date.toLocaleString(locale, {
         day: '2-digit',
         month: '2-digit',
         year: '2-digit',
@@ -31,7 +31,7 @@ function formatMessageDate(isoDate: string): string {
 }
 
 function ChatPanel() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const { token, logout } = useAuth();
     const [friends, setFriends] = useState<ChatItem[]>([]);
@@ -158,12 +158,18 @@ function ChatPanel() {
                                     className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                 />
                                 <div className="min-w-0 flex-1 flex flex-col">
-                                    <p className="truncate font-bold text-[#0059E4] text-sm">{friend.name}</p>
-                                    <p className="truncate text-xs text-slate-700">@{friend.username}</p>
+                                    <p dir="auto" className="truncate font-bold text-[#0059E4] text-sm">
+                                        {friend.name}
+                                    </p>
+                                    <p dir="auto" className="truncate text-xs text-slate-700">
+                                        @{friend.username}
+                                    </p>
                                     <div className="mt-1 flex items-end justify-between gap-2">
-                                        <p className="truncate text-xs text-slate-600">{friend.lastMessage}</p>
-                                        <span className="shrink-0 text-[10px] text-slate-500">
-                                            {formatMessageDate(friend.lastMessageAt)}
+                                        <p dir="auto" className="truncate text-xs text-slate-600">
+                                            {friend.lastMessage}
+                                        </p>
+                                        <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
+                                            {formatMessageDate(friend.lastMessageAt, i18n.language)}
                                         </span>
                                     </div>
                                 </div>

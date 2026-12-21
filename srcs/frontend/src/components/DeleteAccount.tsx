@@ -94,6 +94,7 @@ export default function DeleteAccount({ isOpen, onClose, onSuccess, onFail, expe
                     <input
                         id="username"
                         type="text"
+                        dir="auto"
                         value={username}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
                         className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"

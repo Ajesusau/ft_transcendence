@@ -186,10 +186,10 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                 />
 
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate font-bold text-[#0059E4]">
+                                    <p dir="auto" className="truncate font-bold text-[#0059E4]">
                                         {friend.name}
                                     </p>
-                                    <p className="truncate text-sm text-slate-700">
+                                    <p dir="auto" className="truncate text-sm text-slate-700">
                                         @{friend.username}
                                     </p>
                                 </div>

@@ -306,7 +306,7 @@ export default function SettingsPage() {
                     <div className="p-4 flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 grid-rows-[repeat(5,auto)]">
 
 {/*CHANGE INFORMATION*/}
-                        <div className="pr-4 ">
+                        <div className="pe-4 ">
                             <b className="text-sm text-[#0059E4]">
                                 {t('settingsPage.profile')}
                             </b>
@@ -371,6 +371,7 @@ export default function SettingsPage() {
                                 <input
                                     id="name"
                                     type="text"
+                                    dir='auto'
                                     value={name}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -386,6 +387,7 @@ export default function SettingsPage() {
                                 <input
                                     id="username"
                                     type="text"
+                                    dir='auto'
                                     value={username}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -401,6 +403,7 @@ export default function SettingsPage() {
                                 <input
                                     id="email"
                                     type="email"
+                                    dir='ltr'
                                     value={email}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -426,7 +429,7 @@ export default function SettingsPage() {
                         </form>
 
 {/*CHANGE PASSWORD*/}
-                        <div className="pr-4 ">
+                        <div className="pe-4 ">
                             <b className="text-sm text-[#0059E4]">
                                 {t('common.password')}
                             </b>
@@ -447,6 +450,7 @@ export default function SettingsPage() {
                                 <input
                                     id="currentPassword"
                                     type="password"
+                                    dir='ltr'
                                     value={currentPassword}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCurrentPassword(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -461,6 +465,7 @@ export default function SettingsPage() {
                                 <input
                                     id="newPassword"
                                     type="password"
+                                    dir='ltr'
                                     value={newPassword}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPassword(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -486,7 +491,7 @@ export default function SettingsPage() {
                         </form>
 
 {/*2FA*/}
-                        <div className="pr-4 ">
+                        <div className="pe-4 ">
                             <b className="text-sm text-[#0059E4]">
                                 {t('settingsPage.twoFA')}
                             </b>
@@ -517,7 +522,7 @@ export default function SettingsPage() {
                         </div>
 
 {/*EXPORT DATA*/}
-                        <div className="pr-4 ">
+                        <div className="pe-4 ">
                             <b className="text-sm text-[#0059E4]">
                                 {t('settingsPage.export')}
                             </b>
@@ -549,7 +554,7 @@ export default function SettingsPage() {
                         </div>
 
 {/*DELETE ACCOUNT*/}
-                        <div className="pr-4 ">
+                        <div className="pe-4 ">
                             <b className="text-sm text-red-500">
                                 {t('settingsPage.danger')}
                             </b>
