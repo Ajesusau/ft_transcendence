@@ -43,7 +43,7 @@ function Header() {
                     🥑  TRANSCENDENCITOS
                 </button>
 
-                {/* ORDENADOR */}
+                {/* DESKTOP */}
                 <nav className="hidden md:flex items-center gap-6 text-sm">
 
                     <button
@@ -77,7 +77,7 @@ function Header() {
 
                 </nav>
 
-                {/* MOVIL */}
+                {/* MOBILE */}
                 <button
                     className="md:hidden flex flex-col gap-1.5 p-1"
                     onClick={() => { setMenuOpen(!menuOpen) }}
@@ -88,7 +88,7 @@ function Header() {
                 </button>
             </div>
 
-            {/* Menu desplegable movil */}
+            {/* Dropdown menu for mobile */}
             {menuOpen && (
                 <nav
                     ref={menuRef}
