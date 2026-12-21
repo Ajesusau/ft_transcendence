@@ -15,7 +15,7 @@ function TournamentPanel(){
         async function loadTournaments() {
             try {
                 if (token) {
-                    const response = await fetch('/tournament/inscription/get-mine', {
+                    const response = await fetch('/tournament/inscription/me', {
                         method: 'GET',
                         headers: {
                             'Authorization': `Bearer ${token}`,
