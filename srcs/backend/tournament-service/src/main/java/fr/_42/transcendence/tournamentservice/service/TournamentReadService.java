@@ -13,6 +13,7 @@ import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentBr
 import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentDetailsResponse;
 import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentRankingResponse;
 import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentStateResponse;
+import fr._42.transcendence.tournamentservice.exception.InscriptionNotFoundException;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
 import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
 import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
@@ -76,7 +77,7 @@ public class TournamentReadService {
         requireTournament(tournamentId);
         TournamentStateService.TournamentStateView state = tournamentStateService
                 .getState(tournamentId, clock.instant())
-                .orElseThrow(() -> new TournamentNotFoundException(tournamentId));
+                .orElseThrow(() -> tournamentNotFound(tournamentId));
 
         return new TournamentStateResponse(
                 state.enrolledParticipants(),
@@ -116,7 +117,7 @@ public class TournamentReadService {
         Map<ParticipantId, ParticipantResponse> participantResponses =
                 participantResponsesById(tournamentId);
         List<Position> ranking = tournamentRankingService.getRanking(tournamentId)
-                .orElseThrow(() -> new TournamentNotFoundException(tournamentId));
+                .orElseThrow(() -> tournamentNotFound(tournamentId));
 
         Map<ParticipantId, Integer> stages = computeStages(matchRepository.findByTournamentId(tournamentId));
         ToIntFunction<Position> stageOf = position -> stages.getOrDefault(position.participantId(), 0);
@@ -174,7 +175,7 @@ public class TournamentReadService {
 
     private Tournament requireTournament(long tournamentId) {
         return tournamentRepository.findById(tournamentId)
-                .orElseThrow(() -> new TournamentNotFoundException(tournamentId));
+                .orElseThrow(() -> tournamentNotFound(tournamentId));
     }
 
     private Map<ParticipantId, ParticipantResponse> participantResponsesById(long tournamentId) {
@@ -215,9 +216,7 @@ public class TournamentReadService {
                 : participant;
     }
 
-    public static final class TournamentNotFoundException extends RuntimeException {
-        public TournamentNotFoundException(long tournamentId) {
-            super("No existe el torneo con id " + tournamentId);
-        }
+    private static InscriptionNotFoundException tournamentNotFound(long tournamentId) {
+        return new InscriptionNotFoundException("No existe el torneo con id " + tournamentId);
     }
 }
