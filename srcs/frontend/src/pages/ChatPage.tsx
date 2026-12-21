@@ -269,11 +269,11 @@ function ChatPage() {
                                                     }`}>
                                                         @{msg.username}
                                                     </p>
-                                                    <div dir="auto" className="mt-1 flex items-end justify-between gap-3">
-                                                        <p className="text-xs text-slate-700 break-words">
+                                                    <div className="mt-1 flex items-end justify-between gap-3">
+                                                        <p dir="auto" className="text-xs text-slate-700 break-words">
                                                             {msg.content}
                                                         </p>
-                                                        <span className="shrink-0 text-[10px] text-slate-500">
+                                                        <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
                                                             {formatMessageTime(msg.createdAt, i18n.language)}
                                                         </span>
                                                     </div>

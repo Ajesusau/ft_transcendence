@@ -302,6 +302,7 @@ export default function UserSettingsPage() {
                                 <input
                                     id="name"
                                     type="text"
+                                    dir="auto"
                                     value={name}
                                     onChange={(event: ChangeEvent<HTMLInputElement>) => setName(event.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -315,6 +316,7 @@ export default function UserSettingsPage() {
                                 <input
                                     id="username"
                                     type="text"
+                                    dir="auto"
                                     value={username}
                                     onChange={(event: ChangeEvent<HTMLInputElement>) => setUsername(event.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -328,6 +330,7 @@ export default function UserSettingsPage() {
                                 <input
                                     id="email"
                                     type="email"
+                                    dir="ltr"
                                     value={email}
                                     onChange={(event: ChangeEvent<HTMLInputElement>) => setEmail(event.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -434,6 +437,7 @@ export default function UserSettingsPage() {
                         <input
                             id="delete-confirmation"
                             type="text"
+                            dir="auto"
                             value={deleteConfirmation}
                             onChange={(event) => setDeleteConfirmation(event.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"

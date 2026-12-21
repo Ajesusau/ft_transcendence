@@ -164,8 +164,8 @@ function ChatPanel() {
                                     <p dir="auto" className="truncate text-xs text-slate-700">
                                         @{friend.username}
                                     </p>
-                                    <div dir="auto" className="mt-1 flex items-end justify-between gap-2">
-                                        <p className="truncate text-xs text-slate-600">
+                                    <div className="mt-1 flex items-end justify-between gap-2">
+                                        <p dir="auto" className="truncate text-xs text-slate-600">
                                             {friend.lastMessage}
                                         </p>
                                         <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
