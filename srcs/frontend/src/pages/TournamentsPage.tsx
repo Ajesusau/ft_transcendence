@@ -10,8 +10,8 @@ import type { Tournament, TournamentEvent } from '../types/tournament';
 
 function TournamentPanel(){
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { token, logout, isAdmin } = useAuth();
+    const navigate = useNavigate();
 	const client = useWebSocket();
     const [tournaments, setTournaments] = useState<Tournament[]>([]);
     const [errorMessage, setErrorMessage] = useState<string>('');
@@ -71,7 +71,7 @@ function TournamentPanel(){
     }, [loadTournaments, client]);
 
     return (
-        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
+        <div className="bg-[url(/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
 
             <Header />
 
