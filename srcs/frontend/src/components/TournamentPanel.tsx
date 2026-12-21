@@ -1,21 +1,13 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
-
-type Tournament = {
-    id: number;
-    name: string;
-    description: string;
-    inscriptionEventTime: string;
-    initEventTime: string;
-    capacity: number;
-    maxCapacity: number;
-};
+import type { MyTournaments } from "../types/myTournaments.ts"
+import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 function TournamentPanel(){
     const { t, i18n } = useTranslation();
     const { token, logout } = useAuth();
-    const [tournaments, setTournaments] = useState<Tournament[]>([]);
+    const [tournaments, setTournaments] = useState<MyTournaments[]>([]);
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -43,7 +35,7 @@ function TournamentPanel(){
                             throw new Error('Loading error');
                         }
                     }
-                    const data: Tournament[] = await response.json();
+                    const data: MyTournaments[] = await response.json();
                     setTournaments(data);
                 }
                 else {
@@ -81,20 +73,29 @@ function TournamentPanel(){
                 </p>
             )}
 
-            <ul className="w-full px-3 pb-3 space-y-1 overflow-y-auto max-h-[50vh]">
-                {tournaments.map((tournament) => (
-                    <li
-                        key={tournament.id}
-                        className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
-                    >
-                        <span dir="auto" className="font-semibold">
-                            {tournament.name}
-                        </span>
-                        <span dir="ltr" className="text-xs ms-2 opacity-70">
-                            {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
-                        </span>
-                    </li>
-                ))}
+            <ul className="w-full m-2 space-y-1 overflow-y-auto max-h-[50vh]">
+                {tournaments.length === 0 ? (
+                    <p className="m-2 text-sm text-[#0059E4] text-center">
+                        {!isLoading && t('tournaments.blank')}
+                    </p>
+                ) : (
+                    tournaments.map((tournament) => (
+                        <li
+                            key={tournament.id}
+                            className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
+                        >
+                            <span dir="auto" className="font-semibold">
+                                {tournament.name} <TfiLayoutLineSolid className="m-2"/>
+                            </span>
+                            <span dir="auto" className="font-semibold">
+                                {tournament.location} <TfiLayoutLineSolid className="m-2"/>
+                            </span>
+                            <span dir="ltr" className="text-xs ms-2 opacity-70">
+                                {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
+                            </span>
+                        </li>
+                    ))
+                )}
             </ul>
 
         </div>
