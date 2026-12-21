@@ -1,6 +1,5 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.entity.MatchEntity;
 import fr._42.transcendence.tournamentservice.dto.PointEntry;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
@@ -73,37 +72,32 @@ public class TournamentPointsEditService {
                 .mapToInt(MatchEntity::getRoundNumber)
                 .min();
 
-        Set<ParticipantId> playingInOpenRound = matches.stream()
+        Set<Long> playingInOpenRound = matches.stream()
                 .filter(match -> match.getWinner() == null && openRound.isPresent() && match.getRoundNumber() == openRound.getAsInt())
                 .flatMap(match -> Stream.of(match.getParticipantA(), match.getParticipantB()))
                 .filter(Objects::nonNull)
-                .map(userId -> new ParticipantId(String.valueOf(userId)))
                 .collect(Collectors.toSet());
 
         if (round == null || openRound.isEmpty() || round != openRound.getAsInt()) {
             return invalid(Map.of("general", "La fase ya no está abierta"));
         }
 
-        Set<ParticipantId> members = inscriptionUsersRepository.findByTournamentId(tournamentId).stream()
+        Set<Long> members = inscriptionUsersRepository.findByTournamentId(tournamentId).stream()
                 .map(InscriptionUsers::getUserId)
-                .map(userId -> new ParticipantId(String.valueOf(userId)))
                 .collect(Collectors.toSet());
-        Map<ParticipantId, PositionEntity> positions = positionRepository.findByTournament_Id(tournamentId).stream()
-                .collect(Collectors.toMap(
-                        position -> new ParticipantId(String.valueOf(position.getUserId())),
-                        position -> position,
-                        (a, b) -> a));
+        Map<Long, PositionEntity> positions = positionRepository.findByTournament_Id(tournamentId).stream()
+                .collect(Collectors.toMap(PositionEntity::getUserId, position -> position, (a, b) -> a));
 
         Map<String, String> errors = new LinkedHashMap<>();
-        Map<ParticipantId, Integer> newPoints = new LinkedHashMap<>();
+        Map<Long, Integer> newPoints = new LinkedHashMap<>();
         for (PointEntry entry : entries) {
             if (entry == null || entry.participantId() == null || entry.participantId().isBlank()) {
                 errors.put("general", "Cada entrada debe indicar un participante");
                 continue;
             }
             String key = entry.participantId();
-            ParticipantId participantId = new ParticipantId(key);
-            if (!members.contains(participantId)) {
+            Long participantId = parseUserId(key);
+            if (participantId == null || !members.contains(participantId)) {
                 errors.put(key, "El participante no pertenece al torneo");
             } else if (!playingInOpenRound.contains(participantId)) {
                 errors.put(key, "El participante no tiene un partido pendiente en la fase abierta");
@@ -127,6 +121,14 @@ public class TournamentPointsEditService {
         });
         positionRepository.saveAll(updated);
         return new Outcome(Status.UPDATED, Map.of());
+    }
+
+    private Long parseUserId(String value) {
+        try {
+            return Long.valueOf(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private Outcome invalid(Map<String, String> errors) {
