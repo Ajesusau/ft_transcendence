@@ -36,13 +36,13 @@ Rather than embedding an arcade game inside the browser, Transcendencitos solves
 
 All required project roles defined in the subject are assigned across the five team members:
 
-| 42 Login | Name / GitHub | Assigned Role(s) | Responsibilities |
-| :--- | :--- | :--- | :--- |
+| 42 Login | Name / GitHub | Assigned Role(s) |
+| :--- | :--- | :--- | 
 | **`anareval`** | **Project Manager (PM) / Scrum Master**, Backend & DevOps Developer | Coordinated sprints, planning sessions, task tracking. Defined the monorepo microservices architecture and security model; oversaw PR reviews and branch integration; led `user-service`, authentication (JWT, OAuth 42, TOTP 2FA), HashiCorp Vault AppRole secret management, admin user management, and cross-service GDPR export/erasure. |
 | **`albmarqu`** | **Product Owner (PO)**, Lead Frontend Developer | Defined product vision, UX flows, and backlog priorities; validated user-facing deliverables; led the React 19 + TypeScript + Tailwind CSS v4 frontend, auth/admin/social views, protected admin routing, and legal pages. |
 | **`aleortiz`** | **Technical Lead / Architect**, Backend & Infrastructure Developer | Coordinated cross-service integration; developed `websockets-service` (STOMP broker, JWT channel interceptor, Redis Pub/Sub relays, presence tracking), `social-service` friendships, Nginx + OWASP ModSecurity WAF, and Docker Compose orchestration. |
-| **`mpintorm`** | **Backend Developer** (Tournament Engine & Data Modeling) | Engineered the `tournament-service` domain logic, JPA entities and cascade relationships, scheduled automatic draws (`TournamentDrawScheduler`), single-elimination bracket generation, round closure & point validation services, ranking calculations, and standardized REST response contracts. |
-| **`kalakran`** | **Full-Stack Developer** (Tournament UI, Brackets & Rankings) | Built the interactive tournament frontend, visual bracket rendering, round scoring and phase-closure workflows, inscription validations, 3-language internationalization (`es`, `en`, `ar`) and full RTL layout mirroring.|
+| **`mpintor-`** | **Backend Developer** (Tournament Engine & Data Modeling) | Engineered the `tournament-service` domain logic, JPA entities and cascade relationships, scheduled automatic draws (`TournamentDrawScheduler`), single-elimination bracket generation, round closure & point validation services, ranking calculations, and standardized REST response contracts. |
+| **`lritado-`** | **Full-Stack Developer** (Tournament UI, Brackets & Rankings) | Built the interactive tournament frontend, visual bracket rendering, round scoring and phase-closure workflows, inscription validations, 3-language internationalization (`es`, `en`, `ar`) and full RTL layout mirroring.|
 
 ---
 
@@ -139,7 +139,7 @@ All external traffic enters exclusively through Nginx over HTTPS/WSS (`:8443`). 
 
 ```mermaid
 flowchart LR
-    Client["Browser (HTTPS / WSS :443)"] --> Nginx["nginx\n(TLS + OWASP ModSecurity WAF)"]
+    Client["Browser (HTTPS / WSS :8443)"] --> Nginx["nginx\n(TLS + OWASP ModSecurity WAF)"]
 
     Nginx -->|"/"| Frontend["frontend\n(React 19 + Vite :5173)"]
     Nginx -->|"/user/"| UserSvc["user-service\n(Spring Boot :8080)"]
@@ -269,13 +269,13 @@ erDiagram
 | **42 Intra OAuth 2.0** | Remote login/signup via 42 API using `HttpOnly`/`Secure`/`SameSite=Lax` CSRF `state` cookies and short-lived one-time Redis exchange tickets. | `anareval`, `albmarqu` |
 | **TOTP Two-Factor Auth (2FA)** | Enable/disable RFC 6238 TOTP via QR code (`qrcode.react`), encrypted secret storage, and step-up verification using temporary tokens on `/user/auth/verify-2fa`. | `anareval`, `albmarqu` |
 | **Password Recovery & Emails** | SMTP-based forgot/reset password flow using ephemeral tokens, plus GDPR export and account deletion confirmation emails. | `anareval`, `albmarqu` |
-| **Profile & Avatar Management** | Update name/username/email/password; upload JPEG/PNG/WebP avatars validated by both MIME type and binary magic bytes; remove avatar with default fallback. | `anareval`, `albmarqu`, `inhenowe` |
-| **Friends System & User Search** | Search users by username, send/cancel/accept/decline friend requests, unfriend, and receive real-time friendship event updates over WebSockets. | `inhenowe`, `anareval`, `albmarqu` |
-| **Real-Time Presence Tracking** | Tracks multi-tab WebSocket sessions in Redis, broadcasting `ONLINE`, `AFK` (after 5 minutes of inactivity), and `OFFLINE` (with `lastSeen`) on `/topic/presence`. | `inhenowe`, `albmarqu` |
-| **Real-Time 1-on-1 Chat** | Persistent conversation history between accepted friends with instant STOMP message delivery via Redis Pub/Sub relay (`chat` channel). | `anareval`, `inhenowe`, `albmarqu` |
-| **Tournament Lifecycle & Inscriptions** | Create/edit/delete tournaments (title, description, location, registration end, start date, capacity up to 16); join/leave prior to deadline; view any user's tournaments; live updates. | `inhenowe`, `mpintorm`, `kalakran`, `albmarqu` |
-| **Automated Draw, Brackets & Rankings** | Background scheduler (`TournamentDrawScheduler`) generates random single-elimination binary trees once registration closes; admins enter round points, resolve ties, close rounds sequentially, and publish live stage/points rankings. | `mpintorm`, `kalakran`, `anareval` |
-| **Role-Based Admin Panel** | Protected `/manage` and `/settings/:id` routes restricted to `ADMIN` role: list/view/edit/delete users, grant/revoke admin privileges (preventing self-demotion or removing the last admin), delete avatars, and disable user 2FA. | `anareval`, `albmarqu`, `kalakran` |
+| **Profile & Avatar Management** | Update name/username/email/password; upload JPEG/PNG/WebP avatars validated by both MIME type and binary magic bytes; remove avatar with default fallback. | `anareval`, `albmarqu`, `aleortiz` |
+| **Friends System & User Search** | Search users by username, send/cancel/accept/decline friend requests, unfriend, and receive real-time friendship event updates over WebSockets. | `aleortiz`, `anareval`, `albmarqu` |
+| **Real-Time Presence Tracking** | Tracks multi-tab WebSocket sessions in Redis, broadcasting `ONLINE`, `AFK` (after 5 minutes of inactivity), and `OFFLINE` (with `lastSeen`) on `/topic/presence`. | `aleortiz`, `albmarqu` |
+| **Real-Time 1-on-1 Chat** | Persistent conversation history between accepted friends with instant STOMP message delivery via Redis Pub/Sub relay (`chat` channel). | `anareval`, `aleortiz`, `albmarqu` |
+| **Tournament Lifecycle & Inscriptions** | Create/edit/delete tournaments (title, description, location, registration end, start date, capacity up to 16); join/leave prior to deadline; view any user's tournaments; live updates. | `aleortiz`, `mpintor-`, `ltirado-`, `albmarqu` |
+| **Automated Draw, Brackets & Rankings** | Background scheduler (`TournamentDrawScheduler`) generates random single-elimination binary trees once registration closes; admins enter round points, resolve ties, close rounds sequentially, and publish live stage/points rankings. | `mpintor-`, `ltirado-`, `anareval` |
+| **Role-Based Admin Panel** | Protected `/manage` and `/settings/:id` routes restricted to `ADMIN` role: list/view/edit/delete users, grant/revoke admin privileges (preventing self-demotion or removing the last admin), delete avatars, and disable user 2FA. | `anareval`, `albmarqu`, `ltirado-` |
 | **GDPR Export & Erasure** | Self-service `GET /user/me/export` aggregates profile, avatar, friends, chat messages, tournaments, and standings across all services into an emailed JSON + attachment; `DELETE /user/me` cascades erasure across microservices after username confirmation. | `anareval`, `albmarqu` |
 | **i18n (ES / EN / AR) & Full RTL** | Complete Spanish, English, and Arabic translations with instant UI switcher, `localStorage` persistence, dynamic `lang`/`dir` attributes, and Tailwind logical RTL mirroring. | `albmarqu`, `anareval` |
 | **Privacy Policy & Terms of Service** | Accessible `/policy` and `/terms` pages linked from the persistent global footer across public and authenticated routes. | `albmarqu` |
@@ -412,7 +412,7 @@ The modules below reflect the selection documented in [`MODULES.md`](MODULES.md)
 
 ## Individual Contributions
 
-### `anareval` — Tech Lead, Backend & DevOps
+### `anareval` — Project Manager, Backend & DevOps
 - **Contributions**: Designed the monorepo microservices structure and security architecture; implemented `user-service` end-to-end (registration, login, JWT + Redis blacklist, profile & magic-byte-validated avatar uploads, password recovery, SMTP emailing, 42 Intra OAuth 2.0 with CSRF cookie + one-time ticket, TOTP 2FA with encrypted secrets, admin CRUD/privilege endpoints); authored HashiCorp Vault initialization/unseal/AppRole scripts (`srcs/vault/script/initVault.sh`); built cross-service GDPR JSON export and cascading account deletion; contributed chat persistence, internal routes, i18n presence strings, and tournament ranking/deletion refinements.
 - **Challenges & Solutions**: Orchestrating startup sequencing so Spring Boot services only fetch secrets once Vault is initialized, unsealed, and has generated AppRole credentials (solved via Docker healthchecks and isolated volumes); implementing cross-service GDPR deletion without cross-database foreign keys (solved via internal REST endpoints blocked externally at Nginx and transactionally sequenced cleanup with Redis token revocation).
 
@@ -420,8 +420,8 @@ The modules below reflect the selection documented in [`MODULES.md`](MODULES.md)
 - **Contributions**: Defined product flows and UX backlog; led the React 19 + TypeScript + Tailwind CSS v4 frontend architecture; implemented authentication pages (`LoginPage`, `RegisterPage`, `TWOFAPage`, `OAuthCallbackPage`, `ResetPasswordPage`, `ChangePasswordPage`), settings & 2FA enrollment UI (`SettingsPage`, `Enable2FA`, `DeleteAccount`), social views (`FriendsPage`, `ChatPage`, `ChatPanel`), admin management views (`AdminPage`, `UserSettingsPage`), global `Header`/`Footer`, legal pages (`PrivacyPage`, `TermsPage`), full 3-language `i18next` setup (`es`, `en`, `ar`), and complete RTL layout mirroring.
 - **Challenges & Solutions**: Achieving seamless Arabic RTL mirroring across complex navigation bars, dropdowns, forms, and directional icons without breaking LTR layouts (solved by refactoring to Tailwind v4 logical properties `ms-*`/`me-*`/`start-*`/`end-*` and dynamic `dir`/`lang` updates); keeping auth state consistent across normal login, 2FA step-up tokens, and 42 OAuth callbacks.
 
-### `aleortiz` — Project Manager, Backend & Infrastructure Developer
-- **Contributions**: Coordinated sprint tracking, PR integration, and blockers; built `websockets-service` (STOMP broker config, `JwtChannelInterceptor`, Redis Pub/Sub listener config, `ChatRelay`, `FriendShipRelay`, `TournamentRelay`, `PresenceService`, `PresenceEventListener`, `PresenceScheduler`); implemented `social-service` friendship endpoints and real-time event bridges; built initial tournament inscription endpoints and date/edit guards; configured Nginx TLS, OWASP ModSecurity CRS exclusions (`exclusion.conf`), and Docker Compose healthchecks/networking.
+### `aleortiz` — Tech Lead, Backend & Infrastructure Developer
+- **Contributions**: Built `websockets-service` (STOMP broker config, `JwtChannelInterceptor`, Redis Pub/Sub listener config, `ChatRelay`, `FriendShipRelay`, `TournamentRelay`, `PresenceService`, `PresenceEventListener`, `PresenceScheduler`); implemented `social-service` friendship endpoints and real-time event bridges; built initial tournament inscription endpoints and date/edit guards; configured Nginx TLS, OWASP ModSecurity CRS exclusions (`exclusion.conf`), and Docker Compose healthchecks/networking.
 - **Challenges & Solutions**: Authenticating WebSocket connections reliably without exposing tokens in query parameters (solved via `JwtChannelInterceptor` verifying JWTs on STOMP `CONNECT` frames); tracking online/AFK/offline status accurately across multiple open browser tabs (solved by storing per-user session ID sets and activity timestamps in Redis); resolving false-positive ModSecurity blocks on REST `PUT`/`DELETE`/`PATCH` methods via targeted rule `900200`.
 
 ### `mpintor-` — Backend Developer (Tournament Engine)
@@ -441,7 +441,7 @@ The modules below reflect the selection documented in [`MODULES.md`](MODULES.md)
 - **Docker Engine** (`>= 24.0`)
 - **Docker Compose** (`v2.20+`)
 - **GNU `make`** and **Git**
-- Available TCP port **`443`**
+- Available TCP port **`8443`**
 - Supported modern browser: **Google Chrome** (latest stable), **Mozilla Firefox**, or **Microsoft Edge**
 
 ### Step 1: Clone the Repository
