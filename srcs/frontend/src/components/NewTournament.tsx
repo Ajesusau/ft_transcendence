@@ -16,8 +16,9 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
 
     const [name, setName] = useState<string>('');
     const [description, setDescription] = useState<string>('');
-    const [inscription, setInscription] = useState<string>('');
+    const [location, setLocation] = useState<string>('');
     const [init, setInit] = useState<string>('');
+    const [inscription, setInscription] = useState<string>('');
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -39,8 +40,9 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                 body: JSON.stringify({
                     name,
                     description,
-                    inscriptionEventTime: new Date(inscription).toISOString(),
-                    initEventTime: new Date(init).toISOString()
+                    location,
+                    initEventTime: new Date(init).toISOString(),
+                    inscriptionEventTime: new Date(inscription).toISOString()
                 }),
             });
             if (!response.ok) {
@@ -54,6 +56,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
             }
             setName('');
             setDescription('');
+            setLocation('');
             setInscription('');
             setInit('');
             setIsLoading(false);
@@ -73,7 +76,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
     return (
         <div className="fixed inset-0 z-50 flex flex-1 flex-col items-center justify-center bg-black/50 font-mono">
 
-            <div className="p-2 m-2 w-full max-w-2xl items-center justify-center border border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
+            <div className="p-2 m-2 w-full max-w-2xl items-center justify-center border-4 border-[#0059E4] rounded-lg bg-[#AFCEFA]">
 
                 <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                     {t('tournaments.new')}
@@ -91,37 +94,54 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                 >
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="name" className="text-xs font-medium text-left">
+                        <label htmlFor="name" className="text-xs font-medium text-start">
                             {t('common.name')}
                         </label>
                         <input
                             id="name"
                             type="text"
+                            dir="auto"
                             value={name}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-                            className="p-2 w-full bg-white border border-black rounded-sm text-left text-xs"
+                            className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
                             required
                         />
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="description" className="text-xs font-medium text-left">
+                        <label htmlFor="description" className="text-xs font-medium text-start">
                             {t('tournaments.description')}
                         </label>
                         <textarea
                             id="description"
                             name="description"
+                            dir="auto"
                             rows={10}
                             cols={30}
                             value={description}
                             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
-                            className="p-2 w-full bg-white border border-black rounded-sm text-left text-xs"
+                            className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
                             required
                         />
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="inscription" className="text-xs font-medium text-left">
+                        <label htmlFor="location" className="text-xs font-medium text-start">
+                            {t('tournaments.location')}
+                        </label>
+                        <input
+                            id="location"
+                            type="text"
+                            dir="auto"
+                            value={location}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
+                            className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
+                            required
+                        />
+                    </div>
+
+                    <div className="mb-2 w-full">
+                        <label htmlFor="inscription" className="text-xs font-medium text-start">
                             {t('tournaments.inscription-end')}
                         </label>
                         <input
@@ -135,7 +155,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="init" className="text-xs font-medium text-left">
+                        <label htmlFor="init" className="text-xs font-medium text-start">
                             {t('tournaments.date')}
                         </label>
                         <input

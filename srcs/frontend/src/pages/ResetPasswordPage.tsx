@@ -45,7 +45,7 @@ export default function ResetPasswordPage() {
         <div className="flex flex-col min-h-screen">
             <div className="bg-custom flex-1 relative">
 
-                <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+                <div className="absolute top-4 end-6 z-50 border-none rounded-lg bg-neutral-800/70">
                     <div className="hidden md:flex text-xs">
                         <Language variant="desktop" />
                     </div>
@@ -79,6 +79,7 @@ export default function ResetPasswordPage() {
                         <input
                             id="email"
                             type="email"
+                            dir="ltr"
                             value={email}
                             placeholder={t('loginRegister.emailPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}

@@ -90,7 +90,7 @@ export default function TWOFAPage() {
         <div className="flex flex-col min-h-screen">
             <div className="bg-custom flex-1">
 
-                <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+                <div className="absolute top-4 end-6 z-50 border-none rounded-lg bg-neutral-800/70">
                     <div className="hidden md:flex text-xs">
                         <Language variant="desktop" />
                     </div>
@@ -105,7 +105,7 @@ export default function TWOFAPage() {
                 >
 
                     <div className="m-2 flex items-center text-black text-l font-bold text-shadow-lime-600 text-shadow-lg">
-                        <PiAvocadoFill className="mr-2"/>
+                        <PiAvocadoFill className="me-2"/>
                         Transcendencitos
                     </div>
 
@@ -118,8 +118,8 @@ export default function TWOFAPage() {
                         </p>
                     </div>
 
-                    <div dir="ltr" className="mb-2 w-full">
-                        <div className="flex gap-2 justify-center mt-1">
+                    <div className="mb-2 w-full">
+                        <div dir="ltr" className="flex gap-2 justify-center mt-1">
                             {code.map((digit, index) => (
                                 <input
                                     key={index}
@@ -150,7 +150,7 @@ export default function TWOFAPage() {
                         disabled={isLoading}
                         className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600">
                         {isLoading ? 'Loading...' : 'Continue'}
-                        <MdArrowForward className="ml-2 text-white text-xl"/>
+                        <MdArrowForward className="ms-2 text-white text-xl rtl:rotate-180"/>
                     </button>
 
                 </form>

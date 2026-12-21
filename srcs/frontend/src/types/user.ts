@@ -17,3 +17,13 @@ export type UserProfile = {
     username: string;
     avatarUrl: string;
 };
+
+export type UserAdmin = {
+    id: number;
+    name: string;
+    username: string;
+    email: string;
+    avatarUrl: string;
+    twoFactor: boolean;
+    role: string;
+}

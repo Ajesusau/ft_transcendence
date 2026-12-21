@@ -21,6 +21,5 @@ Componentes por traducir:
 - Enable2FA
 
 Componentes por traducir:
-- InitButton -> No se usa, se eliminará
 
 ERRORES

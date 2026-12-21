@@ -1,4 +1,4 @@
-import React,{ useState, useEffect, useRef, type RefObject } from 'react';
+import { useState, useEffect, useRef, useCallback, type RefObject } from 'react';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -18,9 +18,9 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     const { token, logout } = useAuth();
     const navigate = useNavigate();
     const [errorMessage, setErrorMessage] = useState<string>('');
-    const [user, setUser] = useState<User[]>([]);
+    const [user, setUser] = useState<User>();
 
-    async function convertImage(imageUrl: string): Promise<string> {
+    const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
         const response = await fetch(`/${imageUrl}`, {
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -31,7 +31,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
         }
         const blob = await response.blob();
         return URL.createObjectURL(blob);
-    }
+    }, [token]);
 
     useEffect(() => {
         if (!isOpen || !token) return;
@@ -44,7 +44,8 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     method: 'GET',
                     headers: {
                         Authorization: `Bearer ${token}`,
-                    }
+                    },
+                    signal: controller.signal,
                 });
                 if (!response.ok) {
                     throw new Error('Failed to load user data');
@@ -62,6 +63,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     }
                 }
                 setUser({
+                    id: data.id,
                     name: data.name,
                     username: data.username,
                     email: data.email,
@@ -76,7 +78,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
         }
         loadUserData();
         return () => controller.abort();
-    }, [isOpen, token]);
+    }, [isOpen, token, convertImage]);
 
     // Close menu clicking outside the box
     useEffect(() => {
@@ -127,14 +129,14 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     return (
         <div
             ref={modalRef}
-            className="fixed top-14 right-4 z-[9999] w-72 bg-[#AFCEFA]/50 border border-[#0059E4] rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
+            className="fixed top-14 end-4 z-9999 w-72 bg-[#AFCEFA]/50 border border-[#0059E4] rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
         >
 
             <div className="my-2 mx-4 flex items-center justify-end">
                 <button
                     type="button"
                     onClick={onClose}
-                    className="text-right hover:text-white text-lg cursor-pointer"
+                    className="text-end hover:text-white text-lg cursor-pointer"
                 >
                     ✕
                 </button>
@@ -143,15 +145,16 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
             <div className="mx-8 mb-8 flex flex-col items-center justify-center">
 
                 <img
-                    src={user.avatarUrl}
-                    className="m-2 w-15 h-15 rounded-full object-contain"
+                    src={user?.avatarUrl ?? BASE_AVATAR}
+                    alt=''
+                    className="m-2 w-15 h-15 rounded-full object-cover"
                 />
 
-                <h1 className="text-m font-semibold">
-                    {user.username}
+                <h1 dir="auto" className="text-m font-semibold">
+                    {user?.username}
                 </h1>
-                <p className="mb-2 text-sm">
-                    {user.email}
+                <p dir="ltr" className="mb-2 text-sm">
+                    {user?.email}
                 </p>
 
                 <button
