@@ -209,7 +209,7 @@ function ChatPage() {
     }
 
     return (
-        <div className="bg-[url(xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
+        <div className="bg-[url(/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
             <Header />
             <main className="p-8 flex flex-1 min-h-0 items-stretch justify-center font-mono">
                 <div className="p-4 w-full md:w-1/2 min-h-0 flex flex-col border-4 border-[#0059E4] rounded-lg bg-[#AFCEFA]">
