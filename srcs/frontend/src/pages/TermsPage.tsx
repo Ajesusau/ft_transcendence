@@ -8,7 +8,7 @@ export default function TermsPage() {
     return (
         <div className="flex flex-col min-h-screen bg-neutral-950 text-gray-300 font-mono">
 
-            <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+            <div className="absolute top-4 end-6 z-50 border-none rounded-lg bg-neutral-800/70">
                 <div className="hidden md:flex text-xs">
                     <Language variant="desktop" />
                 </div>
@@ -23,7 +23,8 @@ export default function TermsPage() {
                     onClick={() => navigate(-1)}
                     className="mb-8 text-lime-600 hover:underline text-sm"
                 >
-                    ← Back
+                    <span className="inline-block rtl:rotate-180 me-2">←</span>
+                    Back
                 </button>
 
                 <h1 className="text-3xl font-bold text-white mb-2">Terms of Service</h1>
