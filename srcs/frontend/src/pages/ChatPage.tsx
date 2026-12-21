@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import Header from '../components/Header.tsx';
 import Footer from '../components/Footer.tsx';
 import type { User, UserProfile } from '../types/user.ts';
+import { useWebSocket, useSubscription } from "../hooks/useWebSocket.ts";
 
 const BASE_AVATAR = '/user_image.jpeg';
 
@@ -38,9 +39,11 @@ function ChatPage() {
     const { t } = useTranslation();
     const { username } = useParams<{ username: string }>();
     const { token, logout } = useAuth();
+    const client = useWebSocket();
     const [messages, setMessages] = useState<ChatMessageItem[]>([]);
     const [otherAvatar, setOtherAvatar] = useState<string>(BASE_AVATAR);
     const [otherUserId, setOtherUserId] = useState<number | null>(null);
+    const [myUserId, setMyUserId] = useState<number | null>(null);
     const [myUsername, setMyUsername] = useState<string>('');
     const [newMessage, setNewMessage] = useState<string>('');
     const [isSending, setIsSending] = useState<boolean>(false);
@@ -131,6 +134,7 @@ function ChatPage() {
 
                 if (!cancelled) {
                     setOtherUserId(otherUser.id);
+                    setMyUserId(me.id);
                     setMyUsername(me.username);
                     setOtherAvatar(resolvedAvatar);
                     setMessages(items);
@@ -148,7 +152,28 @@ function ChatPage() {
         return () => {
             cancelled = true;
         };
-    }, [token, username, logout, t, convertImage]);
+    }, [token, username, logout, t, convertImage, client]);
+
+    useSubscription<ChatMessage>('/user/queue/messages', (msg) => {
+        if (otherUserId === null) return;
+        if (msg.senderId !== otherUserId && msg.recipientId !== otherUserId) return;
+
+        const isOwn = msg.senderId === myUserId;
+        setMessages(prev =>
+            prev.some(m => m.id === msg.id)
+                ? prev
+                : [
+                      ...prev,
+                      {
+                          id: msg.id,
+                          username: isOwn ? (myUsername || 'me') : (username || ''),
+                          content: msg.content,
+                          createdAt: msg.createdAt,
+                          isOwn,
+                      },
+                  ],
+        );
+    });
 
     useEffect(() => {
         if (messagesListRef.current) {
@@ -190,16 +215,20 @@ function ChatPage() {
             }
 
             const saved: ChatMessage = await response.json();
-            setMessages(prev => [
-                ...prev,
-                {
-                    id: saved.id,
-                    username: myUsername || 'me',
-                    content: saved.content,
-                    createdAt: saved.createdAt,
-                    isOwn: true,
-                },
-            ]);
+            setMessages(prev =>
+                prev.some(m => m.id === saved.id)
+                    ? prev
+                    : [
+                          ...prev,
+                          {
+                              id: saved.id,
+                              username: myUsername || 'me',
+                              content: saved.content,
+                              createdAt: saved.createdAt,
+                              isOwn: true,
+                          },
+                      ],
+            );
             setNewMessage('');
         } catch (error) {
             setSendErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
