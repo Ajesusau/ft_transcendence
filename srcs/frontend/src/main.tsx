@@ -18,30 +18,32 @@ import SettingsPage from "./pages/SettingsPage.tsx";
 import TournamentsPage from "./pages/TournamentsPage.tsx";
 import FriendsPage from "./pages/FriendsPage.tsx";
 import { WebSocketProvider } from './context/WebSocketContext';
+import PresenceReporter from './components/PresenceReporter.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
       <BrowserRouter>
           <AuthProvider>
 		  	<WebSocketProvider>
+				<PresenceReporter/>
 				  <Routes>
-					  {/* Public */}
-					  <Route path="/" element={<LoginForm />} />
-					  <Route path="/register" element={<RegisterForm />} />
-                      <Route path="/2fa" element={<TWOFAPage />} />
-					  <Route path="/oauth/callback" element={<OauthCallbackPage />} />
-                      <Route path="/reset-password" element={<ResetPasswordPage />} />
-					  <Route path="/change-password" element={<ChangePasswordPage />} />
-					  <Route path="/terms" element={<TermsPage />} />
-					  <Route path="/policy" element={<PrivacyPage />} />
-					  {/* Protected with login */}
-					  <Route element={<ProtectedRoute />}>
-						  <Route path="/home" element={<HomePage />} />
-						  <Route path="/settings" element={<SettingsPage />} />
-						  <Route path="/tournaments" element={<TournamentsPage />} />
-						  <Route path="/friends" element={<FriendsPage />} />
-                      </Route>
-				  </Routes>
+					  	{/* Public */}
+					  	<Route path="/" element={<LoginForm />} />
+					  	<Route path="/register" element={<RegisterForm />} />
+                      	<Route path="/2fa" element={<TWOFAPage />} />
+					  	<Route path="/oauth/callback" element={<OauthCallbackPage />} />
+                      	<Route path="/reset-password" element={<ResetPasswordPage />} />
+					  	<Route path="/change-password" element={<ChangePasswordPage />} />
+					  	<Route path="/terms" element={<TermsPage />} />
+					  	<Route path="/policy" element={<PrivacyPage />} />
+					  	{/* Protected with login */}
+					  		<Route element={<ProtectedRoute />}>
+						  		<Route path="/home" element={<HomePage />} />
+						  		<Route path="/settings" element={<SettingsPage />} />
+						  		<Route path="/tournaments" element={<TournamentsPage />} />
+						  		<Route path="/friends" element={<FriendsPage />} />
+                      		</Route>
+						</Routes>
 			  </WebSocketProvider>
           </AuthProvider>
       </BrowserRouter>
