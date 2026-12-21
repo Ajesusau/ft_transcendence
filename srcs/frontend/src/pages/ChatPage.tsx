@@ -252,12 +252,16 @@ function ChatPage() {
                                     {messages.map(msg => (
                                         <li
                                             key={msg.id}
-                                            className={`w-fit max-w-[75%] rounded-lg border-2 border-[#0059E4] bg-white/80 p-2 ${
-                                                msg.isOwn ? 'self-end' : 'self-start'
+                                            className={`w-fit max-w-[75%] rounded-lg border-2 p-2 ${
+                                                msg.isOwn
+                                                    ? 'self-end border-[#0059E4] bg-white/80'
+                                                    : 'self-start border-lime-600 bg-lime-100/80'
                                             }`}
                                         >
                                             <div className="min-w-0 flex flex-col">
-                                                <p className="truncate font-bold text-[#0059E4] text-sm">
+                                                <p className={`truncate font-bold text-sm ${
+                                                    msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
+                                                }`}>
                                                     @{msg.username}
                                                 </p>
                                                 <div className="mt-1 flex items-end justify-between gap-3">

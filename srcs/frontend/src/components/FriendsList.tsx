@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
 import type { Friend, FriendId } from "../types/friend.ts";
@@ -13,6 +14,7 @@ type FriendsListProps = {
 
 export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsListProps) {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const { token, logout } = useAuth();
     const [friends, setFriends] = useState<Friend[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -192,14 +194,24 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                     </p>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    onClick={() => removeFriend(friend.userId)}
-                                    disabled={isRemoving}
-                                    className="shrink-0 rounded border border-red-600 px-2 py-1 text-sm text-red-700 hover:bg-red-100 disabled:opacity-50"
-                                >
-                                    {isRemoving ? t('common.loading') : t('friends.remove')}
-                                </button>
+                                <div className="flex shrink-0 items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => navigate(`/chat/${encodeURIComponent(friend.username)}`)}
+                                        className="shrink-0 rounded border border-lime-600 px-2 py-1 text-sm text-lime-700 hover:bg-lime-100 cursor-pointer"
+                                    >
+                                        {t('common.chat', 'Chat')}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => removeFriend(friend.userId)}
+                                        disabled={isRemoving}
+                                        className="shrink-0 rounded border border-red-600 px-2 py-1 text-sm text-red-700 hover:bg-red-100 disabled:opacity-50"
+                                    >
+                                        {isRemoving ? t('common.loading') : t('friends.remove')}
+                                    </button>
+                                </div>
 
                             </li>
                         )
