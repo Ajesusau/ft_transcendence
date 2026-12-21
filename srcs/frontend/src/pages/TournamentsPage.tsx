@@ -71,7 +71,7 @@ function TournamentPanel(){
     }, [loadTournaments, client]);
 
     return (
-        <div className="bg-[url(/public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
+        <div className="bg-[url(/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
 
             <Header />
 
