@@ -12,6 +12,8 @@
     "tournaments": "Tournaments",
     "friends": "Friends",
     "manage": "Management"
+    "friends": "Friends",
+    "chat": "Chat"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
@@ -145,6 +147,17 @@
       "twoFA": "Disable two-factor user authentication.",
       "deleteTitle": "Delete Account",
       "deleteDescription": "Once you delete this account, all of his information will be lost."
+    }
+  },
+  "chat": {
+    "noConversations": "You don't have any conversations yet",
+    "noMessages": "No messages yet",
+    "placeholder": "Type a message...",
+    "send": "Send",
+    "errors": {
+      "loadProfiles": "Error loading profiles",
+      "missingUser": "User not specified",
+      "userNotFound": "User not found"
     }
   }
 }
