@@ -80,7 +80,6 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
         return () => controller.abort();
     }, [isOpen, token, convertImage]);
 
-    // Close menu clicking outside the box
     useEffect(() => {
         if (!isOpen) return;
         function handleClickOutside(event: PointerEvent) {
