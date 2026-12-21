@@ -98,6 +98,13 @@ public class InscriptionController
 		return ResponseEntity.ok().body(myTournaments);
 	}
 
+	@GetMapping("/{id}/get-user-tournaments")
+	public ResponseEntity<?>	getUserTournametns(@PathVariable Long id)
+	{
+		List<InscriptionDto>  userTournament = tournamentService.getMyTournament(id);
+		return  ResponseEntity.ok().body(userTournament);
+	}
+
 //========================= DELETE ENDPOINTS ========================
 
 	@DeleteMapping("/{id}/leave")
