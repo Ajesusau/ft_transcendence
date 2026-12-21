@@ -33,7 +33,7 @@ function FriendsPage() {
     }, [client, refreshFriendshipData]);
 
     return (
-        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
+        <div className="bg-[url(/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
             <Header />
             <main className="p-8 flex flex-1 min-h-0 items-stretch justify-center font-mono">
 

@@ -207,10 +207,10 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
                                 />
 
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate font-bold text-[#0059E4]">
+                                    <p dir="auto" className="truncate font-bold text-[#0059E4]">
                                         {user.name}
                                     </p>
-                                    <p className="truncate text-sm text-slate-700">
+                                    <p dir="auto" className="truncate text-sm text-slate-700">
                                         @{user.username}
                                     </p>
                                 </div>

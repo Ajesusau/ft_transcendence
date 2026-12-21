@@ -204,6 +204,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
             <input
                 id="friend-search"
                 type="search"
+                dir="auto"
                 value={searchUsername}
                 onChange={event => setSearchUsername(event.target.value)}
                 placeholder={t('friends.searchPlaceholder')}
@@ -249,10 +250,10 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                                 />
 
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate font-bold text-[#0059E4]">
+                                    <p dir="auto" className="truncate font-bold text-[#0059E4]">
                                         {user.name}
                                     </p>
-                                    <p className="truncate text-sm text-slate-700">
+                                    <p dir="auto" className="truncate text-sm text-slate-700">
                                         @{user.username}
                                     </p>
                                 </div>

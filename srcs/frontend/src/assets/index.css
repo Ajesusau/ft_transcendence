@@ -7,7 +7,7 @@
 
     .bg-custom {
         @apply
-        bg-[url(../../public/pelotas-login.jpg)] bg-cover
+        bg-[url(/pelotas-login.jpg)] bg-cover
         flex flex-col
         items-center justify-center
         font-mono;
