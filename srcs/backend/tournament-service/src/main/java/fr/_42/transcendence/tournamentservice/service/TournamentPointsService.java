@@ -66,7 +66,11 @@ public class TournamentPointsService {
     }
 
     public void drawReadyTournaments(Instant now) {
-        for (Long tournamentId : inscriptionRepository.findAll().stream().map(Inscription::getId).toList()) {
+        List<Long> candidateIds = inscriptionRepository.findAll().stream()
+                .filter(inscription -> !now.isBefore(inscription.getInscriptionEventFinalTime()))
+                .map(Inscription::getId)
+                .toList();
+        for (Long tournamentId : candidateIds) {
             if (matchRepository.existsByTournament_Id(tournamentId)) {
                 continue;
             }
