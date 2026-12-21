@@ -97,6 +97,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                         <input
                             id="name"
                             type="text"
+                            dir="auto"
                             value={name}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
@@ -111,6 +112,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                         <textarea
                             id="description"
                             name="description"
+                            dir="auto"
                             rows={10}
                             cols={30}
                             value={description}

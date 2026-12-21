@@ -158,11 +158,17 @@ function ChatPanel() {
                                     className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                 />
                                 <div className="min-w-0 flex-1 flex flex-col">
-                                    <p className="truncate font-bold text-[#0059E4] text-sm">{friend.name}</p>
-                                    <p className="truncate text-xs text-slate-700">@{friend.username}</p>
-                                    <div className="mt-1 flex items-end justify-between gap-2">
-                                        <p className="truncate text-xs text-slate-600">{friend.lastMessage}</p>
-                                        <span className="shrink-0 text-[10px] text-slate-500">
+                                    <p dir="auto" className="truncate font-bold text-[#0059E4] text-sm">
+                                        {friend.name}
+                                    </p>
+                                    <p dir="auto" className="truncate text-xs text-slate-700">
+                                        @{friend.username}
+                                    </p>
+                                    <div dir="auto" className="mt-1 flex items-end justify-between gap-2">
+                                        <p className="truncate text-xs text-slate-600">
+                                            {friend.lastMessage}
+                                        </p>
+                                        <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
                                             {formatMessageDate(friend.lastMessageAt)}
                                         </span>
                                     </div>

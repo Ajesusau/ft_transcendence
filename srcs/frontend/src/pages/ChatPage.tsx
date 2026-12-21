@@ -226,7 +226,7 @@ function ChatPage() {
                                         alt=""
                                         className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                     />
-                                    <h2 className="truncate font-bold text-[#0059E4]">
+                                    <h2 dir="auto" className="truncate font-bold text-[#0059E4]">
                                         @{username}
                                     </h2>
                                 </div>
@@ -264,12 +264,12 @@ function ChatPage() {
                                                 }`}
                                             >
                                                 <div className="min-w-0 flex flex-col">
-                                                    <p className={`truncate font-bold text-sm ${
+                                                    <p dir="auto" className={`truncate font-bold text-sm ${
                                                         msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
                                                     }`}>
                                                         @{msg.username}
                                                     </p>
-                                                    <div className="mt-1 flex items-end justify-between gap-3">
+                                                    <div dir="auto" className="mt-1 flex items-end justify-between gap-3">
                                                         <p className="text-xs text-slate-700 break-words">
                                                             {msg.content}
                                                         </p>

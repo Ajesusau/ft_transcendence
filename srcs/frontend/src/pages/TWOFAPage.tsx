@@ -119,13 +119,12 @@ export default function TWOFAPage() {
                     </div>
 
                     <div dir="ltr" className="mb-2 w-full">
-                        <div className="flex gap-2 justify-center mt-1">
+                        <div dir="ltr" className="flex gap-2 justify-center mt-1">
                             {code.map((digit, index) => (
                                 <input
                                     key={index}
                                     id={`code-${index}`}
                                     type="text"
-                                    dir="ltr"
                                     inputMode="numeric"
                                     maxLength={1}
                                     value={digit}
