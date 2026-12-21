@@ -89,7 +89,7 @@
     "deleteConfirmation": "Are you sure you want to delete your account?",
     "deleteConfirmationButton": "Confirm Deletion",
     "changeAvatar": "Change Avatar",
-    "deleteAvatar": "Delete Avatar"
+    "deleteAvatar": "Remove Avatar"
   },
   "twoFA": {
     "enableTitle": "Enable two-factor authentication",
@@ -135,6 +135,16 @@
   },
   "manage": {
     "title": "Users Management",
-    "edit": "Edit or Delete User"
+    "edit": "Edit or Delete User",
+    "settings": {
+      "title": "Manage User Settings",
+      "profile": "Update User Profile",
+      "update": "Update",
+      "deleteAvatar": "Remove User Avatar",
+      "deleteAvatarDescription": "When a user's avatar photo is removed, a default one will be assigned.",
+      "twoFA": "Disable two-factor user authentication.",
+      "deleteTitle": "Delete Account",
+      "deleteDescription": "Once you delete this account, all of his information will be lost."
+    }
   }
 }

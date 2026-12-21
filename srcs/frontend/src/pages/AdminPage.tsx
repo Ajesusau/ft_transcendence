@@ -118,7 +118,7 @@ function AdminPage(){
 
                                         <button
                                             type="button"
-                                            onClick={() => navigate('/')}
+                                            onClick={() => navigate(`/settings/${user.id}`)}
                                             disabled={isLoading}
                                             className="p-2 shrink-0 self-center sm:self-auto rounded border border-red-600 text-sm text-red-700 hover:bg-red-100"
                                         >
