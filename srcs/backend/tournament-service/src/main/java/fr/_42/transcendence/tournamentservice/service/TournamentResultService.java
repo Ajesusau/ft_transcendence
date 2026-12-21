@@ -10,12 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class TournamentResultService {
@@ -40,8 +40,9 @@ public class TournamentResultService {
         this.clock = Objects.requireNonNull(clock);
     }
 
-    private Optional<PositionEntity> positionOf(long tournamentId, Long userId) {
-        return positionRepository.findByTournament_IdAndUserId(tournamentId, userId);
+    private Map<Long, PositionEntity> positionsByUser(long tournamentId) {
+        return positionRepository.findByTournament_Id(tournamentId).stream()
+                .collect(Collectors.toMap(PositionEntity::getUserId, position -> position, (a, b) -> a));
     }
 
     @Transactional
@@ -78,13 +79,14 @@ public class TournamentResultService {
             return CloseRoundOutcome.failed(CloseRoundStatus.ROUND_ALREADY_CLOSED);
         }
 
+        Map<Long, PositionEntity> positions = positionsByUser(tournamentId);
         List<Long> resolved = new ArrayList<>();
         Map<Long, Result> pending = new LinkedHashMap<>();
         for (MatchEntity match : roundMatches) {
             if (match.getWinner() != null) {
                 continue;
             }
-            Result result = resolveMatch(tournamentId, all, match.getId());
+            Result result = resolveMatch(all, positions, match.getId());
             if (result == Result.RECORDED) {
                 resolved.add(match.getId());
             } else {
@@ -114,10 +116,14 @@ public class TournamentResultService {
 
         List<MatchEntity> lockedMatches = matchRepository
                 .findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
-        return resolveMatch(tournamentId, lockedMatches, matchId);
+        return resolveMatch(lockedMatches, positionsByUser(tournamentId), matchId);
     }
 
-    private Result resolveMatch(long tournamentId, List<MatchEntity> lockedMatches, long matchId) {
+    private Result resolveMatch(
+            List<MatchEntity> lockedMatches,
+            Map<Long, PositionEntity> positions,
+            long matchId
+    ) {
         MatchEntity match = lockedMatches.stream()
                 .filter(candidate -> candidate.getId() == matchId)
                 .findFirst()
@@ -141,16 +147,16 @@ public class TournamentResultService {
         Long p1 = match.getParticipantA();
         Long p2 = match.getParticipantB();
 
-        Optional<PositionEntity> position1 = positionOf(tournamentId, p1);
-        Optional<PositionEntity> position2 = positionOf(tournamentId, p2);
-        if (position1.isEmpty() || position2.isEmpty()
-                || !position1.get().isPointsEntered() || !position2.get().isPointsEntered()
-                || !Objects.equals(position1.get().getPointsRound(), match.getRoundNumber())
-                || !Objects.equals(position2.get().getPointsRound(), match.getRoundNumber())) {
+        PositionEntity position1 = positions.get(p1);
+        PositionEntity position2 = positions.get(p2);
+        if (position1 == null || position2 == null
+                || !position1.isPointsEntered() || !position2.isPointsEntered()
+                || !Objects.equals(position1.getPointsRound(), match.getRoundNumber())
+                || !Objects.equals(position2.getPointsRound(), match.getRoundNumber())) {
             return Result.POINTS_PENDING;
         }
-        int points1 = position1.get().getPoints();
-        int points2 = position2.get().getPoints();
+        int points1 = position1.getPoints();
+        int points2 = position2.getPoints();
         if (points1 == points2) {
             return Result.TIE;
         }
