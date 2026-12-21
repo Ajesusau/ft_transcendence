@@ -64,6 +64,7 @@ public class TournamentReadService {
                 tournament.getId(),
                 tournament.getName(),
                 tournament.getDescription(),
+                tournament.getLocation(),
                 tournament.getCreationEventTime(),
                 tournament.getInitEventTime(),
                 tournament.getInscriptionEventFinalTime(),

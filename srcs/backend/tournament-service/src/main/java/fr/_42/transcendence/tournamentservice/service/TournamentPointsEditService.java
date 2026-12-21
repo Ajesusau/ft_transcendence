@@ -13,7 +13,6 @@ import fr._42.transcendence.tournamentservice.repository.MatchRepository;
 import java.util.OptionalInt;
 import java.time.Clock;
 import java.util.stream.Stream;
-import java.util.Optional;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

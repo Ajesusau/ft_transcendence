@@ -18,6 +18,7 @@ export interface ApiParticipant {
 export interface ApiDetails {
 	name: string;
 	description: string;
+	location: string;
 	creationTime: string;
 	initTime: string;
 	inscriptionFinalTime: string;
@@ -65,6 +66,7 @@ export interface TournamentRankingEntry {
 export interface TournamentView {
 	name: string;
 	description: string;
+	location: string;
 	creationTime: string;
 	initTime: string;
 	inscriptionFinalTime: string;
@@ -93,6 +95,7 @@ export interface CloseRoundOutcome {
 export interface TournamentEditForm {
 	name: string;
 	description: string;
+	location: string;
 	inscriptionEventTime: string;
 	initEventTime: string;
 }

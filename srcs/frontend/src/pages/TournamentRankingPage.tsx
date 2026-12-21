@@ -196,6 +196,7 @@ async function loadTournament(
     return {
         name: details.name,
         description: details.description,
+        location: details.location,
         creationTime: details.creationTime,
         initTime: details.initTime,
         inscriptionFinalTime: details.inscriptionFinalTime,
@@ -420,7 +421,7 @@ const toLocalInput = (iso: string) => {
 
 // Actualiza la configuración del torneo mediante una solicitud PUT al servidor.
 const updateTournamentConfig = async (
-        data: { id: number; name: string; description: string; inscriptionEventTime: string; initEventTime: string },
+        data: { id: number; name: string; description: string; location: string; inscriptionEventTime: string; initEventTime: string },
         token: string | null,
         logout: () => void,
     ) => {
@@ -467,6 +468,7 @@ export default function TournamentRankingPage() {
     const [editForm, setEditForm] = useState<TournamentEditForm>({
         name: '',
         description: '',
+        location: '',
         inscriptionEventTime: '',
         initEventTime: '',
     });
@@ -578,6 +580,7 @@ export default function TournamentRankingPage() {
             setEditForm({
                 name: data.name,
                 description: data.description,
+                location: data.location,
                 inscriptionEventTime: toLocalInput(data.inscriptionEventTime),
                 initEventTime: toLocalInput(data.initEventTime),
             });
@@ -590,8 +593,8 @@ export default function TournamentRankingPage() {
     };
 
     const handleSaveEdition = async () => {
-        if (!editForm.name.trim() || !editForm.inscriptionEventTime || !editForm.initEventTime) {
-            alert('Rellena nombre y fechas.');
+        if (!editForm.name.trim() || !editForm.location.trim() || !editForm.inscriptionEventTime || !editForm.initEventTime) {
+            alert('Rellena nombre, ubicación y fechas.');
             return;
         }
         try {
@@ -600,6 +603,7 @@ export default function TournamentRankingPage() {
                     id: tournamentId,
                     name: editForm.name,
                     description: editForm.description,
+                    location: editForm.location,
                     inscriptionEventTime: new Date(editForm.inscriptionEventTime).toISOString(),
                     initEventTime: new Date(editForm.initEventTime).toISOString(),
                 },
@@ -850,6 +854,19 @@ useEffect(() => {
                                             onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                                             className="w-full border border-black rounded bg-white p-2 text-black"
                                             placeholder="Descripción"
+                                        />
+                                    )}
+
+                                    {!editingTournament ? (
+                                        <p className="m-0 leading-[1.5]"><strong>Ubicación:</strong> {tournament.location}</p>
+                                    ) : (
+                                        <input
+                                            type="text"
+                                            value={editForm.location}
+                                            maxLength={100}
+                                            onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                                            className="w-full border border-black rounded bg-white p-2 text-black"
+                                            placeholder="Ubicación"
                                         />
                                     )}
 
