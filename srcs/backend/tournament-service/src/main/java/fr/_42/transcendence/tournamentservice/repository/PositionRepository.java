@@ -11,4 +11,6 @@ public interface PositionRepository extends JpaRepository<Position, Long> {
 
     List<Position> findByUserId(Long userId);
 
+    void deleteByUserId(Long userId);
+
 }

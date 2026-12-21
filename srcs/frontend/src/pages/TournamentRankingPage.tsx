@@ -100,7 +100,7 @@ async function fetchJson<T>(url: string, token: string | null, logout: () => voi
     return response.json() as Promise<T>;
 }
 
-// Devuelve null sitodo fue bien, o un mapa participantId -> mensaje de error.
+// Devuelve null si todo fue bien, o un mapa participantId -> mensaje de error.
 async function savePoints(
     id: number,
     round: number,
@@ -479,7 +479,7 @@ export default function TournamentRankingPage() {
 
     const checkInscrito = useCallback(async (currentTournamentId: number): Promise<boolean> => {
         if (!token) return false;
-        const response = await authenticatedFetch('/tournament/inscription/me', {}, token, logout);
+        const response = await authenticatedFetch('/tournament/inscription/get-mine', {}, token, logout);
         if (!response.ok) {
             throw new Error(`No se pudo comprobar la inscripción (HTTP ${response.status}).`);
         }
