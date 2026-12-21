@@ -268,7 +268,7 @@ export default function UserSettingsPage() {
     };
 
     return (
-        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
+        <div className="bg-[url(/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
             <Header />
 
             <div className="p-4 flex flex-1 min-h-0 items-center justify-center font-mono">
