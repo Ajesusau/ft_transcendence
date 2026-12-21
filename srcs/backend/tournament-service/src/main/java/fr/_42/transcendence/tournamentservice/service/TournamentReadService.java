@@ -1,7 +1,7 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.domain.Match;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
+import fr._42.transcendence.tournamentservice.entity.MatchEntity;
 import fr._42.transcendence.tournamentservice.entity.PositionEntity;
 import fr._42.transcendence.tournamentservice.dto.BracketMatchResponse;
 import fr._42.transcendence.tournamentservice.dto.BracketRoundResponse;
@@ -92,13 +92,11 @@ public class TournamentReadService {
         requireTournament(tournamentId);
         Map<ParticipantId, ParticipantResponse> participantResponses =
                 participantResponsesById(tournamentId);
-        Map<Integer, List<Match>> matchesByRound = new TreeMap<>();
+        Map<Integer, List<MatchEntity>> matchesByRound = new TreeMap<>();
 
-        matchRepository.findByTournamentId(tournamentId).stream()
-                .sorted(Comparator.comparingInt(Match::roundNumber)
-                        .thenComparingInt(Match::positionInRound))
+        matchRepository.findByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId)
                 .forEach(match -> matchesByRound
-                        .computeIfAbsent(match.roundNumber(), round -> new ArrayList<>())
+                        .computeIfAbsent(match.getRoundNumber(), round -> new ArrayList<>())
                         .add(match));
 
         List<BracketRoundResponse> rounds = matchesByRound.entrySet().stream()
@@ -119,7 +117,8 @@ public class TournamentReadService {
         List<PositionEntity> ranking = tournamentRankingService.getRanking(tournamentId)
                 .orElseThrow(() -> tournamentNotFound(tournamentId));
 
-        Map<ParticipantId, Integer> stages = computeStages(matchRepository.findByTournamentId(tournamentId));
+        Map<ParticipantId, Integer> stages = computeStages(
+                matchRepository.findByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId));
         ToIntFunction<PositionEntity> stageOf = position -> stages.getOrDefault(participantIdOf(position), 0);
 
         List<PositionEntity> ordered = new ArrayList<>(ranking);
@@ -156,26 +155,35 @@ public class TournamentReadService {
         return new ParticipantId(String.valueOf(position.getUserId()));
     }
 
-    private Map<ParticipantId, Integer> computeStages(List<Match> matches) {
-        int lastRound = matches.stream().mapToInt(Match::roundNumber).max().orElse(0);
+    private Map<ParticipantId, Integer> computeStages(List<MatchEntity> matches) {
+        int lastRound = matches.stream().mapToInt(MatchEntity::getRoundNumber).max().orElse(0);
         Map<ParticipantId, Integer> stages = new HashMap<>();
-        for (Match match : matches) {
-            match.participant1Id().ifPresent(id -> stages.putIfAbsent(id, lastRound + 1));
-            match.participant2Id().ifPresent(id -> stages.putIfAbsent(id, lastRound + 1));
+        for (MatchEntity match : matches) {
+            if (match.getParticipantA() != null) {
+                stages.putIfAbsent(toParticipantId(match.getParticipantA()), lastRound + 1);
+            }
+            if (match.getParticipantB() != null) {
+                stages.putIfAbsent(toParticipantId(match.getParticipantB()), lastRound + 1);
+            }
         }
-        for (Match match : matches) {
-            if (match.winner().isEmpty()) {
+        for (MatchEntity match : matches) {
+            if (match.getWinner() == null) {
                 continue;
             }
-            ParticipantId winner = match.winner().get();
-            match.participant1Id().filter(id -> !id.equals(winner))
-                    .or(() -> match.participant2Id().filter(id -> !id.equals(winner)))
-                    .ifPresent(loser -> stages.put(loser, match.roundNumber()));
-            if (match.roundNumber() == lastRound) {
-                stages.put(winner, lastRound + 2);
+            Long winner = match.getWinner();
+            Long loser = winner.equals(match.getParticipantA()) ? match.getParticipantB() : match.getParticipantA();
+            if (loser != null) {
+                stages.put(toParticipantId(loser), match.getRoundNumber());
+            }
+            if (match.getRoundNumber() == lastRound) {
+                stages.put(toParticipantId(winner), lastRound + 2);
             }
         }
         return stages;
+    }
+
+    private ParticipantId toParticipantId(Long userId) {
+        return new ParticipantId(String.valueOf(userId));
     }
 
     private Inscription requireTournament(long tournamentId) {
@@ -197,15 +205,17 @@ public class TournamentReadService {
     }
 
     private BracketMatchResponse toBracketMatchResponse(
-            Match match,
+            MatchEntity match,
             Map<ParticipantId, ParticipantResponse> participantResponses
     ) {
         return new BracketMatchResponse(
-                match.id(),
-                match.positionInRound(),
-                match.participant1Id().map(id -> participantResponse(id, participantResponses)).orElse(null),
-                match.participant2Id().map(id -> participantResponse(id, participantResponses)).orElse(null),
-                match.winner().map(ParticipantId::value).orElse(null)
+                match.getId(),
+                match.getPositionInRound(),
+                match.getParticipantA() == null ? null
+                        : participantResponse(toParticipantId(match.getParticipantA()), participantResponses),
+                match.getParticipantB() == null ? null
+                        : participantResponse(toParticipantId(match.getParticipantB()), participantResponses),
+                match.getWinner() == null ? null : String.valueOf(match.getWinner())
         );
     }
 

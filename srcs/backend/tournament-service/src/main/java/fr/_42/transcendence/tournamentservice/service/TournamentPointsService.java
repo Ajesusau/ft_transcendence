@@ -67,7 +67,7 @@ public class TournamentPointsService {
 
     public void drawReadyTournaments(Instant now) {
         for (Long tournamentId : inscriptionRepository.findAll().stream().map(Inscription::getId).toList()) {
-            if (matchRepository.existsByTournamentId(tournamentId)) {
+            if (matchRepository.existsByTournament_Id(tournamentId)) {
                 continue;
             }
             try {

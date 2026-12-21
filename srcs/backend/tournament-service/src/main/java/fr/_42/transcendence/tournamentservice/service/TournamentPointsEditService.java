@@ -1,7 +1,7 @@
 package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
-import fr._42.transcendence.tournamentservice.domain.Match;
+import fr._42.transcendence.tournamentservice.entity.MatchEntity;
 import fr._42.transcendence.tournamentservice.dto.PointEntry;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
 import fr._42.transcendence.tournamentservice.entity.PositionEntity;
@@ -66,16 +66,18 @@ public class TournamentPointsEditService {
             return invalid(Map.of("general", "No hay puntos que actualizar"));
         }
 
-        List<Match> matches = matchRepository.findByTournamentIdForUpdate(tournamentId);
+        List<MatchEntity> matches = matchRepository
+                .findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
         OptionalInt openRound = matches.stream()
-                .filter(match -> match.winner().isEmpty())
-                .mapToInt(Match::roundNumber)
+                .filter(match -> match.getWinner() == null)
+                .mapToInt(MatchEntity::getRoundNumber)
                 .min();
-        
+
         Set<ParticipantId> playingInOpenRound = matches.stream()
-                .filter(match -> match.winner().isEmpty() && openRound.isPresent() && match.roundNumber() == openRound.getAsInt())
-                .flatMap(match -> Stream.of(match.participant1Id(), match.participant2Id()))
-                .flatMap(Optional::stream)
+                .filter(match -> match.getWinner() == null && openRound.isPresent() && match.getRoundNumber() == openRound.getAsInt())
+                .flatMap(match -> Stream.of(match.getParticipantA(), match.getParticipantB()))
+                .filter(Objects::nonNull)
+                .map(userId -> new ParticipantId(String.valueOf(userId)))
                 .collect(Collectors.toSet());
 
         if (round == null || openRound.isEmpty() || round != openRound.getAsInt()) {

@@ -1,32 +1,18 @@
 package fr._42.transcendence.tournamentservice.repository;
 
-import fr._42.transcendence.tournamentservice.domain.Match;
+import fr._42.transcendence.tournamentservice.entity.MatchEntity;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 
 import java.util.List;
-import java.util.Optional;
 
-public interface MatchRepository {
+public interface MatchRepository extends JpaRepository<MatchEntity, Long> {
 
-    enum ResultAdvanceOutcome {
-        RECORDED,
-        MATCH_NOT_FOUND,
-        ALREADY_PLAYED,
-        NOT_READY_TO_PLAY,
-        NEXT_MATCH_NOT_FOUND,
-        NEXT_SLOT_OCCUPIED
-    }
+    List<MatchEntity> findByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(Long tournamentId);
 
-    List<Match> findByTournamentId(long tournamentId);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<MatchEntity> findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(Long tournamentId);
 
-    List<Match> findByTournamentIdForUpdate(long tournamentId);
-
-    boolean saveBracketIfAbsent(long tournamentId, List<Match> matches);
-
-    Optional<Match> findById(long tournamentId, long matchId);
-
-    boolean saveResultIfUnplayed(Match match);
-
-    ResultAdvanceOutcome recordResultAndAdvance(Match matchWithScore);
-
-    boolean existsByTournamentId(long tournamentId);
+    boolean existsByTournament_Id(Long tournamentId);
 }

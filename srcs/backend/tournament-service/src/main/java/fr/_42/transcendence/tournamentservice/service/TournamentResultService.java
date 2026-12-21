@@ -1,7 +1,6 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.domain.Match;
-import fr._42.transcendence.tournamentservice.domain.ParticipantId;
+import fr._42.transcendence.tournamentservice.entity.MatchEntity;
 import fr._42.transcendence.tournamentservice.entity.PositionEntity;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
@@ -41,8 +40,8 @@ public class TournamentResultService {
         this.clock = Objects.requireNonNull(clock);
     }
 
-    private Optional<PositionEntity> positionOf(long tournamentId, ParticipantId participantId) {
-        return positionRepository.findByTournament_IdAndUserId(tournamentId, Long.valueOf(participantId.value()));
+    private Optional<PositionEntity> positionOf(long tournamentId, Long userId) {
+        return positionRepository.findByTournament_IdAndUserId(tournamentId, userId);
     }
 
     @Transactional
@@ -62,34 +61,34 @@ public class TournamentResultService {
             return CloseRoundOutcome.failed(CloseRoundStatus.TOURNAMENT_NOT_STARTED);
         }
 
-        List<Match> all = matchRepository.findByTournamentIdForUpdate(tournamentId);
-        List<Match> roundMatches = all.stream()
-                .filter(match -> match.roundNumber() == round)
-                .sorted(Comparator.comparingInt(Match::positionInRound))
+        List<MatchEntity> all = matchRepository
+                .findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
+        List<MatchEntity> roundMatches = all.stream()
+                .filter(match -> match.getRoundNumber() == round)
                 .toList();
         if (roundMatches.isEmpty()) {
             return CloseRoundOutcome.failed(CloseRoundStatus.ROUND_NOT_FOUND);
         }
         boolean previousOpen = all.stream()
-                .anyMatch(match -> match.roundNumber() == round - 1 && match.winner().isEmpty());
+                .anyMatch(match -> match.getRoundNumber() == round - 1 && match.getWinner() == null);
         if (previousOpen) {
             return CloseRoundOutcome.failed(CloseRoundStatus.PREVIOUS_ROUND_OPEN);
         }
-        if (roundMatches.stream().allMatch(match -> match.winner().isPresent())) {
+        if (roundMatches.stream().allMatch(match -> match.getWinner() != null)) {
             return CloseRoundOutcome.failed(CloseRoundStatus.ROUND_ALREADY_CLOSED);
         }
 
         List<Long> resolved = new ArrayList<>();
         Map<Long, Result> pending = new LinkedHashMap<>();
-        for (Match match : roundMatches) {
-            if (match.winner().isPresent()) {
+        for (MatchEntity match : roundMatches) {
+            if (match.getWinner() != null) {
                 continue;
             }
-            Result result = resolveMatch(tournamentId, all, match.id());
+            Result result = resolveMatch(tournamentId, all, match.getId());
             if (result == Result.RECORDED) {
-                resolved.add(match.id());
+                resolved.add(match.getId());
             } else {
-                pending.put(match.id(), result);
+                pending.put(match.getId(), result);
             }
         }
         return new CloseRoundOutcome(CloseRoundStatus.OK, resolved, pending);
@@ -113,42 +112,41 @@ public class TournamentResultService {
             return Result.TOURNAMENT_NOT_STARTED;
         }
 
-        List<Match> lockedMatches = matchRepository.findByTournamentIdForUpdate(tournamentId);
+        List<MatchEntity> lockedMatches = matchRepository
+                .findWithLockByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId);
         return resolveMatch(tournamentId, lockedMatches, matchId);
     }
 
-    private Result resolveMatch(long tournamentId, List<Match> lockedMatches, long matchId) {
-        Optional<Match> matchResult = lockedMatches.stream()
-                .filter(match -> match.id() == matchId)
-                .findFirst();
-        if (matchResult.isEmpty()) {
+    private Result resolveMatch(long tournamentId, List<MatchEntity> lockedMatches, long matchId) {
+        MatchEntity match = lockedMatches.stream()
+                .filter(candidate -> candidate.getId() == matchId)
+                .findFirst()
+                .orElse(null);
+        if (match == null) {
             return Result.MATCH_NOT_FOUND;
         }
-
-        Match match = matchResult.orElseThrow();
-        if (match.winner().isPresent()) {
+        if (match.getWinner() != null) {
             return Result.ALREADY_PLAYED;
         }
-        if (match.participant1Id().isEmpty() || match.participant2Id().isEmpty()) {
+        if (match.getParticipantA() == null || match.getParticipantB() == null) {
             return Result.NOT_READY_TO_PLAY;
         }
         boolean previousRoundOpen = lockedMatches.stream()
-                .anyMatch(previous -> previous.roundNumber() < match.roundNumber()
-                        && previous.winner().isEmpty());
-
+                .anyMatch(previous -> previous.getRoundNumber() < match.getRoundNumber()
+                        && previous.getWinner() == null);
         if (previousRoundOpen) {
             return Result.NOT_READY_TO_PLAY;
         }
 
-        ParticipantId p1 = match.participant1Id().orElseThrow();
-        ParticipantId p2 = match.participant2Id().orElseThrow();
+        Long p1 = match.getParticipantA();
+        Long p2 = match.getParticipantB();
 
         Optional<PositionEntity> position1 = positionOf(tournamentId, p1);
         Optional<PositionEntity> position2 = positionOf(tournamentId, p2);
         if (position1.isEmpty() || position2.isEmpty()
                 || !position1.get().isPointsEntered() || !position2.get().isPointsEntered()
-                || !Objects.equals(position1.get().getPointsRound(), match.roundNumber())
-                || !Objects.equals(position2.get().getPointsRound(), match.roundNumber())) {
+                || !Objects.equals(position1.get().getPointsRound(), match.getRoundNumber())
+                || !Objects.equals(position2.get().getPointsRound(), match.getRoundNumber())) {
             return Result.POINTS_PENDING;
         }
         int points1 = position1.get().getPoints();
@@ -156,27 +154,36 @@ public class TournamentResultService {
         if (points1 == points2) {
             return Result.TIE;
         }
-        ParticipantId winner = points1 > points2 ? p1 : p2;
+        Long winner = points1 > points2 ? p1 : p2;
 
-        Match matchWithWinner = new Match(
-                match.id(),
-                match.tournamentId(),
-                match.roundNumber(),
-                match.positionInRound(),
-                match.participant1Id(),
-                match.participant2Id(),
-                Optional.of(winner),
-                match.nextMatchId()
-        );
+        if (match.getNextMatchId() != null) {
+            MatchEntity next = lockedMatches.stream()
+                    .filter(candidate -> candidate.getId().equals(match.getNextMatchId()))
+                    .findFirst()
+                    .orElse(null);
+            if (next == null) {
+                return Result.NEXT_MATCH_NOT_FOUND;
+            }
+            if (next.getWinner() != null) {
+                return Result.NEXT_SLOT_OCCUPIED;
+            }
 
-        return switch (matchRepository.recordResultAndAdvance(matchWithWinner)) {
-            case RECORDED -> Result.RECORDED;
-            case MATCH_NOT_FOUND -> Result.MATCH_NOT_FOUND;
-            case NOT_READY_TO_PLAY -> Result.NOT_READY_TO_PLAY;
-            case ALREADY_PLAYED -> Result.ALREADY_PLAYED;
-            case NEXT_MATCH_NOT_FOUND -> Result.NEXT_MATCH_NOT_FOUND;
-            case NEXT_SLOT_OCCUPIED -> Result.NEXT_SLOT_OCCUPIED;
-        };
+            boolean advancesToA = match.getPositionInRound() % 2 == 1;
+            Long target = advancesToA ? next.getParticipantA() : next.getParticipantB();
+            Long other = advancesToA ? next.getParticipantB() : next.getParticipantA();
+            if (target != null || winner.equals(other)) {
+                return Result.NEXT_SLOT_OCCUPIED;
+            }
+
+            if (advancesToA) {
+                next.setParticipantA(winner);
+            } else {
+                next.setParticipantB(winner);
+            }
+        }
+
+        match.setWinner(winner);
+        return Result.RECORDED;
     }
 
     public enum CloseRoundStatus {
