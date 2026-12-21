@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import {useState, useEffect, useCallback} from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -6,6 +6,7 @@ import Header from "../components/Header.tsx";
 import Footer from "../components/Footer";
 import type { UserAdmin } from "../types/user.ts";
 
+const BASE_AVATAR = '/user_image.jpeg';
 
 function AdminPage(){
     const { t } = useTranslation();
@@ -14,6 +15,20 @@ function AdminPage(){
     const [users, setUsers] = useState<UserAdmin[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [errorMessage, setErrorMessage] = useState<string>('');
+
+    const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
+        if (!token) throw new Error('No hay sesión activa');
+        const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
+        const response = await fetch(path, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            },
+        })
+        if (!response.ok) {
+            throw new Error('Failed to load avatar');
+        }
+        return URL.createObjectURL(await response.blob());
+    }, [token]);
 
     useEffect(() => {
         if (!token) {
@@ -38,7 +53,21 @@ function AdminPage(){
                     setUsers([]);
                     return;
                 }
-                setUsers(users.filter((user) => user.id !== currentUser.id));
+                const usersWithAvatars = await Promise.all(
+                    users.map(async ({ id, name, username, email, avatarUrl, twoFactor, role }) => {
+                        let image = BASE_AVATAR;
+                        if (avatarUrl) {
+                            try {
+                                image = await convertImage(avatarUrl);
+                            }
+                            catch {
+                                image = BASE_AVATAR;
+                            }
+                        }
+                        return { id, name, username, email, avatarUrl: image, twoFactor, role };
+                    }),
+                );
+                setUsers(usersWithAvatars.filter((user) => user.id !== currentUser.id));
             }
             catch (error) {
                 setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
@@ -93,7 +122,7 @@ function AdminPage(){
                                             <img
                                                 src={user.avatarUrl}
                                                 alt=''
-                                                className="h-14 w-14 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
+                                                className="h-15 w-15 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                             />
 
                                             <div className="flex min-w-0 flex-col">

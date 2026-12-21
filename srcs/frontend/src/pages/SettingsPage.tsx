@@ -324,7 +324,8 @@ export default function SettingsPage() {
                                 <div className="grid grid-cols-5 gap-4 items-center">
                                     <img
                                         src={avatarUrl}
-                                        className="m-2 w-15 h-15 rounded-full border border-black object-contain bg-white"
+                                        alt=''
+                                        className="m-2 w-15 h-15 shrink-0 rounded-full border border-black object-cover"
                                     />
 
                                     <input
