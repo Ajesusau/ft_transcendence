@@ -105,9 +105,16 @@ public class InternalUserDataService {
                             next.setParticipantB(opponent);
                         }
                     }
+                } else {
+                    boolean feedersClosed = matches.stream()
+                            .filter(m -> match.getId().equals(m.getNextMatchId()))
+                            .allMatch(m -> m.getWinner() != null);
+                    if (feedersClosed) {
+                        match.setWinner(0L);
+                    }
                 }
             } else if (isWinner) {
-                match.setWinner(null);
+                match.setWinner(0L);
             }
         }
     }
