@@ -17,6 +17,7 @@ import PrivacyPage from "./pages/PrivacyPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
 import TournamentsPage from "./pages/TournamentsPage.tsx";
 import FriendsPage from "./pages/FriendsPage.tsx";
+import ChatPage from "./pages/ChatPage.tsx";
 import { WebSocketProvider } from './context/WebSocketContext';
 
 createRoot(document.getElementById('root')!).render(
@@ -40,6 +41,7 @@ createRoot(document.getElementById('root')!).render(
 						  <Route path="/settings" element={<SettingsPage />} />
 						  <Route path="/tournaments" element={<TournamentsPage />} />
 						  <Route path="/friends" element={<FriendsPage />} />
+						  <Route path="/chat/:username" element={<ChatPage />} />
                       </Route>
 				  </Routes>
 			  </WebSocketProvider>
