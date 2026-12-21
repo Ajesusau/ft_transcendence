@@ -77,7 +77,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
         }
         loadUserData();
         return () => controller.abort();
-    }, [isOpen, token]);
+    }, [isOpen, token, convertImage]);
 
     // Close menu clicking outside the box
     useEffect(() => {

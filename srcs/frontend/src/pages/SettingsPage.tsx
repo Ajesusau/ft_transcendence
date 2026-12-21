@@ -93,7 +93,7 @@ export default function SettingsPage() {
         };
         getUserData();
         return () => controller.abort();
-    }, [token]);
+    }, [token, convertImage]);
 
     const handleProfileSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();

@@ -77,7 +77,7 @@ function AdminPage(){
             }
         }
         loadUsers();
-    }, [t, token, logout]);
+    }, [t, token, logout, convertImage]);
 
     return (
         <div className="bg-[url(/xp.jpeg)] bg-cover flex flex-col h-dvh overflow-hidden">
