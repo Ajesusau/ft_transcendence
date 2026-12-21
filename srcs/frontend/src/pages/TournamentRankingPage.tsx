@@ -44,10 +44,10 @@ async function closeRound(
         method: 'POST',
     }, token, logout);
     if (!response.ok) {
-        const body = await response.json().catch(() => null) as { error?: unknown } | null;
+        const body = await response.json().catch(() => null) as { message?: unknown } | null;
         throw new Error(
-            typeof body?.error === 'string'
-                ? body.error
+            typeof body?.message === 'string'
+                ? body.message
                 : `No se pudo cerrar la fase (HTTP ${response.status}).`,
         );
     }

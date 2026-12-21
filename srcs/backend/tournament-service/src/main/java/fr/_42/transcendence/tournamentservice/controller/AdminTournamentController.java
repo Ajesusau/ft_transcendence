@@ -36,22 +36,27 @@ public class AdminTournamentController {
     }
 
     @PostMapping("/{id}/matches/{matchId}/result")
-    public ResponseEntity<Map<String, String>> registerResult(
+    public ResponseEntity<Map<String, Object>> registerResult(
             @PathVariable("id") long tournamentId,
             @PathVariable("matchId") long matchId
     ) {
         return switch (tournamentPointsService.registerResult(tournamentId, matchId)) {
-            case RECORDED -> ResponseEntity.ok(Map.of("mensaje", "Resultado registrado"));
-            case TOURNAMENT_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Torneo no encontrado");
-            case MATCH_NOT_FOUND, NEXT_MATCH_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Partido no encontrado");
-            case ALREADY_PLAYED -> error(HttpStatus.CONFLICT, "El partido ya se jugó");
-            case NEXT_SLOT_OCCUPIED -> error(HttpStatus.CONFLICT, "El siguiente partido ya no admite cambios");
-            case TIE -> error(HttpStatus.CONFLICT,
+            case RECORDED -> ResponseEntity.ok(Map.<String, Object>of("message", "Resultado registrado"));
+            case TOURNAMENT_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Tournament not found", "Torneo no encontrado");
+            case MATCH_NOT_FOUND, NEXT_MATCH_NOT_FOUND ->
+                    error(HttpStatus.NOT_FOUND, "Match not found", "Partido no encontrado");
+            case ALREADY_PLAYED -> error(HttpStatus.CONFLICT, "Match error", "El partido ya se jugó");
+            case NEXT_SLOT_OCCUPIED ->
+                    error(HttpStatus.CONFLICT, "Match error", "El siguiente partido ya no admite cambios");
+            case TIE -> error(HttpStatus.CONFLICT, "Match error",
                     "Empate de puntos: cambia los puntos antes de jugar el partido");
-            case NOT_READY_TO_PLAY -> error(HttpStatus.BAD_REQUEST, "El partido aún no tiene los dos participantes");
-            case TOURNAMENT_NOT_STARTED -> error(HttpStatus.BAD_REQUEST, "El torneo no ha empezado");
-            case TOURNAMENT_CANCELLED -> error(HttpStatus.CONFLICT, "El torneo está cancelado");
-            case POINTS_PENDING -> error(HttpStatus.CONFLICT, "Puntos pendientes para uno o ambos participantes");
+            case NOT_READY_TO_PLAY ->
+                    error(HttpStatus.BAD_REQUEST, "Match error", "El partido aún no tiene los dos participantes");
+            case TOURNAMENT_NOT_STARTED ->
+                    error(HttpStatus.BAD_REQUEST, "Tournament error", "El torneo no ha empezado");
+            case TOURNAMENT_CANCELLED -> error(HttpStatus.CONFLICT, "Tournament error", "El torneo está cancelado");
+            case POINTS_PENDING -> error(HttpStatus.CONFLICT, "Match error",
+                    "Puntos pendientes para uno o ambos participantes");
         };
     }
 
@@ -63,11 +68,11 @@ public class AdminTournamentController {
         TournamentPointsEditService.Outcome outcome =
                 pointsEditService.updatePoints(tournamentId, request.round(), request.points());
         return switch (outcome.status()) {
-            case UPDATED -> ResponseEntity.ok(Map.<String, Object>of("mensaje", "Puntos actualizados"));
-            case TOURNAMENT_NOT_FOUND -> ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.<String, Object>of("error", "Torneo no encontrado"));
+            case UPDATED -> ResponseEntity.ok(Map.<String, Object>of("message", "Puntos actualizados"));
+            case TOURNAMENT_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Tournament not found", "Torneo no encontrado");
             case INVALID -> ResponseEntity.badRequest().body(Map.<String, Object>of(
-                    "error", "Datos no válidos",
+                    "error", "VALIDATION_ERROR",
+                    "message", "Datos no válidos",
                     "errors", outcome.errors()));
         };
     }
@@ -80,28 +85,38 @@ public class AdminTournamentController {
         TournamentResultService.CloseRoundOutcome outcome =
                 tournamentResultService.closeRound(tournamentId, round);
         return switch (outcome.status()) {
-            case OK -> {
-                Map<String, String> pending = new LinkedHashMap<>();
-                outcome.pending().forEach((matchId, result) -> pending.put(String.valueOf(matchId), result.name()));
-                yield ResponseEntity.ok(Map.<String, Object>of(
-                        "mensaje", "Fase cerrada",
-                        "resolved", outcome.resolved(),
-                        "pending", pending));
-            }
-            case TOURNAMENT_NOT_FOUND -> errorBody(HttpStatus.NOT_FOUND, "Torneo no encontrado");
-            case ROUND_NOT_FOUND -> errorBody(HttpStatus.NOT_FOUND, "Ronda no encontrada");
-            case TOURNAMENT_NOT_STARTED -> errorBody(HttpStatus.BAD_REQUEST, "El torneo no ha empezado");
-            case TOURNAMENT_CANCELLED -> errorBody(HttpStatus.CONFLICT, "El torneo está cancelado");
-            case PREVIOUS_ROUND_OPEN -> errorBody(HttpStatus.CONFLICT, "La ronda anterior aún no está cerrada");
-            case ROUND_ALREADY_CLOSED -> errorBody(HttpStatus.CONFLICT, "La ronda ya está cerrada");
+            case OK -> closedRoundResponse(outcome);
+            case TOURNAMENT_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Tournament not found", "Torneo no encontrado");
+            case ROUND_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Round not found", "Ronda no encontrada");
+            case TOURNAMENT_NOT_STARTED ->
+                    error(HttpStatus.BAD_REQUEST, "Tournament error", "El torneo no ha empezado");
+            case TOURNAMENT_CANCELLED -> error(HttpStatus.CONFLICT, "Tournament error", "El torneo está cancelado");
+            case PREVIOUS_ROUND_OPEN ->
+                    error(HttpStatus.CONFLICT, "Round error", "La ronda anterior aún no está cerrada");
+            case ROUND_ALREADY_CLOSED -> error(HttpStatus.CONFLICT, "Round error", "La ronda ya está cerrada");
         };
     }
 
-    private ResponseEntity<Map<String, Object>> errorBody(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.<String, Object>of("error", message));
+    private ResponseEntity<Map<String, Object>> closedRoundResponse(TournamentResultService.CloseRoundOutcome outcome) {
+        Map<String, String> pending = new LinkedHashMap<>();
+        outcome.pending().forEach((matchId, result) -> pending.put(String.valueOf(matchId), result.name()));
+
+        if (outcome.resolved().isEmpty() && !pending.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.<String, Object>of(
+                    "error", "Round error",
+                    "message", "No se pudo cerrar la fase: todos los partidos siguen pendientes "
+                            + "(empate o puntos sin introducir)",
+                    "resolved", outcome.resolved(),
+                    "pending", pending));
+        }
+        String message = pending.isEmpty() ? "Fase cerrada" : "Fase cerrada parcialmente: hay partidos pendientes";
+        return ResponseEntity.ok(Map.<String, Object>of(
+                "message", message,
+                "resolved", outcome.resolved(),
+                "pending", pending));
     }
 
-    private ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of("error", message));
+    private ResponseEntity<Map<String, Object>> error(HttpStatus status, String error, String message) {
+        return ResponseEntity.status(status).body(Map.<String, Object>of("error", error, "message", message));
     }
 }

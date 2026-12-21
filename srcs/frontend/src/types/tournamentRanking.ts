@@ -85,7 +85,7 @@ export interface PointsChange {
 }
 
 export interface CloseRoundOutcome {
-	mensaje: string;
+	message: string;
 	resolved: number[];
 	pending: Record<string, string>;
 }
