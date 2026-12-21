@@ -89,13 +89,20 @@ public class InscriptionController
 		return ResponseEntity.ok().body(users);
 	}
 
-	@GetMapping("/get-mine")
+	@GetMapping("/me")
 	public ResponseEntity<?>	getTournamentJoined(Principal principal)
 	{
 		Long userId = Long.parseLong(principal.getName());
 		List<InscriptionDto>	myTournaments = tournamentService.getMyTournament(userId);
 
 		return ResponseEntity.ok().body(myTournaments);
+	}
+
+	@GetMapping("/{id}/tournaments")
+	public ResponseEntity<?>	getUserTournaments(@PathVariable Long id)
+	{
+		List<InscriptionDto>  userTournament = tournamentService.getMyTournament(id);
+		return  ResponseEntity.ok().body(userTournament);
 	}
 
 //========================= DELETE ENDPOINTS ========================
