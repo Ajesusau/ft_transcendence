@@ -73,7 +73,6 @@ public class TournamentReadService {
     }
 
     public TournamentStateResponse getState(long tournamentId) {
-        requireTournament(tournamentId);
         TournamentStateService.TournamentStateView state = tournamentStateService
                 .getState(tournamentId, clock.instant())
                 .orElseThrow(() -> tournamentNotFound(tournamentId));
@@ -90,7 +89,7 @@ public class TournamentReadService {
     public TournamentBracketResponse getBracket(long tournamentId) {
         requireTournament(tournamentId);
         Map<Long, ParticipantResponse> participantResponses =
-                participantResponsesById(tournamentId);
+                participantResponsesById(inscriptionUsersRepository.findByTournamentId(tournamentId));
         Map<Integer, List<MatchEntity>> matchesByRound = new TreeMap<>();
 
         matchRepository.findByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId)
@@ -111,10 +110,9 @@ public class TournamentReadService {
 
     public TournamentRankingResponse getRanking(long tournamentId) {
         requireTournament(tournamentId);
-        Map<Long, ParticipantResponse> participantResponses =
-                participantResponsesById(tournamentId);
-        List<PositionEntity> ranking = tournamentRankingService.getRanking(tournamentId)
-                .orElseThrow(() -> tournamentNotFound(tournamentId));
+        List<InscriptionUsers> participants = inscriptionUsersRepository.findByTournamentId(tournamentId);
+        Map<Long, ParticipantResponse> participantResponses = participantResponsesById(participants);
+        List<PositionEntity> ranking = tournamentRankingService.getRanking(tournamentId, participants);
 
         Map<Long, Integer> stages = computeStages(
                 matchRepository.findByTournament_IdOrderByRoundNumberAscPositionInRoundAsc(tournamentId));
@@ -182,9 +180,9 @@ public class TournamentReadService {
                 .orElseThrow(() -> tournamentNotFound(tournamentId));
     }
 
-    private Map<Long, ParticipantResponse> participantResponsesById(long tournamentId) {
+    private Map<Long, ParticipantResponse> participantResponsesById(List<InscriptionUsers> participants) {
         Map<Long, ParticipantResponse> participantResponses = new HashMap<>();
-        for (InscriptionUsers participant : inscriptionUsersRepository.findByTournamentId(tournamentId)) {
+        for (InscriptionUsers participant : participants) {
             participantResponses.putIfAbsent(participant.getUserId(), toParticipantResponse(participant));
         }
         return participantResponses;
