@@ -105,7 +105,7 @@ export default function RegisterForm() {
                     </label>
                     <input
                         id="username"
-                        type="username"
+                        type="text"
                         dir="auto"
                         value={username}
                         placeholder={t('register.usernamePlaceholder')}
