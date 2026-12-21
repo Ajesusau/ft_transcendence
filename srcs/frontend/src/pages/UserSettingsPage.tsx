@@ -52,8 +52,7 @@ export default function UserSettingsPage() {
     const [avatarMessage, setAvatarMessage] = useState('');
     const [errorAvatarMessage, setErrorAvatarMessage] = useState('');
 
-    const [role, setRole] = useState('USER');
-    const isAdmin = role === 'ADMIN';
+    const isAdmin = user?.role === 'ADMIN';
     const [isUpdatingRole, setIsUpdatingRole] = useState(false);
     const [errorRoleMessage, setErrorRoleMessage] = useState('');
 
@@ -93,7 +92,6 @@ export default function UserSettingsPage() {
             setEmail('');
             setTwoFactor(false);
             setAvatarUrl(BASE_AVATAR);
-            setRole('USER');
             setProfileMessage('');
             setErrorProfileMessage('');
             setAvatarMessage('');
@@ -113,7 +111,6 @@ export default function UserSettingsPage() {
                 setUsername(data.username);
                 setEmail(data.email);
                 setTwoFactor(data.twoFactor);
-                setRole(data.role);
 
                 if (data.avatarUrl) {
                     try {
@@ -216,32 +213,23 @@ export default function UserSettingsPage() {
     const handleAdmin = async () => {
         if (!token || !id || !user) return;
 
-        setRole(isAdmin ? 'USER' : 'ADMIN');
         setIsUpdatingRole(true);
         setErrorRoleMessage('');
 
         try {
-            const response = await fetch(`/user/admin/users/${id}`, {
-                method: 'PATCH',
+            const wasAdmin = user.role === 'ADMIN';
+            const response = await fetch(`/user/admin/users/${id}/privileges`, {
+                method: wasAdmin ? 'DELETE' : 'PATCH',
                 headers: {
-                    'Content-Type': 'application/json',
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({
-                    name: user.name,
-                    username: user.username,
-                    email: user.email,
-                    role,
-                }),
             });
 
             if (!response.ok) {
                 throw new Error(await getResponseError(response, 'Failed to update role'));
             }
-
-            const updatedUser: UserAdmin = await response.json();
-            setUser(updatedUser);
-            setRole(updatedUser.role);
+            const newRole = wasAdmin ? 'USER' : 'ADMIN';
+            setUser(current => current ? { ...current, role: newRole } : current);
         }
         catch (error) {
             setErrorRoleMessage(error instanceof Error ? error.message : 'Connection error');
