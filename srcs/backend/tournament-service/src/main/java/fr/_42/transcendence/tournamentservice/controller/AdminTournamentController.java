@@ -1,9 +1,11 @@
 package fr._42.transcendence.tournamentservice.controller;
 
 import fr._42.transcendence.tournamentservice.dto.PointsUpdateRequest;
+import fr._42.transcendence.tournamentservice.exception.InscriptionNotFoundException;
 import fr._42.transcendence.tournamentservice.service.TournamentPointsEditService;
 import fr._42.transcendence.tournamentservice.service.TournamentPointsService;
 import fr._42.transcendence.tournamentservice.service.TournamentResultService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -63,13 +65,14 @@ public class AdminTournamentController {
     @PutMapping("/{id}/points")
     public ResponseEntity<Map<String, Object>> updatePoints(
             @PathVariable("id") long tournamentId,
-            @RequestBody PointsUpdateRequest request
+            @Valid @RequestBody PointsUpdateRequest request
     ) {
         TournamentPointsEditService.Outcome outcome =
                 pointsEditService.updatePoints(tournamentId, request.round(), request.points());
         return switch (outcome.status()) {
             case UPDATED -> ResponseEntity.ok(Map.<String, Object>of("message", "Puntos actualizados"));
-            case TOURNAMENT_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Tournament not found", "Torneo no encontrado");
+            case TOURNAMENT_NOT_FOUND ->
+                    throw new InscriptionNotFoundException("No existe el torneo con id " + tournamentId);
             case INVALID -> ResponseEntity.badRequest().body(Map.<String, Object>of(
                     "error", "VALIDATION_ERROR",
                     "message", "Datos no válidos",
