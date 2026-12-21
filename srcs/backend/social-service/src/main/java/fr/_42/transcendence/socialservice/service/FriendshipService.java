@@ -34,7 +34,7 @@ public class FriendshipService {
     }
 
 	@Transactional
-    public void sendRequest(Long requesterId, Long addresseeId, String authHeader){
+    public synchronized void sendRequest(Long requesterId, Long addresseeId, String authHeader){
         if (requesterId.equals(addresseeId)) {
             throw new InvalidData("No puedes enviarte una solicitud a ti mismo");
         }
