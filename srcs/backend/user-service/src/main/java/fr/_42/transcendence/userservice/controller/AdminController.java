@@ -2,6 +2,7 @@ package fr._42.transcendence.userservice.controller;
 
 import fr._42.transcendence.userservice.dto.AdminUserDataResponse;
 import fr._42.transcendence.userservice.dto.AdminUserUpdateRequest;
+import fr._42.transcendence.userservice.dto.DeleteUserRequest;
 import fr._42.transcendence.userservice.service.TwoFactorService;
 import fr._42.transcendence.userservice.service.UserService;
 import jakarta.validation.Valid;
@@ -35,16 +36,16 @@ public class AdminController {
     }
 
     @PatchMapping("/users/{id}")
-    public ResponseEntity<AdminUserDataResponse> updateUser(Principal principal,@PathVariable Long id, @Valid @RequestBody AdminUserUpdateRequest request) {
-        Long adminId = Long.parseLong(principal.getName());
-        AdminUserDataResponse user = userService.adminUpdateUserData(adminId, id, request);
+    public ResponseEntity<AdminUserDataResponse> updateUser(@PathVariable Long id, @Valid @RequestBody AdminUserUpdateRequest request) {
+        AdminUserDataResponse user = userService.adminUpdateUserData(id, request);
         return ResponseEntity.ok(user);
     }
 
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<Void> deleteUser(Principal principal, @PathVariable Long id) {
+    public ResponseEntity<Void> deleteUser(Principal principal, @PathVariable Long id,
+                                           @Valid @RequestBody DeleteUserRequest request) {
         Long adminId = Long.parseLong(principal.getName());
-        userService.adminDeleteUser(adminId, id);
+        userService.adminDeleteUser(adminId, id, request.confirmation());
         return ResponseEntity.noContent().build();
     }
 
@@ -58,5 +59,18 @@ public class AdminController {
     public ResponseEntity<Void> disableUser2fa(@PathVariable Long id){
         twoFactorService.adminFac2Disable(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/users/{id}/privileges")
+    public ResponseEntity<AdminUserDataResponse> grantAdminPrivileges(@PathVariable Long id) {
+        AdminUserDataResponse user = userService.adminGrantPrivileges(id);
+        return ResponseEntity.ok(user);
+    }
+
+    @DeleteMapping("/users/{id}/privileges")
+    public ResponseEntity<AdminUserDataResponse> revokeAdminPrivileges(Principal principal, @PathVariable Long id) {
+        Long adminId = Long.parseLong(principal.getName());
+        AdminUserDataResponse user = userService.adminRevokePrivileges(adminId, id);
+        return ResponseEntity.ok(user);
     }
 }
