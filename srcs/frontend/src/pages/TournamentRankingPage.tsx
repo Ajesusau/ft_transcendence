@@ -819,7 +819,7 @@ useEffect(() => {
     : (tournament?.enrolled ?? []).map((id) => ({ id, points: 0, pointsEntered: false, pointsRound: null, rank: 0 }));
 
     return (
-        <div className="bg-[url(../../public/xp.jpeg)] bg-cover flex flex-col min-h-screen font-mono text-black">
+        <div className="bg-[url(/xp.jpeg)] bg-cover flex flex-col min-h-screen font-mono text-black">
             <Header />
             <main className="w-full flex-1 p-2 min-[761px]:p-4">
                 <div className="flex min-h-full w-full max-w-[1440px] flex-col mx-auto border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
