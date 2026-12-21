@@ -220,7 +220,7 @@ public class UserService {
 		return toAdminUserDataResponse(user);
 	}
 
-	public AdminUserDataResponse adminUpdateUserData(Long adminId, Long userId, AdminUserUpdateRequest request) {
+	public AdminUserDataResponse adminUpdateUserData(Long userId, AdminUserUpdateRequest request) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
 		if (!request.name().equals(user.getName())) {
@@ -238,21 +238,38 @@ public class UserService {
 			}
 			user.setEmail(request.email());
 		}
-		boolean roleChanged = request.role() != user.getRole();
-		if (roleChanged) {
-			if (userId.equals(adminId)) {
-				throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
-			}
-			if (user.getRole() == UserRole.ADMIN && userRepository.countByRole(UserRole.ADMIN) <= 1) {
-				throw new ForbiddenOperationException("No puedes quitar permisos al último administrador. Asigna primero otro administrador.");
-			}
-			user.setRole(request.role());
-		}
 		userRepository.save(user);
-		if (roleChanged) {
-			tokenBlacklistService.revokeUserTokens(userId);
+		return toAdminUserDataResponse(user);
+	}
+
+	public AdminUserDataResponse adminGrantPrivileges(Long userId) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
+		if (user.getRole() == UserRole.ADMIN) {
+			return toAdminUserDataResponse(user);
 		}
-		return adminGetUserData(userId);
+		user.setRole(UserRole.ADMIN);
+		userRepository.save(user);
+		tokenBlacklistService.revokeUserTokens(userId);
+		return toAdminUserDataResponse(user);
+	}
+
+	public AdminUserDataResponse adminRevokePrivileges(Long adminId, Long userId) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
+		if (userId.equals(adminId)) {
+			throw new ForbiddenOperationException("No puedes eliminar permisos a tu usuario");
+		}
+		if (user.getRole() == UserRole.USER) {
+			return toAdminUserDataResponse(user);
+		}
+		if (userRepository.countByRole(UserRole.ADMIN) <= 1) {
+			throw new ForbiddenOperationException("No puedes quitar permisos al último administrador. Asigna primero otro administrador.");
+		}
+		user.setRole(UserRole.USER);
+		userRepository.save(user);
+		tokenBlacklistService.revokeUserTokens(userId);
+		return toAdminUserDataResponse(user);
 	}
 
 	public void adminDeleteUser(Long adminId, Long userId, String confirmation) {
