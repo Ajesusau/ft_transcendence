@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -6,7 +6,6 @@ import type { Friend } from '../types/friend';
 import { usePresence } from '../hooks/usePresence';
 import type { PresenceStatus } from '../types/presence';
 import type {Tournament} from "../types/tournament.ts";
-import {TfiLayoutLineSolid} from "react-icons/tfi";
 
 const STATUS_COLOR: Record<PresenceStatus, string> = {
     ONLINE: 'bg-green-500',
@@ -156,6 +155,12 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                     <p dir="auto" className="text-sm text-slate-700">
                         {t('friends.userProfile.tournaments')}
                     </p>
+
+                    {errorMessage && (
+                        <p className="m-2 text-sm text-red-500 text-center">
+                            {errorMessage}
+                        </p>
+                    )}
 
                     <ul className="w-full m-2 space-y-1 overflow-y-auto max-h-[50vh]">
                         {tournaments.length === 0 ? (

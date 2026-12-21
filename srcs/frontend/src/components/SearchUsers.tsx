@@ -15,8 +15,6 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
     const { t } = useTranslation();
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState(true);
-    //const [isAdding, setIsAdding] = useState(false);
-    //const [isRemoving, setIsRemoving] = useState(false);
     const [pendindUsersIds, setPendindUsersIds] = useState<Set<number>>(() => new Set());
     const [errorMessage, setErrorMessage] = useState('');
     const [addErrorMessage, setAddErrorMessage] = useState('');
