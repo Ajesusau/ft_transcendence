@@ -1,81 +1,84 @@
-## Normativa de Ramas y Control de Versiones
+# Branching and Version Control Guidelines
 
-Para mantener nuestro monorepo organizado y asegurar que el código del backend, frontend y la infraestructura se integren sin conflictos, seguiremos un flujo de trabajo estructurado.
+To keep our monorepo organized and ensure that backend, frontend, and infrastructure code integrate without conflicts, we follow a structured workflow.
 
-### 1. La Regla de Oro
+## 1. The Golden Rule
 
-> **Nadie programa directamente sobre `main` ni sobre `develop`.** 
-> Todo el código nuevo se desarrolla en ramas temporales que nacen exclusivamente de `develop` y mueren al integrarse de vuelta a `develop`.
+> **Nobody codes directly on `main` or `develop`.**
+> All new code is developed on temporary branches created exclusively from `develop` and deleted after being merged back into `develop`.
 
-### 2. Ramas Principales (Permanentes)
+## 2. Main Branches (Permanent)
 
-*   **`main`**: Es la rama de producción. Solo contiene código 100% estable y listo para desplegar.
-*   **`develop`**: Es nuestro entorno de integración principal. Contiene las versiones semi-funcionales y sirve para que todo el equipo compruebe que el sistema al completo funciona de manera accesible y estable.
+* **`main`**: The production branch. It only contains 100% stable, deployment-ready code.
+* **`develop`**: Our primary integration environment. It holds work-in-progress versions and lets the whole team verify that the complete system stays accessible and stable.
 
-### 3. Ramas de Trabajo (Temporales)
+## 3. Working Branches (Temporary)
 
-Al crear una nueva rama desde `develop`, es obligatorio utilizar uno de los siguientes prefijos para indicar el propósito del trabajo:
+When creating a new branch from `develop`, it is mandatory to use one of the following prefixes to indicate the purpose of the work:
 
-*   **`feature/*` (Nuevas Funcionalidades):** Se usa para desarrollos complejos (ej. `feature/sistema-usuarios`). En esta única rama debes modificar el Java, el TypeScript y lo que haga falta para garantizar que todas las partes son compatibles antes de integrarlas al entorno común.
-*   **`fix/*` (Corrección de Errores):** Se usa para solucionar fallos detectados. Para evitar crear una rama por cada "typo" o error visual menor, puedes crear ramas que agrupen varios arreglos (ej. `fix/ajustes-menores-ui`) y luego fusionar el paquete completo.
-*   **`chore/*` (Mantenimiento):** Se usa para tareas rutinarias que no son funcionalidades nuevas ni correcciones de errores, como refactorización de código o actualización de dependencias (ej. `chore/refactor-backend`).
-*   **`config/*` (Infraestructura):** Exclusiva para modificar archivos base como `docker-compose.yml`, configuraciones de Nginx o variables de entorno (ej. `config/nginx-rutas`). Dado que estos cambios pueden romper los entornos locales del resto del equipo, es vital probarlos de forma aislada antes de enviarlos a `develop`.
+* **`feature/*` (New Features):** Used for complex developments (e.g., `feature/user-system`). On this single branch, modify the Java, TypeScript, and whatever else is needed to guarantee all parts remain compatible before merging back into the shared environment.
+* **`fix/*` (Bug Fixes):** Used to resolve detected bugs. To avoid creating a branch for every typo or minor visual issue, you can group several fixes into one branch (e.g., `fix/minor-ui-fixes`) and merge the batch together.
+* **`chore/*` (Maintenance):** Used for routine tasks that are neither new features nor bug fixes, such as code refactoring or dependency updates (e.g., `chore/refactor-backend`).
+* **`config/*` (Infrastructure):** Dedicated to modifying base files such as `docker-compose.yml`, Nginx configurations, or environment variables (e.g., `config/nginx-routes`). Because these changes can break local environments for the rest of the team, it is vital to test them in isolation before pushing them to `develop`.
 
-### 3.1. Reglas de Formato para Ramas
+### 3.1. Branch Naming Rules
 
-Para evitar errores de sintaxis en Git y mantener el árbol del proyecto fácil de leer, todos los nombres de las ramas deben cumplir estas dos reglas:
+To avoid Git syntax errors and keep the project history easy to read, all branch names must follow these two rules:
 
-*   **Prohibido usar espacios:** Utiliza siempre el guion medio (`-`) para separar las palabras (formato *kebab-case*).
-*   **Concisión extrema (2 a 3 palabras):** El nombre debe ser un resumen muy directo de la tarea, no una oración completa.
+* **No spaces allowed:** Always use hyphens (`-`) to separate words (*kebab-case*).
+* **Extreme conciseness (2 to 3 words):** The name must be a very direct summary of the task, not a full sentence.
 
-**Ejemplos correctos:**
-*   `feature/login-google`
-*   `fix/menu-ui`
-*   `config/rutas-nginx`
+**Good examples:**
+* `feature/google-login`
+* `fix/menu-ui`
+* `config/nginx-routes`
 
-**Ejemplos incorrectos:**
-*   `feature/login con google` *(Contiene espacios)*
-*   `fix/arreglar-el-color-del-boton-principal` *(Demasiado largo)*
+**Bad examples:**
+* `feature/login with google` *(Contains spaces)*
+* `fix/fix-the-color-of-the-main-button` *(Too long)*
 
-### 4. Estructura de los Commits
+## 4. Commit Structure
 
-Para mantener el historial de cambios limpio, rastreable y fácil de leer, todos los mensajes de commit deben seguir una estructura estandarizada:
+To keep the commit history clean, traceable, and easy to read, all commit messages must follow a standardized structure:
 
-> `tipo(ámbito): breve descripción del cambio`
-> 
-> `[cuerpo opcional]`
+> `type(scope): brief description of the change`
+>
+> `[optional body]`
 
-*   **tipo:** Indica la intención del código subido. Debe tener relación directa con el tipo de rama en la que estás trabajando. (ver lista en la siguiente sección)
-*   **ámbito (opcional):** Indica qué parte del monorepo se ha modificado. Dado nuestro proyecto, se recomienda usar `(back)`, `(front)` o `(devops)`.
-*   **descripción:** Un mensaje claro, directo y escrito en imperativo (ej. "agregar", "corrige"). No debe llevar punto final.
-*   **cuerpo (opcional):** Separado por una línea en blanco de la descripción. Es ideal para desglosar tareas complejas o dar más contexto sobre el cambio realizado.
+* **type:** Indicates the intent of the committed code. It should directly match the type of branch you are working on (see the list in the next section).
+* **scope (optional):** Indicates which part of the monorepo was modified. For our project, using `(back)`, `(front)`, or `(devops)` is recommended.
+* **description:** A clear, direct message written in the imperative mood (e.g., "add", "fix"). Do not end with a period.
+* **body (optional):** Separated from the description by a blank line. Ideal for breaking down complex tasks or providing additional context about the change.
 
-### 5. Tipos de Commits Permitidos
+## 5. Allowed Commit Types
 
-De acuerdo a nuestra normativa, utilizaremos estrictamente las siguientes etiquetas:
+According to our guidelines, we strictly use the following tags:
 
-*   **`feat`**: Nuevas características o funcionalidades.
-*   **`fix`**: Corrección de errores.
-*   **`docs`**: Cambios en documentación (ej. README).
-*   **`style`**: Cambios de formato, espaciado, comas, etc. (no afectan la lógica del código).
-*   **`refactor`**: Refactorización del código (cambios estructurales que ni añaden funcionalidad ni corrigen errores).
-*   **`test`**: Adición o modificación de tests.
+* **`feat`**: New features or functionality.
+* **`fix`**: Bug fixes.
+* **`docs`**: Documentation changes (e.g., README).
+* **`style`**: Formatting, spacing, commas, etc. (does not affect code logic).
+* **`refactor`**: Code refactoring (structural changes that neither add features nor fix bugs).
+* **`test`**: Adding or modifying tests.
 
-### 6. Ejemplos de Buenas Prácticas
+## 6. Best Practice Examples
 
-**Ejemplo 1: Commits simples (sin cuerpo)**
+**Example 1: Simple commits (without body)**
+
 ```text
-*	feat(back): añade endpoint para registro de usuarios
-*	fix(front): corrige el color del botón principal de login
-*	chore(back): elimina código comentado obsoleto
-*	config(infra): ajusta puertos expuestos en docker-compose
-*	docs: actualiza instrucciones de instalación en el readme
+* feat(back): add user registration endpoint
+* fix(front): fix main login button color
+* chore(back): remove obsolete commented-out code
+* config(infra): adjust exposed ports in docker-compose
+* docs: update installation instructions in readme
 ```
-**Ejemplo 2: Commit detallado (con cuerpo opcional)**
-```text
-feat(back): agregar proceso de autenticación de usuarios
 
-	- Implementar controlador de login
-	- Crear validaciones de token JWT
-	- Agregar registro de auditoría de accesos
+**Example 2: Detailed commit (with optional body)**
+
+```text
+feat(back): add user authentication flow
+
+	- Implement login controller
+	- Create JWT token validations
+	- Add access audit logging
 ```
