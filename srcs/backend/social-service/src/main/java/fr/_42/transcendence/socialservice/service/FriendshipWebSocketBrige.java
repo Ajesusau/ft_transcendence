@@ -23,7 +23,7 @@ public class FriendshipWebSocketBrige
 		try {
 			String json = objectMapper.writeValueAsString(event);
 			redis.convertAndSend("friendships", json);
-		} catch (JsonProcessingException e) {
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
 	}

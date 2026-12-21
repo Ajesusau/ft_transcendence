@@ -11,6 +11,6 @@ export type FriendId = {
 
 export type FriendshipEvent = {
 	type:			'REQUESTED' | 'CANCELLED' | 'ACCEPTED' | 'REJECTED' | 'REMOVED';
-	requesertId:		number;
+	requestertId:		number;
 	addresseeId:	number;
 }
