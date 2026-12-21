@@ -6,6 +6,7 @@ import fr._42.transcendence.socialservice.dto.ChatMessageResponse;
 import fr._42.transcendence.socialservice.dto.FriendResponse;
 import fr._42.transcendence.socialservice.entity.ChatMessage;
 import fr._42.transcendence.socialservice.exception.InvalidData;
+import fr._42.transcendence.socialservice.exception.NotFriendsException;
 import fr._42.transcendence.socialservice.repository.ChatMessagesRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -32,7 +33,7 @@ public class ChatMessageService {
 
     public List<ChatMessageResponse> getChatMessages(Long userId, Long otherId) {
         if (!friendshipService.areFriends(userId, otherId)) {
-            throw new InvalidData("Solo puedes chatear con tus amigos");
+            throw new NotFriendsException("Solo puedes chatear con tus amigos");
         }
         return chatMessagesRepository
                 .findBySenderIdAndRecipientIdOrSenderIdAndRecipientIdOrderByCreatedAtAsc(
@@ -48,7 +49,7 @@ public class ChatMessageService {
             throw new InvalidData("No puedes enviarte mensajes a ti mismo");
         }
         if (!friendshipService.areFriends(userId, request.recipientId())) {
-            throw new InvalidData("Solo puedes chatear con tus amigos");
+            throw new NotFriendsException("Solo puedes chatear con tus amigos");
         }
         ChatMessage message = new ChatMessage();
         message.setSenderId(userId);
