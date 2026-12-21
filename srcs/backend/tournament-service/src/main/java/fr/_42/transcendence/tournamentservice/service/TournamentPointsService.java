@@ -79,12 +79,12 @@ public class TournamentPointsService {
                 TournamentDrawService.DrawOutcome outcome = transactionTemplate.execute(
                         status -> drawAndInitialize(tournamentId, now, new Random()));
                 if (outcome == TournamentDrawService.DrawOutcome.GENERATED) {
-                    log.info("Sorteo generado para el torneo {}", tournamentId);
+                    log.info("Draw generated for tournament {}", tournamentId);
                 }
             } catch (DataIntegrityViolationException e) {
-                log.info("El torneo {} ya fue sorteado por otra instancia", tournamentId);
+                log.info("Tournament {} was already drawn by another instance", tournamentId);
             } catch (RuntimeException e) {
-                log.error("Error al sortear el torneo {}", tournamentId, e);
+                log.error("Error drawing tournament {}", tournamentId, e);
             }
         }
     }

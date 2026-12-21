@@ -190,7 +190,7 @@ public class TournamentReadService {
     }
 
     private ParticipantResponse toParticipantResponse(InscriptionUsers participant) {
-        return new ParticipantResponse(String.valueOf(participant.getUserId()), "Participante");
+        return new ParticipantResponse(String.valueOf(participant.getUserId()), "Participant");
     }
 
     private BracketMatchResponse toBracketMatchResponse(
@@ -220,6 +220,6 @@ public class TournamentReadService {
     }
 
     private static InscriptionNotFoundException tournamentNotFound(long tournamentId) {
-        return new InscriptionNotFoundException("No existe el torneo con id " + tournamentId);
+        return new InscriptionNotFoundException("Tournament not found with id " + tournamentId);
     }
 }

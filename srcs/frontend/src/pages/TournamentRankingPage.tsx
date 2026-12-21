@@ -3,6 +3,8 @@ import Header from '../components/Header'; // componente header
 import Footer from '../components/Footer'; // componente pie de pagina
 import { useAuth } from '../hooks/useAuth'; // para el token
 import { useNavigate, useParams } from 'react-router-dom'; // para navegar y leer parámetros de la URL
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import type {
     ApiBracket,
     ApiDetails,
@@ -18,6 +20,18 @@ import type {
 } from '../types/tournamentRanking';
 
 const REFRESH_INTERVAL_MS = 30000; // refresca la pagina cada 30s
+
+const tr = (key: string, options?: Record<string, unknown>): string =>
+    i18n.t(`tournamentRanking.${key}`, options);
+
+const formatDate = (iso: string): string =>
+    new Date(iso).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' });
+
+class TranslatedError extends Error {}
+
+// Los errores del navegador (red, JSON inválido) vienen en inglés: se sustituyen por el texto traducido.
+const errorText = (error: unknown, fallbackKey: string): string =>
+    error instanceof TranslatedError ? error.message : tr(fallbackKey);
 
 async function authenticatedFetch(
     input: RequestInfo | URL,
@@ -44,11 +58,10 @@ async function closeRound(
         method: 'POST',
     }, token, logout);
     if (!response.ok) {
-        const body = await response.json().catch(() => null) as { message?: unknown } | null;
-        throw new Error(
-            typeof body?.message === 'string'
-                ? body.message
-                : `No se pudo cerrar la fase (HTTP ${response.status}).`,
+        throw new TranslatedError(
+            response.status === 409
+                ? tr('errors.closeRoundConflict')
+                : tr('errors.closeRoundHttp', { status: response.status }),
         );
     }
     return response.json() as Promise<CloseRoundOutcome>;
@@ -66,10 +79,14 @@ async function joinTournament(
             headers: { 'Content-Type': 'application/json' },
         }, token, logout);
         if (response.ok) return { ok: true };
-        const body = await response.json().catch(() => null);
-        return { ok: false, message: body?.message ?? 'No se pudo completar la inscripción.' };
+        const errorKey = response.status === 409
+            ? 'errors.joinConflict'
+            : response.status === 400
+                ? 'errors.joinClosed'
+                : 'errors.joinFailed';
+        return { ok: false, message: tr(errorKey) };
     } catch {
-        return { ok: false, message: 'Error de conexión.' };
+        return { ok: false, message: tr('errors.connection') };
     }
 }
 
@@ -116,25 +133,13 @@ async function savePoints(
             body: JSON.stringify({ round, points: changes }),
         }, token, logout);
     } catch {
-        return Object.fromEntries(changes.map((c) => [c.participantId, 'Error de conexión.']));
+        return Object.fromEntries(changes.map((c) => [c.participantId, tr('errors.connection')]));
     }
     if (response.ok) return null;
 
-    let serverErrors: Record<string, string> | null = null;
-    try {
-        const body = (await response.json()) as { errors?: Record<string, string> };
-        if (body.errors && typeof body.errors === 'object') serverErrors = body.errors;
-    } catch {
-        // el cuerpo no es JSON
-    }
-    const fallback = response.status === 401 ? 'No autorizado.' : `Error ${response.status}.`;
-        return Object.fromEntries(
-            changes.map((change) => [
-                change.participantId,
-                serverErrors?.[change.participantId] ?? serverErrors?.general ?? fallback,
-            ]),
-        );
-    }
+    const message = response.status === 401 ? tr('errors.unauthorized') : tr('errors.savePointsFailed');
+    return Object.fromEntries(changes.map((c) => [c.participantId, message]));
+}
 
 // Puesto según la ronda en la que cae: final 1/2, semifinal 3, cuartos 5, octavos 9...
 function getEliminationRanks(rounds: TournamentRound[]): Map<string, number> {
@@ -361,12 +366,12 @@ function TournamentBracket({ tournament, usernames }: { tournament: TournamentVi
                 }}
             >
                 <span className={`overflow-hidden text-ellipsis whitespace-nowrap px-1 py-[0.2rem] ${slotClass(match.participant1Id)}`}>
-                    {match.participant1Id ? (usernames[Number(match.participant1Id)] ?? match.participant1Id) : 'Por definir'}
+                    {match.participant1Id ? (usernames[Number(match.participant1Id)] ?? match.participant1Id) : tr('tbd')}
                 </span>
                 <span className={`overflow-hidden text-ellipsis whitespace-nowrap border-t px-1 py-[0.2rem] ${
                     played && !isFinal ? 'border-gray-400' : 'border-black'
                 } ${slotClass(match.participant2Id)}`}>
-                    {match.participant2Id ? (usernames[Number(match.participant2Id)] ?? match.participant2Id) : 'Por definir'}
+                    {match.participant2Id ? (usernames[Number(match.participant2Id)] ?? match.participant2Id) : tr('tbd')}
                 </span>
             </div>
         );
@@ -431,8 +436,7 @@ const updateTournamentConfig = async (
             body: JSON.stringify(data),
         }, token, logout);
         if (!res.ok) {
-            const body = await res.json().catch(() => null);
-            throw new Error(body?.message ?? 'No se pudo actualizar el torneo.');
+            throw new TranslatedError(tr('errors.updateFailed'));
         }
     };
 
@@ -441,11 +445,12 @@ const deleteTournamentById = async (id: number, token: string | null, logout: ()
         method: 'DELETE',
     }, token, logout);
     if (!res.ok) {
-        throw new Error('No se pudo borrar el torneo.');
+        throw new TranslatedError(tr('errors.deleteFailed'));
     }
 };
 
 export default function TournamentRankingPage() {
+    useTranslation(); // re-renderiza al cambiar de idioma
     const { id } = useParams();
     const { token, isAdmin, logout } = useAuth();
     const navigate = useNavigate();    
@@ -477,11 +482,11 @@ export default function TournamentRankingPage() {
     const loadedUsernameIds = useRef(new Set<number>());
     const loadingUsernameIds = useRef(new Set<number>());
 
-    const checkInscrito = useCallback(async (currentTournamentId: number): Promise<boolean> => {
+    const checkEnrolled = useCallback(async (currentTournamentId: number): Promise<boolean> => {
         if (!token) return false;
         const response = await authenticatedFetch('/tournament/inscription/get-mine', {}, token, logout);
         if (!response.ok) {
-            throw new Error(`No se pudo comprobar la inscripción (HTTP ${response.status}).`);
+            throw new TranslatedError(tr('errors.checkInscriptionHttp', { status: response.status }));
         }
         const mine: { id: number }[] = await response.json();
         return mine.some((entry) => Number(entry.id) === currentTournamentId);
@@ -500,7 +505,7 @@ export default function TournamentRankingPage() {
                     if (cancelled) return;
                     loaded = true;
                     setTournament(data);
-                    checkInscrito(tournamentId)
+                    checkEnrolled(tournamentId)
                         .then((isEnrolled) => {
                             if (cancelled) return;
                             setInscrit(isEnrolled);
@@ -508,9 +513,7 @@ export default function TournamentRankingPage() {
                         })
                         .catch((error: unknown) => {
                             if (cancelled) return;
-                            setInscriptionError(error instanceof Error
-                                ? error.message
-                                : 'No se pudo comprobar la inscripción.');
+                            setInscriptionError(errorText(error, 'errors.checkInscriptionFailed'));
                         });
                     setErrorMessage(null);
                 })
@@ -519,9 +522,9 @@ export default function TournamentRankingPage() {
                     if (error instanceof TournamentNotFoundError) {
                         loaded = false;
                         setTournament(null);
-                        setErrorMessage('No se encontró el torneo.');
+                        setErrorMessage(tr('notFound'));
                     } else if (!loaded) {
-                        setErrorMessage('No se pudo cargar el torneo. Inténtalo de nuevo más tarde.');
+                        setErrorMessage(tr('errors.loadFailed'));
                     }
                 })
                 .finally(() => {
@@ -537,9 +540,9 @@ export default function TournamentRankingPage() {
             cancelled = true;
             window.clearInterval(timer);
         };
-    }, [tournamentId, isValidId, token, logout, reloadTick, checkInscrito]);
+    }, [tournamentId, isValidId, token, logout, reloadTick, checkEnrolled]);
 
-    const visibleError = isValidId ? errorMessage : 'El identificador del torneo no es válido.';
+    const visibleError = isValidId ? errorMessage : tr('invalidId');
 
     const activeParticipantIds = tournament && tournament.openRound !== null
         ? getActiveRoundParticipantIds(tournament, tournament.openRound)
@@ -574,7 +577,7 @@ export default function TournamentRankingPage() {
                 logout,
             );
             if (!res.ok) {
-                throw new Error(`No se pudieron cargar los datos del torneo (HTTP ${res.status}).`);
+                throw new TranslatedError(tr('errors.loadConfigHttp', { status: res.status }));
             }
             const data = await res.json();
             setEditForm({
@@ -586,15 +589,13 @@ export default function TournamentRankingPage() {
             });
             setEditingTournament(true);
         } catch (error) {
-            alert(error instanceof Error
-                ? error.message
-                : 'No se pudieron cargar los datos del torneo.');
+            alert(errorText(error, 'errors.loadConfigFailed'));
         }
     };
 
     const handleSaveEdition = async () => {
         if (!editForm.name.trim() || !editForm.location.trim() || !editForm.inscriptionEventTime || !editForm.initEventTime) {
-            alert('Rellena nombre, ubicación y fechas.');
+            alert(tr('errors.fillRequired'));
             return;
         }
         try {
@@ -613,17 +614,17 @@ export default function TournamentRankingPage() {
             setEditingTournament(false);
             setReloadTick((t) => t + 1);
         } catch (error) {
-            alert(error instanceof Error ? error.message : 'No se pudo actualizar el torneo.');
+            alert(errorText(error, 'errors.updateFailed'));
         }
     };
 
-    const handleBorrar = async () => {
-        if (!window.confirm('¿Seguro que quieres borrar este torneo? Esta acción no se puede deshacer.')) return;
+    const handleDelete = async () => {
+        if (!window.confirm(tr('errors.confirmDelete'))) return;
         try {
             await deleteTournamentById(tournamentId, token, logout);
             navigate('/tournaments');
         } catch (error) {
-            alert(error instanceof Error ? error.message : 'No se pudo borrar el torneo.');
+            alert(errorText(error, 'errors.deleteFailed'));
         }
     };
 
@@ -653,7 +654,7 @@ export default function TournamentRankingPage() {
             if (raw === undefined || !playing.has(entry.id))  continue;
             const value = Number(raw);
             if (raw.trim() === '' || !Number.isInteger(value) || value < 0) {
-                invalid[entry.id] = 'Introduce un número entero mayor o igual que 0.';
+                invalid[entry.id] = tr('errors.invalidPoints');
             } else if (entry.pointsRound !== tournament.openRound || value !== entry.points) {
                 const totalPoints = entry.pointsRound === editingRound ? value : entry.points + value;
                 changes.push({ participantId: entry.id, points: totalPoints });
@@ -691,34 +692,30 @@ export default function TournamentRankingPage() {
         try {
             const result = await closeRound(tournamentId, tournament.openRound, token, logout);
             setReloadTick((tick: number) => tick + 1);
-            const feedback = [`Partidos cerrados: ${result.resolved.length}.`];
+            const feedback = [tr('errors.closedMatches', { count: result.resolved.length })];
             const pendingCounts = new Map<string, number>();
             Object.values(result.pending).forEach((status) => {
-                pendingCounts.set(status, (pendingCounts.get(status) ?? 0) + 1);
-            });
-            pendingCounts.forEach((count, status) => {
                 const message = status === 'TIE'
-                    ? 'Empate: ajusta los puntos para resolver el partido.'
+                    ? tr('errors.tie')
                     : status === 'POINTS_PENDING'
-                        ? 'Faltan puntos por introducir en uno o ambos participantes.'
-                        : `Partidos pendientes: ${status}.`;
-                feedback.push(`${count}: ${message}`);
+                        ? tr('errors.pointsPending')
+                        : tr('errors.pendingMatches');
+                pendingCounts.set(message, (pendingCounts.get(message) ?? 0) + 1);
             });
+            pendingCounts.forEach((count, message) => feedback.push(`${count}: ${message}`));
             window.alert(feedback.join('\n'));
         } catch (error) {
-            const message = error instanceof TypeError
-                ? 'Error de conexión al cerrar la fase.'
-                : error instanceof Error
-                    ? error.message
-                    : 'No se pudo cerrar la fase.';
-            window.alert(message);
+            window.alert(errorText(
+                error,
+                error instanceof TypeError ? 'errors.closeConnection' : 'errors.closeFailed',
+            ));
         } finally {
             setClosing(false);
         }
     };
 
     // llama a joinTournament para inscribirse en el torneo, y actualiza el estado si salio bien.
-const handleInscrit = async () => {
+const handleEnroll = async () => {
     if (!tournament || inscrit) 
         return;
     setLoadingInscrit(true);
@@ -770,12 +767,12 @@ useEffect(() => {
                 body: JSON.stringify(idsToLoad),
             }, token, logout);
             if (!response.ok) {
-                throw new Error(`No se pudieron cargar los nombres de los participantes (HTTP ${response.status}).`);
+                throw new TranslatedError(tr('errors.usernamesHttp', { status: response.status }));
             }
 
             const users: unknown = await response.json();
             if (!Array.isArray(users)) {
-                throw new Error('La respuesta de nombres de usuario no es válida.');
+                throw new TranslatedError(tr('errors.usernamesInvalid'));
             }
 
             const namesById: Record<number, string> = {};
@@ -792,13 +789,11 @@ useEffect(() => {
             Object.keys(namesById).forEach((userId) => loadedUsernameIds.current.add(Number(userId)));
             setUsernames((previous) => ({ ...previous, ...namesById }));
             if (idsToLoad.some((userId) => !namesById[userId])) {
-                setUsernamesError('No se encontraron nombres para algunos participantes.');
+                setUsernamesError(tr('errors.usernamesMissing'));
             }
         } catch (error) {
             if (!cancelled) {
-                setUsernamesError(error instanceof Error
-                    ? error.message
-                    : 'No se pudieron cargar los nombres de los participantes.');
+                setUsernamesError(errorText(error, 'errors.usernamesFailed'));
             }
         } finally {
             idsToLoad.forEach((userId) => loadingIds.delete(userId));
@@ -824,15 +819,15 @@ useEffect(() => {
             <main className="w-full flex-1 p-2 min-[761px]:p-4">
                 <div className="flex min-h-full w-full max-w-[1440px] flex-col mx-auto border-[#0059E4] border-4 rounded-lg bg-[#AFCEFA]">
                     {isValidId && isLoading ? (
-                        <p className="m-auto p-8 text-center text-[#0059E4]" role="status">Cargando torneo...</p>
+                        <p className="m-auto p-8 text-center text-[#0059E4]" role="status">{tr('loading')}</p>
                     ) : visibleError || !tournament ? (
                         <p className="m-auto p-8 text-center text-red-500" role="alert">
-                            {visibleError ?? 'No se encontró el torneo.'}
+                            {visibleError ?? tr('notFound')}
                         </p>
                     ) : (
                         <>
                             <section className="grid flex-1 grid-cols-1 border-b-4 border-[#0059E4] min-[761px]:[grid-template-columns:minmax(260px,0.8fr)_minmax(0,1.2fr)]">
-                                <div className="tournament-details relative flex min-w-0 flex-col gap-[0.8rem] border-b-2 border-[#0059E4] p-4 min-[761px]:border-b-0 min-[761px]:border-r-2 min-[761px]:p-6">
+                                <div className="tournament-details relative flex min-w-0 flex-col gap-[0.8rem] border-b-2 border-[#0059E4] p-4 min-[761px]:border-b-0 min-[761px]:border-e-2 min-[761px]:p-6">
                                     {!editingTournament ? (
                                         <h1 className="mb-2 break-words font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">{tournament.name}</h1>
                                     ) : (
@@ -841,24 +836,26 @@ useEffect(() => {
                                             value={editForm.name}
                                             onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                                             className="w-full border border-black rounded bg-white p-2 text-black"
-                                            placeholder="Nombre"
+                                            dir={editForm.name ? 'auto' : i18n.dir()}
+                                            placeholder={tr('namePlaceholder')}
                                         />
                                     )}
 
                                     {!editingTournament ? (
-                                        <p className="m-0 leading-[1.5]"><strong>Descripción:</strong> {tournament.description}</p>
+                                        <p className="m-0 leading-[1.5]"><strong>{tr('description')}:</strong> {tournament.description}</p>
                                     ) : (
                                         <textarea
                                             value={editForm.description}
                                             maxLength={250}
                                             onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                                            className="w-full border border-black rounded bg-white p-2 text-black"
-                                            placeholder="Descripción"
+                                            className=" w-full border border-black rounded bg-white p-2 text-black"
+                                            dir={editForm.description ? 'auto' : i18n.dir()}
+                                            placeholder={tr('descriptionPlaceholder')}
                                         />
                                     )}
 
                                     {!editingTournament ? (
-                                        <p className="m-0 leading-[1.5]"><strong>Ubicación:</strong> {tournament.location}</p>
+                                        <p className="m-0 leading-[1.5]"><strong>{tr('location')}:</strong> {tournament.location}</p>
                                     ) : (
                                         <input
                                             type="text"
@@ -866,14 +863,15 @@ useEffect(() => {
                                             maxLength={100}
                                             onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
                                             className="w-full border border-black rounded bg-white p-2 text-black"
-                                            placeholder="Ubicación"
+                                            dir={editForm.location ? 'auto' : i18n.dir()}
+                                            placeholder={tr('locationPlaceholder')}
                                         />
                                     )}
 
                                     <p className="m-0 leading-[1.5]">
-                                        <strong>Fecha Torneo:</strong>{' '}
+                                        <strong>{tr('tournamentDate')}:</strong>{' '}
                                         {!editingTournament ? (
-                                            new Date(tournament.initTime).toLocaleDateString('es-ES')
+                                            formatDate(tournament.initTime)
                                         ) : (
                                             <input
                                                 type="datetime-local"
@@ -885,14 +883,14 @@ useEffect(() => {
                                     </p>
                                         
                                     <p className="m-0 leading-[1.5]">
-                                        <strong>Inicio de inscripción:</strong>{' '}
-                                        {new Date(tournament.creationTime).toLocaleDateString('es-ES')}
+                                        <strong>{tr('inscriptionStart')}:</strong>{' '}
+                                        {formatDate(tournament.creationTime)}
                                     </p>
 
                                     <p className="m-0 leading-[1.5]">
-                                        <strong>Fin de inscripción:</strong>{' '}
+                                        <strong>{tr('inscriptionEnd')}:</strong>{' '}
                                         {!editingTournament ? (
-                                            new Date(tournament.inscriptionFinalTime).toLocaleDateString('es-ES')
+                                            formatDate(tournament.inscriptionFinalTime)
                                         ) : (
                                             <input
                                                 type="datetime-local"
@@ -904,13 +902,13 @@ useEffect(() => {
                                     </p>
 
                                     <div className="participant-count mt-2 flex w-fit min-w-36 flex-col gap-[0.35rem] border border-black rounded bg-white px-4 py-[0.7rem]">
-                                        <span>Participants</span>
+                                        <span>{tr('participants')}</span>
                                         <strong className="text-[1.25rem]">{tournament.enrolled.length} / {tournament.capacity}</strong>
                                     </div>
                                         
                                     {tournament.cancelled && (
                                         <p className="m-0 p-8 text-center leading-[1.5] text-red-500">
-                                            Torneo cancelado: no se completó el cupo de participantes.
+                                            {tr('cancelled')}
                                         </p>
                                     )}
 
@@ -921,12 +919,12 @@ useEffect(() => {
                                         <div className="flex gap-2">
                                             {!inscrit && (
                                                 <button
-                                                    onClick={handleInscrit}
+                                                    onClick={handleEnroll}
                                                     type="button"
                                                     className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 [&:hover:not(:disabled)]:bg-lime-600 [&:hover:not(:disabled)]:text-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
                                                     disabled={loadingInscrit || !tournament.registrationOpen || tournament.status === 'FULL' || tournament.cancelled || tournament.enrolled.length >= tournament.capacity}
                                                 >
-                                                    Inscribirse
+                                                    {tr('join')}
                                                 </button>
                                             )} 
                                             {inscrit && (
@@ -936,19 +934,19 @@ useEffect(() => {
                                                     className="cursor-pointer rounded-sm bg-red-600 p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-40"
                                                     disabled={loadingInscrit || (!tournament.registrationOpen && tournament.status !== 'FULL') || tournament.cancelled}
                                                 >
-                                                    Desuscribirse
+                                                    {tr('leave')}
                                                 </button>
                                             )}
                                         </div>
 
                                         {isAdmin && (
-                                        <div className="flex gap-2">
+                                        <div className="flex flex-wrap gap-2">
                                             <button
                                                 type="button"
-                                                onClick={handleBorrar}
+                                                onClick={handleDelete}
                                                 className="cursor-pointer rounded-sm bg-red-600 p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-red-800"
                                             >
-                                                Borrar
+                                                {tr('delete')}
                                             </button>
                                             {editingTournament ? (
                                                 <>
@@ -957,14 +955,14 @@ useEffect(() => {
                                                         onClick={handleSaveEdition}
                                                         className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-lime-600 hover:text-neutral-800"
                                                     >
-                                                        Guardar
+                                                        {tr('save')}
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={() => setEditingTournament(false)}
                                                         className="cursor-pointer rounded-sm bg-neutral-600 p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-neutral-500"
                                                     >
-                                                        Cancelar
+                                                        {tr('cancel')}
                                                     </button>
                                                 </>
                                             ) : (
@@ -973,7 +971,7 @@ useEffect(() => {
                                                     onClick={loadTournamentConfig}
                                                     className="cursor-pointer rounded-sm bg-[#0059E4] p-2 text-sm md:text-lg font-semibold text-gray-200 hover:bg-lime-600 hover:text-neutral-800"
                                                 >
-                                                    Editar
+                                                    {tr('edit')}
                                                 </button>
                                             )}
                                         </div>
@@ -981,9 +979,9 @@ useEffect(() => {
                                     </div>
                                 </div>
 
-                                <section className="tournament-bracket-panel flex min-w-0 flex-col p-4 min-[761px]:p-5" aria-label="Cuadro de eliminatorias">
+                                <section className="tournament-bracket-panel flex min-w-0 flex-col p-4 min-[761px]:p-5" aria-label={tr('bracketTitle')}>
                                     <h2 className="mb-3 font-bold text-[#0059E4] [font-size:1rem]">
-                                        Cuadro de eliminatorias
+                                        {tr('bracketTitle')}
                                     </h2>
                                     {usernamesError && (
                                         <p className="mb-3 text-sm text-red-700" role="alert">
@@ -997,7 +995,7 @@ useEffect(() => {
                             <section className="ranking-panel m-3 border border-black rounded bg-white p-3 min-[761px]:m-4 min-[761px]:p-4">
                                 <div className="ranking-header mb-3 flex items-center justify-between gap-4">
                                     <h2 className="m-0 font-bold text-[#0059E4] [font-size:1rem]">
-                                        Ranking
+                                        {tr('ranking')}
                                     </h2>
                                     {isAdmin && canEdit && (
                                         <button
@@ -1006,13 +1004,13 @@ useEffect(() => {
                                             disabled={saving}
                                             onClick={editing ? handleSave : startEditing}
                                         >
-                                            {saving ? 'Guardando…' : editing ? 'Guardar puntos' : 'Editar puntos'}
+                                            {saving ? tr('saving') : editing ? tr('savePoints') : tr('editPoints')}
                                         </button>
                                     )}
                                 </div>
                                 
                                 <div className="w-full overflow-x-auto">
-                                    <table className="w-full border-collapse text-left">
+                                    <table className="w-full border-collapse text-start">
                                         <tbody>
                                             {rankingRows.map((entry) => (
                                                 <tr key={entry.id}>
@@ -1028,7 +1026,7 @@ useEffect(() => {
                                                                     min="0"
                                                                     className="w-24 border border-black rounded bg-white px-[0.4rem] py-1 text-black [font:inherit]"
                                                                     value={drafts[entry.id] ?? (entry.pointsRound === tournament.openRound ? String(entry.points) : '')}
-                                                                    placeholder="Puntos"
+                                                                    placeholder={tr('points')}
                                                                     disabled={saving}
                                                                     onChange={(event) =>
                                                                         setDrafts((prev) => ({
@@ -1044,7 +1042,7 @@ useEffect(() => {
                                                                 )}
                                                             </>
                                                         ) : (
-                                                            entry.pointsEntered ? entry.points : 'Puntos'
+                                                            entry.pointsEntered ? entry.points : tr('points')
                                                         )}
                                                     </td>
                                                 </tr>
@@ -1060,7 +1058,7 @@ useEffect(() => {
                                             disabled={closing}
                                             onClick={handleCloseRound}
                                         >
-                                            {closing ? 'Cerrando…' : `Cerrar fase (ronda ${tournament.openRound})`}
+                                            {closing ? tr('closing') : tr('closeRound', { round: tournament.openRound })}
                                         </button>
                                     </div>
                                 )}

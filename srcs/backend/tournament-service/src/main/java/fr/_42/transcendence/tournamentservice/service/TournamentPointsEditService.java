@@ -58,10 +58,10 @@ public class TournamentPointsEditService {
                 .map(TournamentStateService.TournamentStateView::status)
                 .orElse(null);
         if (status != TournamentStateService.TournamentStatus.STARTED) {
-            return invalid(Map.of("general", "El torneo no está en curso"));
+            return invalid(Map.of("general", "The tournament is not in progress"));
         }
         if (entries.isEmpty()) {
-            return invalid(Map.of("general", "No hay puntos que actualizar"));
+            return invalid(Map.of("general", "There are no points to update"));
         }
 
         List<Match> matches = matchRepository
@@ -78,7 +78,7 @@ public class TournamentPointsEditService {
                 .collect(Collectors.toSet());
 
         if (round == null || openRound.isEmpty() || round != openRound.getAsInt()) {
-            return invalid(Map.of("general", "La fase ya no está abierta"));
+            return invalid(Map.of("general", "The round is no longer open"));
         }
 
         Set<Long> members = inscriptionUsersRepository.findByTournamentId(tournamentId).stream()
@@ -91,21 +91,21 @@ public class TournamentPointsEditService {
         Map<Long, Integer> newPoints = new LinkedHashMap<>();
         for (PointEntry entry : entries) {
             if (entry == null || entry.participantId() == null || entry.participantId().isBlank()) {
-                errors.put("general", "Cada entrada debe indicar un participante");
+                errors.put("general", "Each entry must specify a participant");
                 continue;
             }
             String key = entry.participantId();
             Long participantId = parseUserId(key);
             if (participantId == null || !members.contains(participantId)) {
-                errors.put(key, "El participante no pertenece al torneo");
+                errors.put(key, "The participant does not belong to the tournament");
             } else if (!playingInOpenRound.contains(participantId)) {
-                errors.put(key, "El participante no tiene un partido pendiente en la fase abierta");
+                errors.put(key, "The participant has no pending match in the open round");
             } else if (!positions.containsKey(participantId)) {
-                errors.put(key, "El participante aún no tiene posición en el torneo");
+                errors.put(key, "The participant does not have a position in the tournament yet");
             } else if (entry.points() == null || entry.points() < 0) {
-                errors.put(key, "Los puntos deben ser un entero mayor o igual que 0");
+                errors.put(key, "Points must be an integer greater than or equal to 0");
             } else if (newPoints.putIfAbsent(participantId, entry.points()) != null) {
-                errors.put(key, "Participante repetido en la petición");
+                errors.put(key, "Duplicate participant in the request");
             }
         }
         if (!errors.isEmpty()) {
