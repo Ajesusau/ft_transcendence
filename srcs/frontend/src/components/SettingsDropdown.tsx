@@ -68,7 +68,8 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     username: data.username,
                     email: data.email,
                     avatarUrl,
-                    twoFactor: data.twoFactor
+                    twoFactor: data.twoFactor,
+                    role: data.role
                 });
             }
             catch (error) {
@@ -80,7 +81,6 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
         return () => controller.abort();
     }, [isOpen, token, convertImage]);
 
-    // Close menu clicking outside the box
     useEffect(() => {
         if (!isOpen) return;
         function handleClickOutside(event: PointerEvent) {
@@ -149,6 +149,12 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     alt=''
                     className="m-2 w-15 h-15 rounded-full object-cover"
                 />
+
+                {user?.role === "ADMIN" && (
+                    <div className="m-2 px-2 py-1 rounded border border-black bg-lime-600 text-black text-xs font-bold">
+                        ADMIN
+                    </div>
+                )}
 
                 <h1 dir="auto" className="text-m font-semibold">
                     {user?.username}

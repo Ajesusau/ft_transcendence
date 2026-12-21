@@ -138,13 +138,19 @@
   },
   "manage": {
     "title": "Users Management",
+    "noUsers": "Any user registered",
     "edit": "Edit or Delete User",
     "settings": {
       "title": "Manage User Settings",
       "profile": "Update User Profile",
+      "profileDescription": "Change user profile data.",
       "update": "Update",
       "deleteAvatar": "Remove User Avatar",
       "deleteAvatarDescription": "When a user's avatar photo is removed, a default one will be assigned.",
+      "changeRole": "Change Role",
+      "changeRoleDescription": "Give or remove admin user permissions.",
+      "addAdmin": "Add Admin",
+      "removeAdmin": "Remove Admin",
       "twoFA": "Disable two-factor user authentication.",
       "deleteTitle": "Delete Account",
       "deleteDescription": "Once you delete this account, all of his information will be lost."
