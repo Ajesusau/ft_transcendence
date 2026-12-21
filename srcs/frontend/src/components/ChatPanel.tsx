@@ -79,7 +79,7 @@ function ChatPanel() {
                     },
                     body: JSON.stringify(conversations.map(c => c.otherUserId)),
                 });
-                if (!friendProfile.ok) throw new Error('Error loading profiles');
+                if (!friendProfile.ok) throw new Error(t('chat.errors.loadProfiles', 'Error al cargar perfiles'));
                 const profiles: UserProfile[] = await friendProfile.json();
                 const profilesById = new Map(profiles.map(profile => [profile.id, profile]));
 
@@ -139,31 +139,39 @@ function ChatPanel() {
                 </p>
             )}
 
-            <ul className="w-full px-3 pb-3 space-y-2 overflow-y-auto max-h-[50vh]">
-                {friends.map(friend => (
-                    <li
-                        key={friend.userId}
-                        onClick={() => navigate(`/chat/${encodeURIComponent(friend.username)}`)}
-                        className="flex items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-2 cursor-pointer hover:bg-white/40"
-                    >
-                        <img
-                            src={friend.avatarUrl}
-                            alt=""
-                            className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
-                        />
-                        <div className="min-w-0 flex-1 flex flex-col">
-                            <p className="truncate font-bold text-[#0059E4] text-sm">{friend.name}</p>
-                            <p className="truncate text-xs text-slate-700">@{friend.username}</p>
-                            <div className="mt-1 flex items-end justify-between gap-2">
-                                <p className="truncate text-xs text-slate-600">{friend.lastMessage}</p>
-                                <span className="shrink-0 text-[10px] text-slate-500">
-                                    {formatMessageDate(friend.lastMessageAt)}
-                                </span>
-                            </div>
-                        </div>
-                    </li>
-                ))}
-            </ul>
+            {!isLoading && !errorMessage && (
+                friends.length === 0 ? (
+                    <p className="m-2 text-sm text-[#0059E4] text-center">
+                        {t('chat.noConversations', 'No tienes conversaciones')}
+                    </p>
+                ) : (
+                    <ul className="w-full px-3 pb-3 space-y-2 overflow-y-auto max-h-[50vh]">
+                        {friends.map(friend => (
+                            <li
+                                key={friend.userId}
+                                onClick={() => navigate(`/chat/${encodeURIComponent(friend.username)}`)}
+                                className="flex items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-2 cursor-pointer hover:bg-white/40"
+                            >
+                                <img
+                                    src={friend.avatarUrl}
+                                    alt=""
+                                    className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
+                                />
+                                <div className="min-w-0 flex-1 flex flex-col">
+                                    <p className="truncate font-bold text-[#0059E4] text-sm">{friend.name}</p>
+                                    <p className="truncate text-xs text-slate-700">@{friend.username}</p>
+                                    <div className="mt-1 flex items-end justify-between gap-2">
+                                        <p className="truncate text-xs text-slate-600">{friend.lastMessage}</p>
+                                        <span className="shrink-0 text-[10px] text-slate-500">
+                                            {formatMessageDate(friend.lastMessageAt)}
+                                        </span>
+                                    </div>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                )
+            )}
         </div>
     );
 }

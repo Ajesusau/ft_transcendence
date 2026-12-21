@@ -71,7 +71,7 @@ function ChatPage() {
                     throw new Error('Unauthorized');
                 }
                 if (!username) {
-                    throw new Error('Usuario no especificado');
+                    throw new Error(t('chat.errors.missingUser', 'Usuario no especificado'));
                 }
 
                 const [meResponse, searchResponse] = await Promise.all([
@@ -98,7 +98,7 @@ function ChatPage() {
                     profiles.find(profile => profile.username.toLowerCase() === username.toLowerCase());
 
                 if (!otherUser) {
-                    throw new Error('Usuario no encontrado');
+                    throw new Error(t('chat.errors.userNotFound', 'Usuario no encontrado'));
                 }
 
                 const avatarPromise = otherUser.avatarUrl
@@ -245,37 +245,43 @@ function ChatPage() {
                             )}
 
                             {!isLoading && !errorMessage && (
-                                <ul
-                                    ref={messagesListRef}
-                                    className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pr-1"
-                                >
-                                    {messages.map(msg => (
-                                        <li
-                                            key={msg.id}
-                                            className={`w-fit max-w-[75%] rounded-lg border-2 p-2 ${
-                                                msg.isOwn
-                                                    ? 'self-end border-[#0059E4] bg-white/80'
-                                                    : 'self-start border-lime-600 bg-lime-100/80'
-                                            }`}
-                                        >
-                                            <div className="min-w-0 flex flex-col">
-                                                <p className={`truncate font-bold text-sm ${
-                                                    msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
-                                                }`}>
-                                                    @{msg.username}
-                                                </p>
-                                                <div className="mt-1 flex items-end justify-between gap-3">
-                                                    <p className="text-xs text-slate-700 break-words">
-                                                        {msg.content}
+                                messages.length === 0 ? (
+                                    <p className="m-2 flex-1 flex items-center justify-center text-sm text-[#0059E4] text-center">
+                                        {t('chat.noMessages', 'No hay mensajes todavía')}
+                                    </p>
+                                ) : (
+                                    <ul
+                                        ref={messagesListRef}
+                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pr-1"
+                                    >
+                                        {messages.map(msg => (
+                                            <li
+                                                key={msg.id}
+                                                className={`w-fit max-w-[75%] rounded-lg border-2 p-2 ${
+                                                    msg.isOwn
+                                                        ? 'self-end border-[#0059E4] bg-white/80'
+                                                        : 'self-start border-lime-600 bg-lime-100/80'
+                                                }`}
+                                            >
+                                                <div className="min-w-0 flex flex-col">
+                                                    <p className={`truncate font-bold text-sm ${
+                                                        msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
+                                                    }`}>
+                                                        @{msg.username}
                                                     </p>
-                                                    <span className="shrink-0 text-[10px] text-slate-500">
-                                                        {formatMessageTime(msg.createdAt)}
-                                                    </span>
+                                                    <div className="mt-1 flex items-end justify-between gap-3">
+                                                        <p className="text-xs text-slate-700 break-words">
+                                                            {msg.content}
+                                                        </p>
+                                                        <span className="shrink-0 text-[10px] text-slate-500">
+                                                            {formatMessageTime(msg.createdAt)}
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )
                             )}
 
                             {sendErrorMessage && (
@@ -284,7 +290,7 @@ function ChatPage() {
                                 </p>
                             )}
 
-                            <form onSubmit={handleSendMessage} className="mt-3 shrink-0 flex items-center gap-2">
+                            <form onSubmit={handleSendMessage} className="mt-auto pt-3 shrink-0 flex items-center gap-2">
                                 <input
                                     type="text"
                                     value={newMessage}

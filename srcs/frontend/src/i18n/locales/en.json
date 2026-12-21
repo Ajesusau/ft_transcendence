@@ -10,7 +10,8 @@
     "save": "Save",
     "cancel": "Cancel",
     "tournaments": "Tournaments",
-    "friends": "Friends"
+    "friends": "Friends",
+    "chat": "Chat"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
@@ -130,6 +131,17 @@
       "removeError": "Couldn't remove this friend. Please try again",
       "searchError": "Couldn't search users. Please try again",
       "sendError": "Couldn't send the friend request. Please try again"
+    }
+  },
+  "chat": {
+    "noConversations": "You don't have any conversations yet",
+    "noMessages": "No messages yet",
+    "placeholder": "Type a message...",
+    "send": "Send",
+    "errors": {
+      "loadProfiles": "Error loading profiles",
+      "missingUser": "User not specified",
+      "userNotFound": "User not found"
     }
   }
 }
