@@ -147,7 +147,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                 <img
                     src={user?.avatarUrl ?? BASE_AVATAR}
                     alt=''
-                    className="m-2 w-15 h-15 rounded-full object-contain"
+                    className="m-2 w-15 h-15 rounded-full object-cover"
                 />
 
                 <h1 dir="auto" className="text-m font-semibold">
