@@ -1,6 +1,6 @@
 package fr._42.transcendence.tournamentservice.controller;
 
-import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.PointsUpdateRequest;
+import fr._42.transcendence.tournamentservice.dto.PointsUpdateRequest;
 import fr._42.transcendence.tournamentservice.service.TournamentPointsEditService;
 import fr._42.transcendence.tournamentservice.service.TournamentPointsService;
 import fr._42.transcendence.tournamentservice.service.TournamentResultService;

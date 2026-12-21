@@ -1,9 +1,9 @@
 package fr._42.transcendence.tournamentservice.controller;
 
-import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentBracketResponse;
-import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentDetailsResponse;
-import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentRankingResponse;
-import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.TournamentStateResponse;
+import fr._42.transcendence.tournamentservice.dto.TournamentBracketResponse;
+import fr._42.transcendence.tournamentservice.dto.TournamentDetailsResponse;
+import fr._42.transcendence.tournamentservice.dto.TournamentRankingResponse;
+import fr._42.transcendence.tournamentservice.dto.TournamentStateResponse;
 import fr._42.transcendence.tournamentservice.service.TournamentReadService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -4,7 +4,7 @@ import fr._42.transcendence.tournamentservice.domain.Participant;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
 import fr._42.transcendence.tournamentservice.domain.Position;
 import fr._42.transcendence.tournamentservice.domain.Match;
-import fr._42.transcendence.tournamentservice.dto.TournamentApiDtos.PointEntry;
+import fr._42.transcendence.tournamentservice.dto.PointEntry;
 import fr._42.transcendence.tournamentservice.repository.ParticipantRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
 import fr._42.transcendence.tournamentservice.repository.TournamentRepository;
