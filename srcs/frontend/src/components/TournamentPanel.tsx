@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
-import type { Tournament } from "../types/tournament"
+import type { Tournament } from "../types/tournament.ts"
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 function TournamentPanel(){
