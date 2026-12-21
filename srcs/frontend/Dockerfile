@@ -11,8 +11,11 @@ RUN npm install
 # Copiamos el resto de tu código
 COPY . .
 
+# Compilamos el bundle de producción
+RUN npm run build
+
 # Exponemos el puerto de Vite
 EXPOSE 5173
 
-# Arrancamos Vite permitiendo que exponga la red (--host)
-CMD ["npm", "run", "dev", "--", "--host"]
+# Servimos el build de producción
+CMD ["npm", "run", "preview", "--", "--host", "--port", "5173"]
