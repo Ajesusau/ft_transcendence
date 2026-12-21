@@ -1,9 +1,12 @@
-import { useEffect } from 'react';
+import {useEffect, useState} from 'react';
+import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import type { Friend } from '../types/friend';
 import { usePresence } from '../hooks/usePresence';
 import type { PresenceStatus } from '../types/presence';
+import type {Tournament} from "../types/tournament.ts";
+import {TfiLayoutLineSolid} from "react-icons/tfi";
 
 const STATUS_COLOR: Record<PresenceStatus, string> = {
     ONLINE: 'bg-green-500',
@@ -26,7 +29,11 @@ const BASE_AVATAR = '/user_image.jpeg';
 
 function UserProfileCard({ profile, onClose }: UserProfileProps) {
     const { t } = useTranslation();
+    const { token, logout } = useAuth();
     const navigate = useNavigate();
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [tournaments, setTournaments] = useState<Tournament[]>([]);
+    const [errorMessage, setErrorMessage] = useState<string>('');
     const presence = usePresence(profile ? [profile.userId] : []);
 
     useEffect(() => {
@@ -39,6 +46,54 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
     }, [profile, onClose]);
+
+    useEffect(() => {
+        async function loadTournaments() {
+            if(!token){
+                setTournaments([]);
+                setIsLoading(false);
+                logout();
+                return;
+            }
+            if(!profile){
+                setTournaments([]);
+                setIsLoading(false);
+                return;
+            }
+            const userId = profile?.userId;
+            setIsLoading(true);
+            setErrorMessage('');
+            try {
+                const response = await fetch(`/tournament/inscription/${userId}/tournaments`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                    },
+                });
+                if (!response.ok) {
+                    setIsLoading(false);
+                    //const errorData = await response.json();
+                    if (response.status == 401){
+                        //throw new Error(errorData.message);
+                        throw new Error('Unathorized, token invalid or expired.');
+                    }
+                    else{
+                        //throw new Error(errorData.message);
+                        throw new Error('Loading error');
+                    }
+                }
+                const data: Tournament[] = await response.json();
+                setTournaments(data);
+            }
+            catch (error) {
+                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            }
+            finally {
+                setIsLoading(false);
+            }
+        }
+        loadTournaments();
+    }, [token, logout, profile]);
 
     if (!profile) return null;
 
@@ -79,7 +134,7 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                         />
                     </div>
 
-                    <h2 id="user-profile-title" dir="auto" className="text-xl font-bold text-[#0059E4]">
+                    <h2 dir="auto" className="m-2 text-xl font-bold text-[#0059E4]">
                         {profile.name}
                     </h2>
                     <p dir="auto" className="text-sm text-slate-700">
@@ -95,12 +150,31 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                     >
                         {t('common.chat', 'Chat')}
                     </button>
-                    <h2 dir="auto" className="text-xl font-bold text-[#0059E4]">
+                    <h2 dir="auto" className="m-2 text-xl font-bold text-[#0059E4]">
                         {t('common.tournaments')}
                     </h2>
                     <p dir="auto" className="text-sm text-slate-700">
                         {t('friends.userProfile.tournaments')}
                     </p>
+
+                    <ul className="w-full m-2 space-y-1 overflow-y-auto max-h-[50vh]">
+                        {tournaments.length === 0 ? (
+                            <p className="m-2 text-sm text-[#0059E4] text-center">
+                                {!isLoading && t('tournaments.blank')}
+                            </p>
+                        ) : (
+                            tournaments.map((tournament) => (
+                                <li
+                                    key={tournament.id}
+                                    className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
+                                >
+                                    <span dir="auto" className="font-semibold">
+                                        {tournament.name} <TfiLayoutLineSolid className="m-2"/>
+                                    </span>
+                                </li>
+                            ))
+                        )}
+                    </ul>
                 </div>
             </section>
         </div>

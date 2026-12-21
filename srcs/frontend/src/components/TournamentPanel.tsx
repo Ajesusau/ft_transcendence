@@ -69,7 +69,7 @@ function TournamentPanel(){
                     {errorMessage}
                 </p>
             )}
-
+2
             <ul className="w-full m-2 space-y-1 overflow-y-auto max-h-[50vh]">
                 {tournaments.length === 0 ? (
                     <p className="m-2 text-sm text-[#0059E4] text-center">
