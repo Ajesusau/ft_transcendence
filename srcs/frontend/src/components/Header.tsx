@@ -92,7 +92,7 @@ function Header() {
             {menuOpen && (
                 <nav
                     ref={menuRef}
-                    className="md:hidden absolute top-full right-0 w-fit min-w-max z-50 flex flex-col items-start text-sm bg-neutral-800/80 border-none"
+                    className="md:hidden absolute top-full end-0 w-fit min-w-max z-50 flex flex-col items-start text-sm bg-neutral-800/80 border-none"
                 >
 
                     <button
