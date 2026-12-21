@@ -107,7 +107,7 @@ function AdminPage(){
 
                     {!isLoading && !errorMessage && users.length === 0 ? (
                         <p className="text-center text-[#0059E4]">
-                            {t('friends.noFriends')}
+                            {t('manage.noUsers')}
                         </p>
                     ) : (
 

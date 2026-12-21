@@ -51,6 +51,12 @@ export default function UserSettingsPage() {
     const [avatarUrl, setAvatarUrl] = useState(BASE_AVATAR);
     const [avatarMessage, setAvatarMessage] = useState('');
     const [errorAvatarMessage, setErrorAvatarMessage] = useState('');
+
+    const [role, setRole] = useState('USER');
+    const isAdmin = role === 'ADMIN';
+    const [isUpdatingRole, setIsUpdatingRole] = useState(false);
+    const [errorRoleMessage, setErrorRoleMessage] = useState('');
+
     const [twoFactor, setTwoFactor] = useState(false);
     const [twoFAMessage, setTwoFAMessage] = useState('');
     const [errorTwoFAMessage, setErrorTwoFAMessage] = useState('');
@@ -87,6 +93,7 @@ export default function UserSettingsPage() {
             setEmail('');
             setTwoFactor(false);
             setAvatarUrl(BASE_AVATAR);
+            setRole('USER');
             setProfileMessage('');
             setErrorProfileMessage('');
             setAvatarMessage('');
@@ -106,6 +113,7 @@ export default function UserSettingsPage() {
                 setUsername(data.username);
                 setEmail(data.email);
                 setTwoFactor(data.twoFactor);
+                setRole(data.role);
 
                 if (data.avatarUrl) {
                     try {
@@ -177,6 +185,73 @@ export default function UserSettingsPage() {
         }
     };
 
+    const handleDeleteAvatar = async () => {
+        if (!token || !id) return;
+        setIsLoading(true);
+        setAvatarMessage('');
+        setErrorAvatarMessage('');
+
+        try {
+            const response = await fetch(`/user/admin/users/${id}/avatar`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+            });
+            if (!response.ok) {
+                throw new Error(await getResponseError(response, 'Failed to delete avatar'));
+            }
+            setAvatarUrl(BASE_AVATAR);
+            setUser((currentUser) => currentUser ? { ...currentUser, avatarUrl: '' } : currentUser);
+            setAvatarMessage('Avatar deleted successfully');
+        }
+        catch (error) {
+            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
+        }
+        finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleAdmin = async () => {
+        if (!token || !id || !user) return;
+
+        setRole(isAdmin ? 'USER' : 'ADMIN');
+        setIsUpdatingRole(true);
+        setErrorRoleMessage('');
+
+        try {
+            const response = await fetch(`/user/admin/users/${id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    name: user.name,
+                    username: user.username,
+                    email: user.email,
+                    role,
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(await getResponseError(response, 'Failed to update role'));
+            }
+
+            const updatedUser: UserAdmin = await response.json();
+            setUser(updatedUser);
+            setRole(updatedUser.role);
+        }
+        catch (error) {
+            setErrorRoleMessage(error instanceof Error ? error.message : 'Connection error');
+            setIsUpdatingRole(false);
+        }
+        finally {
+            setIsUpdatingRole(false);
+        }
+    };
+
     const handleDisable2FA = async () => {
         if (!token || !id || !user || !twoFactor) {
             return;
@@ -198,32 +273,6 @@ export default function UserSettingsPage() {
         }
         catch (error) {
             setErrorTwoFAMessage(error instanceof Error ? error.message : 'Connection error');
-        }
-        finally {
-            setIsLoading(false);
-        }
-    };
-
-    const handleDeleteAvatar = async () => {
-        if (!token || !id) return;
-        setIsLoading(true);
-        setAvatarMessage('');
-        setErrorAvatarMessage('');
-
-        try {
-            const response = await fetch(`/user/admin/users/${id}/avatar`, {
-                method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
-            });
-            if (!response.ok) {
-                throw new Error(await getResponseError(response, 'Failed to delete avatar'));
-            }
-            setAvatarUrl(BASE_AVATAR);
-            setUser((currentUser) => currentUser ? { ...currentUser, avatarUrl: '' } : currentUser);
-            setAvatarMessage('Avatar deleted successfully');
-        }
-        catch (error) {
-            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
         }
         finally {
             setIsLoading(false);
@@ -277,7 +326,7 @@ export default function UserSettingsPage() {
                         {t('manage.settings.title')}
                     </div>
 
-                    <div className="p-2 flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8 grid-rows-[repeat(2,auto)]">
+                    <div className="p-2 flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 grid-rows-[repeat(2,auto)]">
 
 {/*CHANGE PROFILE*/}
                         <form
@@ -288,6 +337,9 @@ export default function UserSettingsPage() {
                                 <b className="m-2 text-sm text-[#0059E4]">
                                     {t('manage.settings.profile')}
                                 </b>
+                                <p className="m-2 text-xs">
+                                    {t('manage.settings.profileDescription')}
+                                </p>
                             </div>
 
                             {isLoading && !user && (
@@ -345,35 +397,72 @@ export default function UserSettingsPage() {
                                 <button
                                     type="submit"
                                     disabled={!user || isLoading}
-                                    className="p-2 m-2 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]"
+                                    className="p-2 m-2 rounded-sm bg-[#0059E4] text-xs font-semibold text-gray-200 hover:text-black disabled:hover:text-gray-200"
                                 >
                                     {t('manage.settings.update')}
                                 </button>
                             </div>
                         </form>
 
-{/*REMOVE AVATAR*/}
+                        <div className="">
 
-                        <div className="p-2 ps-4 pe-4 rounded border border-red-700">
-                            <div className="flex flex-col items-center justify-center">
-                                <b className="m-2 text-sm text-red-700">{t('settingsPage.deleteAvatar')}</b>
-                                <p className="m-2 text-xs">{t('manage.settings.deleteAvatarDescription')}</p>
-                                <img
-                                    src={avatarUrl}
-                                    alt=""
-                                    className="m-2 w-15 h-15 rounded-full border border-black object-contain bg-white"
-                                />
-                                <button
-                                    type="button"
-                                    disabled={!user || isLoading || !user.avatarUrl}
-                                    onClick={handleDeleteAvatar}
-                                    className="p-2 m-2 rounded-sm bg-red-700 text-xs font-semibold text-gray-200 hover:text-black disabled:opacity-50"
-                                >
-                                    {t('settingsPage.deleteAvatar')}
-                                </button>
-                                {avatarMessage && <p className="text-xs text-lime-600 mt-2">{avatarMessage}</p>}
-                                {errorAvatarMessage && <p className="text-xs text-red-700 mt-2">{errorAvatarMessage}</p>}
+{/*REMOVE AVATAR*/}
+                            <div className="p-2 ps-4 pe-4 rounded border border-red-700">
+                                <div className="flex flex-col items-center justify-center">
+                                    <b className="m-2 text-sm text-red-700">
+                                        {t('settingsPage.deleteAvatar')}
+                                    </b>
+                                    <p className="m-2 text-xs">
+                                        {t('manage.settings.deleteAvatarDescription')}
+                                    </p>
+                                    <img
+                                        src={avatarUrl}
+                                        alt=""
+                                        className="m-2 w-15 h-15 rounded-full border border-black object-contain bg-white"
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={!user || isLoading || !user.avatarUrl}
+                                        onClick={handleDeleteAvatar}
+                                        className="p-2 m-2 rounded-sm bg-red-700 text-xs font-semibold text-gray-200 hover:text-black disabled:opacity-50 disabled:hover:text-gray-200"
+                                    >
+                                        {t('settingsPage.deleteAvatar')}
+                                    </button>
+                                    {avatarMessage && <p className="text-xs text-lime-600 mt-2">{avatarMessage}</p>}
+                                    {errorAvatarMessage && <p className="text-xs text-red-700 mt-2">{errorAvatarMessage}</p>}
+                                </div>
                             </div>
+
+{/*ADMIN ROLE*/}
+                            <div className="mt-4 p-2 ps-4 pe-4 rounded border border-[#0059E4]">
+                                <div className="flex flex-col items-center justify-center">
+                                    <b className="m-2 text-sm text-[#0059E4]">
+                                        {t('manage.settings.changeRole')}
+                                    </b>
+                                    <p className="m-2 text-xs">
+                                        {t('manage.settings.changeRoleDescription')}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        disabled={!user || isLoading || isUpdatingRole}
+                                        onClick={handleAdmin}
+                                        className={`p-2 m-2 rounded-sm text-xs font-semibold text-gray-200 hover:text-black disabled:opacity-50 disabled:hover:text-gray-200
+                                        ${ isAdmin
+                                            ? 'bg-red-700'
+                                            : 'bg-[#0059E4]'
+                                        }`}
+                                    >
+                                        {isUpdatingRole
+                                            ? t('common.loading')
+                                            : isAdmin
+                                                ? t('manage.settings.removeAdmin')
+                                                : t('manage.settings.addAdmin')
+                                        }
+                                    </button>
+                                    {errorRoleMessage && <p className="text-xs text-[#0059E4] mt-2">{errorRoleMessage}</p>}
+                                </div>
+                            </div>
+
                         </div>
 
 {/*DISABLE 2FA*/}
@@ -385,7 +474,7 @@ export default function UserSettingsPage() {
                                 type="button"
                                 onClick={handleDisable2FA}
                                 disabled={!user || !twoFactor || isLoading}
-                                className="p-2 m-2 rounded-sm bg-[#0059E4] text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4] disabled:opacity-50"
+                                className="p-2 m-2 rounded-sm bg-[#0059E4] text-xs font-semibold text-gray-200 hover:text-black disabled:opacity-50 disabled:hover:text-gray-200"
                             >
                                 {t('settingsPage.disable')}
                             </button>
@@ -406,7 +495,7 @@ export default function UserSettingsPage() {
                                     setErrorDeleteMessage('');
                                     setDeleteAccount(true);
                                 }}
-                                className="p-2 m-2 rounded-sm bg-red-700 text-sm font-semibold text-gray-200 hover:text-black disabled:opacity-50"
+                                className="p-2 m-2 rounded-sm bg-red-700 text-xs font-semibold text-gray-200 hover:text-black disabled:opacity-50 disabled:hover:text-gray-200"
                             >
                                 {t('settingsPage.deleteButton')}
                             </button>
