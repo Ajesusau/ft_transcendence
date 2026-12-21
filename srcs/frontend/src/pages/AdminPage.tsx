@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -15,11 +15,6 @@ function AdminPage(){
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [errorMessage, setErrorMessage] = useState<string>('');
 
-    // /user/admin/users -> Todos los usuarios
-    // /user/admin/users/{id} -> Un usuario (con todo como settings) GET,PATCH,DELETE
-    // /user/admin/users/{id}/avatar -> Delete para eliminarle la foto
-    // /user/admin/users/{id}/2fa -> Delete para eliminarle el 2fa
-
     useEffect(() => {
         if (!token) {
             logout();
@@ -29,21 +24,21 @@ function AdminPage(){
             setIsLoading(true);
             setErrorMessage('');
             try {
-                const response = await fetch('/user/admin/users', {
-                    method: 'GET',
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                });
-                if (!response.ok) {
+                const headers = { Authorization: `Bearer ${token}` };
+                const [currentUserResponse, usersResponse] = await Promise.all([
+                    fetch('/user/me', { headers }),
+                    fetch('/user/admin/users', { headers }),
+                ]);
+                if (!currentUserResponse.ok || !usersResponse.ok) {
                     throw new Error('Error cargando usuarios');
                 }
-                const usersResponse: UserAdmin[] = await response.json();
-                if (usersResponse.length === 0) {
+                const currentUser: Pick<UserAdmin, 'id'> = await currentUserResponse.json();
+                const users: UserAdmin[] = await usersResponse.json();
+                if (users.length === 0) {
                     setUsers([]);
                     return;
                 }
-                setUsers(usersResponse);
+                setUsers(users.filter((user) => user.id !== currentUser.id));
             }
             catch (error) {
                 setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
