@@ -63,6 +63,7 @@ export default function SettingsPage() {
                 const response = await fetch('/user/me', {
                     method: 'GET',
                     headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal,
                 });
                 if (!response.ok) {
                     throw new Error('Failed to load user data');

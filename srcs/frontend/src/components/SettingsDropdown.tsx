@@ -44,7 +44,8 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     method: 'GET',
                     headers: {
                         Authorization: `Bearer ${token}`,
-                    }
+                    },
+                    signal: controller.signal,
                 });
                 if (!response.ok) {
                     throw new Error('Failed to load user data');
@@ -144,15 +145,15 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
             <div className="mx-8 mb-8 flex flex-col items-center justify-center">
 
                 <img
-                    src={user.avatarUrl}
+                    src={user?.avatarUrl ?? BASE_AVATAR}
                     className="m-2 w-15 h-15 rounded-full object-cover"
                 />
 
                 <h1 className="text-m font-semibold">
-                    {user.username}
+                    {user?.username}
                 </h1>
                 <p className="mb-2 text-sm">
-                    {user.email}
+                    {user?.email}
                 </p>
 
                 <button
