@@ -118,7 +118,8 @@ public class UserService {
 				user.getUsername(),
 				user.getEmail(),
 				resolveAvatarUrl(user),
-				user.isTwoFactorEnabled()
+				user.isTwoFactorEnabled(),
+				user.getRole()
 		);
 	}
 
