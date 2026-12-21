@@ -32,6 +32,7 @@ class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/tournament/inscription/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/internal/**").hasRole("INTERNAL")
                         .requestMatchers("/tournament/admin/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("USER", "ADMIN")
                 )
