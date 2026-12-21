@@ -17,22 +17,31 @@ export function usePresence(usersIds: number[])
 		
 		let cancelled = false;
 
-		fetch(`/websockets/presence?ids=${idsKey}`,{
+		const MAX_IDS = 100;
+		const ids = idsKey.split(',');
+		const chunks: string[]=[];
+		
+		for (let i = 0; i < ids.length; i += MAX_IDS)
+			chunks.push(ids.slice(i, i + MAX_IDS).join(','));
+		
+		Promise.all(chunks.map(chunk =>
+			fetch(`/websockets/presence?ids=${chunk}`, {
 			headers: { Authorization: `Bearer ${token}` },
-		})
-		.then(response => (response.ok ? response.json() : []))
-		.then((list: PresenceEvent[]) => {
+			})
+			.then(response => (response.ok ? response.json() : []))
+			.catch(() => [])
+		))
+		.then((results: PresenceEvent[][]) => {
 			if (cancelled)
 				return ;
 
+			const list = results.flat();
 			setPresence(previous => {
-				const next = {... previous};
-				list.forEach(item => {next[item.userId] = item; });
-				return next;
+			const next = {... previous};
+			list.forEach(item => {next[item.userId] = item; });
+			return next;
 			});
-		})
-		.catch(() => {});
-	
+		});	
 	return () => { cancelled = true; };
 	},[token, client, idsKey]);
 

@@ -33,7 +33,6 @@ public class FriendshipService {
 		this.events = events;
     }
 
-	@Transactional
     public synchronized void sendRequest(Long requesterId, Long addresseeId, String authHeader){
         if (requesterId.equals(addresseeId)) {
             throw new InvalidData("No puedes enviarte una solicitud a ti mismo");
