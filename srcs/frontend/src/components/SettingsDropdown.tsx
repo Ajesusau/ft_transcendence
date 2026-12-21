@@ -1,4 +1,4 @@
-import React,{ useState, useEffect, useRef, type RefObject } from 'react';
+import { useState, useEffect, useRef, type RefObject } from 'react';
 import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -76,7 +76,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
         }
         loadUserData();
         return () => controller.abort();
-    }, [isOpen, token]);
+    }, [isOpen, token, convertImage]);
 
     // Close menu clicking outside the box
     useEffect(() => {
@@ -127,14 +127,14 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
     return (
         <div
             ref={modalRef}
-            className="fixed top-14 right-4 z-[9999] w-72 bg-[#AFCEFA]/50 border border-[#0059E4] rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
+            className="fixed top-14 end-4 z-9999 w-72 bg-[#AFCEFA]/50 border border-[#0059E4] rounded-xl shadow-2xl shadow-black/60 font-mono text-neutral-800"
         >
 
             <div className="my-2 mx-4 flex items-center justify-end">
                 <button
                     type="button"
                     onClick={onClose}
-                    className="text-right hover:text-white text-lg cursor-pointer"
+                    className="text-end hover:text-white text-lg cursor-pointer"
                 >
                     ✕
                 </button>
@@ -144,6 +144,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
 
                 <img
                     src={user.avatarUrl}
+                    alt=''
                     className="m-2 w-15 h-15 rounded-full object-contain"
                 />
 
