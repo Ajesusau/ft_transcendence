@@ -282,7 +282,11 @@ export default function UserSettingsPage() {
         try {
             const response = await fetch(`/user/admin/users/${id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ confirmation: deleteConfirmation }),
             });
             if (!response.ok) {
                 throw new Error(await getResponseError(response, 'Failed to delete user'));
@@ -406,7 +410,7 @@ export default function UserSettingsPage() {
                                     <img
                                         src={avatarUrl}
                                         alt=""
-                                        className="m-2 w-15 h-15 rounded-full border border-black object-contain bg-white"
+                                        className="m-2 w-15 h-15 rounded-full border border-black object-cover bg-white"
                                     />
                                     <button
                                         type="button"
