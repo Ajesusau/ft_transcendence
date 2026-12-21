@@ -121,6 +121,16 @@ function Header() {
                         <MdSportsTennis className="m-2 text-lime-400"/> {t('common.tournaments')}
                     </button>
 
+                    {isAdmin && (
+                        <button
+                            type="button"
+                            onClick={() => {navigate('/manage'); setMenuOpen(false); }}
+                            className="m-2 flex items-center font-semibold cursor-pointer hover:text-lime-400"
+                        >
+                            <MdOutlineSettings className="m-2 text-lime-400"/> {t('common.manage')}
+                        </button>
+                    )}
+
                     <button
                         ref={settingsButtonRef}
                         type="button"
