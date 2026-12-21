@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import Header from '../components/Header'; // componente header
-import Footer from '../components/Footer'; // componente pie de pagina
-import { useAuth } from '../hooks/useAuth'; // para el token
-import { useNavigate, useParams } from 'react-router-dom'; // para navegar y leer parámetros de la URL
+import Header from '../components/Header';
+import Footer from '../components/Footer';
+import { useAuth } from '../hooks/useAuth';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import type {
@@ -19,7 +19,7 @@ import type {
     TournamentView,
 } from '../types/tournamentRanking';
 
-const REFRESH_INTERVAL_MS = 30000; // refresca la pagina cada 30s
+const REFRESH_INTERVAL_MS = 30000;
 
 const tr = (key: string, options?: Record<string, unknown>): string =>
     i18n.t(`tournamentRanking.${key}`, options);
@@ -29,7 +29,6 @@ const formatDate = (iso: string): string =>
 
 class TranslatedError extends Error {}
 
-// Los errores del navegador (red, JSON inválido) vienen en inglés: se sustituyen por el texto traducido.
 const errorText = (error: unknown, fallbackKey: string): string =>
     error instanceof TranslatedError ? error.message : tr(fallbackKey);
 
@@ -47,7 +46,6 @@ async function authenticatedFetch(
     return response;
 }
 
-// Revisa si la petición fue correcta.
 async function closeRound(
     id: number,
     round: number,
@@ -67,7 +65,6 @@ async function closeRound(
     return response.json() as Promise<CloseRoundOutcome>;
 }
 
-// endpoint: /tournament/inscription/join para unirse a un torneo
 async function joinTournament(
     id: number,
     token: string | null,
@@ -90,7 +87,6 @@ async function joinTournament(
     }
 }
 
-// endpoint: /tournament/inscription/leave para salir de un torneo
 async function leaveTournament(
     id: number,
     token: string | null,
@@ -109,7 +105,6 @@ async function leaveTournament(
 
 class TournamentNotFoundError extends Error {}
 
-//Lanza TournamentNotFoundError si recibe un 404 y un error normal para otros fallos.
 async function fetchJson<T>(url: string, token: string | null, logout: () => void): Promise<T> {
     const response = await authenticatedFetch(url, {}, token, logout);
     if (response.status === 404) throw new TournamentNotFoundError();
@@ -117,7 +112,6 @@ async function fetchJson<T>(url: string, token: string | null, logout: () => voi
     return response.json() as Promise<T>;
 }
 
-// Devuelve null si todo fue bien, o un mapa participantId -> mensaje de error.
 async function savePoints(
     id: number,
     round: number,
@@ -141,7 +135,6 @@ async function savePoints(
     return Object.fromEntries(changes.map((c) => [c.participantId, message]));
 }
 
-// Puesto según la ronda en la que cae: final 1/2, semifinal 3, cuartos 5, octavos 9...
 function getEliminationRanks(rounds: TournamentRound[]): Map<string, number> {
     const ranks = new Map<string, number>();
     rounds.forEach((round, index) => {
@@ -219,12 +212,10 @@ async function loadTournament(
     };
 }
 
-//calcula la altura central de un partido en el tablero
 function getMatchCenterY(index: number, matchCount: number, capacity: number): number {
     return ((index + 0.5) * (capacity * 20)) / matchCount;
 }
 
-//genera los trazos SVG que unen cada partido con el de la ronda siguiente, a izq. y dcha., con la final en el centro
 function getBracketConnectors(
     leftRounds: TournamentMatch[][],
     rightRounds: TournamentMatch[][],
@@ -309,7 +300,6 @@ function createEmptyBracket(capacity: number): TournamentRound[] {
     return rounds;
 }
 
-//divide las rondas en mitad izq. y mitad dcha., con la final en medio, monta una regilla CSS con los partidos y un SGV encima para las lineas
 function TournamentBracket({ tournament, usernames }: { tournament: TournamentView; usernames: Record<number, string> }) {
     const rounds = tournament.bracket ?? createEmptyBracket(tournament.capacity);
     const finalRound = rounds.at(-1);
@@ -338,7 +328,6 @@ function TournamentBracket({ tournament, usernames }: { tournament: TournamentVi
         height: `${boardHeight}px`,
     };
 
-    // Partido jugado: caja gris. En la final solo se apaga el perdedor
     const renderMatch = (
         match: TournamentRound['matches'][number],
         column: number,
@@ -417,14 +406,12 @@ function TournamentBracket({ tournament, usernames }: { tournament: TournamentVi
     );
 }
 
-// Convierte una fecha ISO a un formato compatible con input type="datetime-local"
 const toLocalInput = (iso: string) => {
     const d = new Date(iso);
     const pad = (n: number) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-// Actualiza la configuración del torneo mediante una solicitud PUT al servidor.
 const updateTournamentConfig = async (
         data: { id: number; name: string; description: string; location: string; inscriptionEventTime: string; initEventTime: string },
         token: string | null,
@@ -450,7 +437,7 @@ const deleteTournamentById = async (id: number, token: string | null, logout: ()
 };
 
 export default function TournamentRankingPage() {
-    useTranslation(); // re-renderiza al cambiar de idioma
+    useTranslation();
     const { id } = useParams();
     const { token, isAdmin, logout } = useAuth();
     const navigate = useNavigate();    
@@ -492,7 +479,6 @@ export default function TournamentRankingPage() {
         return mine.some((entry) => Number(entry.id) === currentTournamentId);
     }, [token, logout]);
 
-    //llama a loadTournament al entrar y cada 30s. limpia temporizador al salir y distingue "torneo no encontrado"
     useEffect(() => {
         if (!isValidId) return;
 
@@ -548,7 +534,6 @@ export default function TournamentRankingPage() {
         ? getActiveRoundParticipantIds(tournament, tournament.openRound)
         : new Set<string>();
 
-    // entra en modo edicion y precarga los puntos de quien ya los tiene introducidos
    const startEditing = () => {
         if (!tournament || tournament.openRound === null) return;
 
@@ -628,7 +613,6 @@ export default function TournamentRankingPage() {
         }
     };
 
-    //valida que el valor sea entero y mayor a 0. Envia solo lo que cambio o aun no tenia en esa ronda.
     const handleSave = async () => {
         if (!tournament || editingRound === null || saving) return;
 
@@ -684,7 +668,6 @@ export default function TournamentRankingPage() {
         setReloadTick((tick: number) => tick + 1);
     };
 
-    // llama a closeRound sobre la ronda abierta, y recarga si salio bien.
     const handleCloseRound = async () => {
         if (!tournament || tournament.openRound === null || closing) 
             return;
@@ -714,7 +697,6 @@ export default function TournamentRankingPage() {
         }
     };
 
-    // llama a joinTournament para inscribirse en el torneo, y actualiza el estado si salio bien.
 const handleEnroll = async () => {
     if (!tournament || inscrit) 
         return;
@@ -729,7 +711,6 @@ const handleEnroll = async () => {
     setLoadingInscrit(false);
 };
 
-// llama a leaveTournament para desinscribirse del torneo, y actualiza el estado si salio bien.
 const handleUnsubscribe = async () => {
     if (!tournament || !inscrit) return;
     setLoadingInscrit(true);
