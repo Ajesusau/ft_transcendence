@@ -136,12 +136,12 @@ async function savePoints(
         );
     }
 
-// Puesto según la ronda en la que cae: final 1/2, semifinal 3, cuartos 4, octavos 8...
+// Puesto según la ronda en la que cae: final 1/2, semifinal 3, cuartos 5, octavos 9...
 function getEliminationRanks(rounds: TournamentRound[]): Map<string, number> {
     const ranks = new Map<string, number>();
     rounds.forEach((round, index) => {
         const fromEnd = rounds.length - 1 - index;
-        const loserRank = fromEnd === 0 ? 2 : fromEnd === 1 ? 3 : fromEnd === 2 ? 4 : 2 ** fromEnd;
+        const loserRank = fromEnd === 0 ? 2 : 2 ** fromEnd + 1;
         for (const match of round.matches) {
             if (!match.winnerId) continue;
             if (fromEnd === 0) ranks.set(match.winnerId, 1);
