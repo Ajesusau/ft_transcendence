@@ -169,7 +169,7 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                                     className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
                                 >
                                     <span dir="auto" className="font-semibold">
-                                        {tournament.name} <TfiLayoutLineSolid className="m-2"/>
+                                        · {tournament.name}
                                     </span>
                                 </li>
                             ))
