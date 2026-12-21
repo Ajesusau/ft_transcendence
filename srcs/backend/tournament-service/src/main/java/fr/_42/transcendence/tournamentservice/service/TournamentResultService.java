@@ -2,7 +2,7 @@ package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.domain.Match;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
-import fr._42.transcendence.tournamentservice.domain.Position;
+import fr._42.transcendence.tournamentservice.entity.PositionEntity;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.MatchRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
@@ -41,8 +41,8 @@ public class TournamentResultService {
         this.clock = Objects.requireNonNull(clock);
     }
 
-    private Optional<Position> positionOf(long tournamentId, ParticipantId participantId) {
-        return positionRepository.findByTournamentIdAndParticipantId(tournamentId, participantId);
+    private Optional<PositionEntity> positionOf(long tournamentId, ParticipantId participantId) {
+        return positionRepository.findByTournament_IdAndUserId(tournamentId, Long.valueOf(participantId.value()));
     }
 
     @Transactional
@@ -143,16 +143,16 @@ public class TournamentResultService {
         ParticipantId p1 = match.participant1Id().orElseThrow();
         ParticipantId p2 = match.participant2Id().orElseThrow();
 
-        Optional<Position> position1 = positionOf(tournamentId, p1);
-        Optional<Position> position2 = positionOf(tournamentId, p2);
+        Optional<PositionEntity> position1 = positionOf(tournamentId, p1);
+        Optional<PositionEntity> position2 = positionOf(tournamentId, p2);
         if (position1.isEmpty() || position2.isEmpty()
-                || !position1.get().pointsEntered() || !position2.get().pointsEntered()
-                || !Objects.equals(position1.get().pointsRound(), match.roundNumber())
-                || !Objects.equals(position2.get().pointsRound(), match.roundNumber())) {
+                || !position1.get().isPointsEntered() || !position2.get().isPointsEntered()
+                || !Objects.equals(position1.get().getPointsRound(), match.roundNumber())
+                || !Objects.equals(position2.get().getPointsRound(), match.roundNumber())) {
             return Result.POINTS_PENDING;
         }
-        int points1 = position1.get().points();
-        int points2 = position2.get().points();
+        int points1 = position1.get().getPoints();
+        int points2 = position2.get().getPoints();
         if (points1 == points2) {
             return Result.TIE;
         }

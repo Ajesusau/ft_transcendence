@@ -1,8 +1,7 @@
 package fr._42.transcendence.tournamentservice.service;
 
-import fr._42.transcendence.tournamentservice.domain.ParticipantId;
-import fr._42.transcendence.tournamentservice.domain.Position;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
+import fr._42.transcendence.tournamentservice.entity.PositionEntity;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
@@ -33,31 +32,28 @@ public class TournamentRankingService {
         this.inscriptionUsersRepository = Objects.requireNonNull(inscriptionUsersRepository);
     }
 
-    public Optional<List<Position>> getRanking(long tournamentId) {
+    public Optional<List<PositionEntity>> getRanking(long tournamentId) {
         if (!inscriptionRepository.existsById(tournamentId)) {
             return Optional.empty();
         }
 
         List<InscriptionUsers> participants = inscriptionUsersRepository.findByTournamentId(tournamentId);
-        Map<ParticipantId, Integer> registrationOrder = new HashMap<>();
+        Map<Long, Integer> registrationOrder = new HashMap<>();
         for (int index = 0; index < participants.size(); index++) {
-            registrationOrder.putIfAbsent(
-                    new ParticipantId(String.valueOf(participants.get(index).getUserId())),
-                    index
-            );
+            registrationOrder.putIfAbsent(participants.get(index).getUserId(), index);
         }
 
-        Comparator<Position> rankingOrder = Comparator
-                .comparingInt(Position::points)
+        Comparator<PositionEntity> rankingOrder = Comparator
+                .comparingInt(PositionEntity::getPoints)
                 .reversed()
-                .thenComparingInt(Position::indexPlace)
+                .thenComparingInt(PositionEntity::getIndexPlace)
                 .thenComparingInt(position -> registrationOrder.getOrDefault(
-                        position.participantId(),
+                        position.getUserId(),
                         Integer.MAX_VALUE
                 ))
-                .thenComparing(position -> position.participantId().value());
+                .thenComparing(position -> String.valueOf(position.getUserId()));
 
-        List<Position> ranking = new ArrayList<>(positionRepository.findByTournamentId(tournamentId));
+        List<PositionEntity> ranking = new ArrayList<>(positionRepository.findByTournament_Id(tournamentId));
         ranking.sort(rankingOrder);
         return Optional.of(List.copyOf(ranking));
     }

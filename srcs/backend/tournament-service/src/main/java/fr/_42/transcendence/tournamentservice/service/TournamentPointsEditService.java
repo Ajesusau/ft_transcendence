@@ -1,10 +1,10 @@
 package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
-import fr._42.transcendence.tournamentservice.domain.Position;
 import fr._42.transcendence.tournamentservice.domain.Match;
 import fr._42.transcendence.tournamentservice.dto.PointEntry;
 import fr._42.transcendence.tournamentservice.entity.InscriptionUsers;
+import fr._42.transcendence.tournamentservice.entity.PositionEntity;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
 import fr._42.transcendence.tournamentservice.repository.PositionRepository;
@@ -86,8 +86,11 @@ public class TournamentPointsEditService {
                 .map(InscriptionUsers::getUserId)
                 .map(userId -> new ParticipantId(String.valueOf(userId)))
                 .collect(Collectors.toSet());
-        Map<ParticipantId, Position> positions = positionRepository.findByTournamentId(tournamentId).stream()
-                .collect(Collectors.toMap(Position::participantId, position -> position, (a, b) -> a));
+        Map<ParticipantId, PositionEntity> positions = positionRepository.findByTournament_Id(tournamentId).stream()
+                .collect(Collectors.toMap(
+                        position -> new ParticipantId(String.valueOf(position.getUserId())),
+                        position -> position,
+                        (a, b) -> a));
 
         Map<String, String> errors = new LinkedHashMap<>();
         Map<ParticipantId, Integer> newPoints = new LinkedHashMap<>();
@@ -114,10 +117,11 @@ public class TournamentPointsEditService {
             return invalid(errors);
         }
 
-        List<Position> updated = new ArrayList<>(newPoints.size());
+        List<PositionEntity> updated = new ArrayList<>(newPoints.size());
         newPoints.forEach((participantId, points) -> {
-            Position old = positions.get(participantId);
-            updated.add(new Position(old.id(), old.tournamentId(), old.participantId(), old.indexPlace(), points, true, round));
+            PositionEntity position = positions.get(participantId);
+            position.updatePlacementAndPoints(position.getIndexPlace(), points, true, round);
+            updated.add(position);
         });
         positionRepository.saveAll(updated);
         return new Outcome(Status.UPDATED, Map.of());

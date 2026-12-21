@@ -2,7 +2,7 @@ package fr._42.transcendence.tournamentservice.service;
 
 import fr._42.transcendence.tournamentservice.domain.Match;
 import fr._42.transcendence.tournamentservice.domain.ParticipantId;
-import fr._42.transcendence.tournamentservice.domain.Position;
+import fr._42.transcendence.tournamentservice.entity.PositionEntity;
 import fr._42.transcendence.tournamentservice.dto.BracketMatchResponse;
 import fr._42.transcendence.tournamentservice.dto.BracketRoundResponse;
 import fr._42.transcendence.tournamentservice.dto.ParticipantResponse;
@@ -116,39 +116,44 @@ public class TournamentReadService {
         requireTournament(tournamentId);
         Map<ParticipantId, ParticipantResponse> participantResponses =
                 participantResponsesById(tournamentId);
-        List<Position> ranking = tournamentRankingService.getRanking(tournamentId)
+        List<PositionEntity> ranking = tournamentRankingService.getRanking(tournamentId)
                 .orElseThrow(() -> tournamentNotFound(tournamentId));
 
         Map<ParticipantId, Integer> stages = computeStages(matchRepository.findByTournamentId(tournamentId));
-        ToIntFunction<Position> stageOf = position -> stages.getOrDefault(position.participantId(), 0);
+        ToIntFunction<PositionEntity> stageOf = position -> stages.getOrDefault(participantIdOf(position), 0);
 
-        List<Position> ordered = new ArrayList<>(ranking);
+        List<PositionEntity> ordered = new ArrayList<>(ranking);
         ordered.sort(Comparator.comparingInt(stageOf).reversed()
-                .thenComparing(Comparator.comparingInt(Position::points).reversed()));
+                .thenComparing(Comparator.comparingInt(PositionEntity::getPoints).reversed()));
 
         List<RankingEntryResponse> entries = ordered.stream()
                 .map(position -> {
-                    ParticipantResponse participant = participantResponses.get(position.participantId());
+                    ParticipantId participantId = participantIdOf(position);
+                    ParticipantResponse participant = participantResponses.get(participantId);
                     String participantName = participant == null
-                            ? position.participantId().value()
+                            ? participantId.value()
                             : participant.name();
                     int rank = 1 + (int) ordered.stream()
                             .filter(other -> stageOf.applyAsInt(other) > stageOf.applyAsInt(position)
                                     || (stageOf.applyAsInt(other) == stageOf.applyAsInt(position)
-                                    && other.points() > position.points()))
+                                    && other.getPoints() > position.getPoints()))
                             .count();
                     return new RankingEntryResponse(
-                            position.participantId().value(),
+                            participantId.value(),
                             participantName,
-                            position.indexPlace(),
-                            position.points(),
-                            position.pointsEntered(),
-                            position.pointsRound(),
+                            position.getIndexPlace(),
+                            position.getPoints(),
+                            position.isPointsEntered(),
+                            position.getPointsRound(),
                             rank
                     );
                 })
                 .toList();
         return new TournamentRankingResponse(entries);
+    }
+
+    private ParticipantId participantIdOf(PositionEntity position) {
+        return new ParticipantId(String.valueOf(position.getUserId()));
     }
 
     private Map<ParticipantId, Integer> computeStages(List<Match> matches) {

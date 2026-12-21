@@ -1,16 +1,14 @@
 package fr._42.transcendence.tournamentservice.repository;
 
-import fr._42.transcendence.tournamentservice.domain.ParticipantId;
-import fr._42.transcendence.tournamentservice.domain.Position;
+import fr._42.transcendence.tournamentservice.entity.PositionEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface PositionRepository {
+public interface PositionRepository extends JpaRepository<PositionEntity, Long> {
 
-    List<Position> findByTournamentId(long tournamentId);
+    List<PositionEntity> findByTournament_Id(Long tournamentId);
 
-    Optional<Position> findByTournamentIdAndParticipantId(long tournamentId, ParticipantId participantId);
-
-    void saveAll(List<Position> positions);
+    Optional<PositionEntity> findByTournament_IdAndUserId(Long tournamentId, Long userId);
 }
