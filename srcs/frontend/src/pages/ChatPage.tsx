@@ -252,7 +252,7 @@ function ChatPage() {
                                 ) : (
                                     <ul
                                         ref={messagesListRef}
-                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pr-1"
+                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pe-1"
                                     >
                                         {messages.map(msg => (
                                             <li
