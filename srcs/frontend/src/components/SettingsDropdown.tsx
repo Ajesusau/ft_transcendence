@@ -148,10 +148,10 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     className="m-2 w-15 h-15 rounded-full object-contain"
                 />
 
-                <h1 className="text-m font-semibold">
+                <h1 dir="auto" className="text-m font-semibold">
                     {user.username}
                 </h1>
-                <p className="mb-2 text-sm">
+                <p dir="ltr" className="mb-2 text-sm">
                     {user.email}
                 </p>
 

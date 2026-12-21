@@ -123,19 +123,20 @@ function TournamentPanel(){
 
                                             <button
                                                 type="button"
+                                                dir="auto"
                                                 onClick={() => navigate(`/tournament-ranking/${tournament.id}`)}
                                                 className="hover:text-lime-600">
                                                 {tournament.name}
                                             </button>
 
                                         </td>
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
                                             {new Date(tournament.inscriptionEventTime).toLocaleDateString('es-ES')}
                                         </td>
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
                                             {new Date(tournament.initEventTime).toLocaleDateString('es-ES')}
                                         </td>
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg">
+                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg">
                                             {tournament.capacity} / {tournament.maxCapacity}
                                         </td>
                                     </tr>
