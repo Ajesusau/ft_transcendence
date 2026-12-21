@@ -168,7 +168,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
                 </p>
 
                 <div className="mb-2 w-full">
-                    <div className="flex gap-2 justify-center mt-1">
+                    <div dir="ltr" className="flex gap-2 justify-center mt-1">
                         {code.map((digit, index) => (
                             <input
                                 key={index}

@@ -50,9 +50,13 @@ public class JwtChannelInterceptor implements ChannelInterceptor
 			jwtUtils.validateJwtToken(token);
 			String userId = jwtUtils.getUserIdFromJwtToken(token);
 			String role = jwtUtils.getRoleFromJwtToken(token);
+			long issuedAtMs = jwtUtils.getIssuedAtMsFromJwtToken(token);
 
 			if (!"USER".equals(role) && !"ADMIN".equals(role))
 				throw new MessagingException("Invalid role");
+
+			if (blacklistService.isUserRevoked(userId, issuedAtMs))
+				throw new MessagingException("Token revoked");
 
 			accessor.setUser(
 					new UsernamePasswordAuthenticationToken(userId,
@@ -63,8 +67,13 @@ public class JwtChannelInterceptor implements ChannelInterceptor
 						)
 					);
 		}
+		else if (StompCommand.DISCONNECT.equals(accessor.getCommand()))
+			return message;
 		else if(accessor.getUser() == null)
 			throw new MessagingException("Not authenticated");
+		else if (StompCommand.SEND.equals(accessor.getCommand())
+				&& (accessor.getDestination() == null || !accessor.getDestination().startsWith("/app/")))
+			throw new MessagingException("Forbidden destination");
 		return message;
 	}
 }

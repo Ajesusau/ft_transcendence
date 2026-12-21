@@ -14,5 +14,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByIntra42Id(Long intra42Id);
     boolean existsByRole(UserRole role);
     long    countByRole(UserRole role);
-    List<User> findTop20ByUsernameContainingIgnoreCase(String username);
+    List<User> findTop20ByUsernameContainingIgnoreCaseAndIdNot(String username, Long id);
 }

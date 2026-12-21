@@ -9,7 +9,11 @@
     "settings": "Settings",
     "save": "Save",
     "cancel": "Cancel",
-    "tournaments": "Tournaments"
+    "tournaments": "Tournaments",
+    "friends": "Friends",
+    "manage": "Management",
+    "friends": "Friends",
+    "chat": "Chat"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
@@ -87,7 +91,7 @@
     "deleteConfirmation": "Are you sure you want to delete your account?",
     "deleteConfirmationButton": "Confirm Deletion",
     "changeAvatar": "Change Avatar",
-    "deleteAvatar": "Delete Avatar"
+    "deleteAvatar": "Remove Avatar"
   },
   "twoFA": {
     "enableTitle": "Enable two-factor authentication",
@@ -107,6 +111,59 @@
     "blank": "Any tournament registered",
     "save": "Save Tournament",
     "new-text": "Provide all information related to the tournament",
-    "description": "Description"
+    "description": "Description",
+    "location": "Location"
+  },
+  "friends": {
+    "yourFriends": "Your Friends",
+    "noFriends": "You don't have any friends yet",
+    "remove": "Unfriend",
+    "yourRequests": "Your Requests",
+    "noRequests": "You don't have any friendship request yet",
+    "accept": "Accept",
+    "decline": "Decline",
+    "searchUsers": "Find new friends",
+    "searchPlaceholder": "Search by username",
+    "noUsers": "No users found.",
+    "add": "Add",
+    "sending": "Sending...",
+    "deleteRequest": "Delete Request",
+    "alreadyFriend": "Already friends",
+    "errors": {
+      "loadError": "Couldn't load your friends. Please try again",
+      "removeError": "Couldn't remove this friend. Please try again",
+      "searchError": "Couldn't search users. Please try again",
+      "sendError": "Couldn't send the friend request. Please try again"
+    }
+  },
+  "manage": {
+    "title": "Users Management",
+    "edit": "Edit or Delete User",
+    "settings": {
+      "title": "Manage User Settings",
+      "profile": "Update User Profile",
+      "update": "Update",
+      "deleteAvatar": "Remove User Avatar",
+      "deleteAvatarDescription": "When a user's avatar photo is removed, a default one will be assigned.",
+      "twoFA": "Disable two-factor user authentication.",
+      "deleteTitle": "Delete Account",
+      "deleteDescription": "Once you delete this account, all of his information will be lost."
+    }
+  },
+  "chat": {
+    "noConversations": "You don't have any conversations yet",
+    "noMessages": "No messages yet",
+    "placeholder": "Type a message...",
+    "send": "Send",
+    "errors": {
+      "loadProfiles": "Error loading profiles",
+      "missingUser": "User not specified",
+      "userNotFound": "User not found"
+    }
+  },
+  "presence": {
+    "online": "Online",
+    "afk": "Away",
+    "offline": "Offline"
   }
 }

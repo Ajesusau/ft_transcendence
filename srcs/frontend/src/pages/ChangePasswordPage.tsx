@@ -60,7 +60,7 @@ export default function ChangePasswordPage() {
         <div className="flex flex-col min-h-screen">
             <div className="bg-custom flex-1 relative">
 
-                <div className="absolute top-4 right-6 z-50 border-none rounded-lg bg-neutral-800/70">
+                <div className="absolute top-4 end-6 z-50 border-none rounded-lg bg-neutral-800/70">
                     <div className="hidden md:flex text-xs">
                         <Language variant="desktop" />
                     </div>
@@ -85,7 +85,7 @@ export default function ChangePasswordPage() {
                     </div>
 
                     <div className="m-2 w-full justify-start">
-                        <p className="text-left text-white text-md">
+                        <p className="text-start text-white text-md">
                             {t('reset.enterPassword')}
                         </p>
                     </div>
@@ -94,6 +94,7 @@ export default function ChangePasswordPage() {
                         <input
                             id="password"
                             type="password"
+                            dir="ltr"
                             value={password}
                             placeholder={t('loginRegister.passwordPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
@@ -103,7 +104,7 @@ export default function ChangePasswordPage() {
                     </div>
 
                     <div className="m-2 w-full justify-start">
-                        <p className="text-left text-white text-md">
+                        <p className="text-start text-white text-md">
                             {t('reset.repeatPassword')}
                         </p>
                     </div>
@@ -112,6 +113,7 @@ export default function ChangePasswordPage() {
                         <input
                             id="repeatPassword"
                             type="password"
+                            dir="ltr"
                             value={repeatPassword}
                             placeholder={t('loginRegister.passwordPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRepeatPassword(e.target.value)}

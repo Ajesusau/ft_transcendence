@@ -2,8 +2,10 @@ package fr._42.transcendence.tournamentservice;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
+@EnableScheduling
 public class TournamentServiceApplication {
 
 	public static void main(String[] args) {

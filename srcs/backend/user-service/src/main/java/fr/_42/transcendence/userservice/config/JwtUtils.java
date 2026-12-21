@@ -1,5 +1,6 @@
 package fr._42.transcendence.userservice.config;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
@@ -33,13 +34,32 @@ public class JwtUtils {
     }
 
     private String buildToken(long userId, String role, long expirationMs) {
+        long nowMs = System.currentTimeMillis();
         return Jwts.builder()
                 .setSubject(String.valueOf(userId))
                 .claim("role", role)
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + expirationMs))
+                .claim("iat_ms", nowMs)
+                .setIssuedAt(new Date(nowMs))
+                .setExpiration(new Date(nowMs + expirationMs))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
+    }
+
+    public long getIssuedAtMsFromJwtToken(String token) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+        Number iatMs = claims.get("iat_ms", Number.class);
+        if (iatMs != null) {
+            return iatMs.longValue();
+        }
+        Date issuedAt = claims.getIssuedAt();
+        if (issuedAt != null) {
+            return issuedAt.getTime();
+        }
+        return 0L;
     }
 
     public String getUserIdFromJwtToken(String token) {
