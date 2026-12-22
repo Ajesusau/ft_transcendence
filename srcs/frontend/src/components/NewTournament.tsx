@@ -123,7 +123,6 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
                             maxLength={250}
                             required
-                            required
                         />
                     </div>
 
