@@ -71,7 +71,17 @@ public class JwtUtils {
                 .getSubject();
     }
 
-    public String getRoleFromJwtToken(String token) {
+    public String generateInternalToken() {
+        return Jwts.builder()
+                .setSubject("internal-service")
+                .claim("role", "INTERNAL")
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 30000L))
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+        public String getRoleFromJwtToken(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
                 .build()

@@ -139,11 +139,13 @@ function ChatPage() {
                     setOtherAvatar(resolvedAvatar);
                     setMessages(items);
                 }
-            } catch (error) {
+            }
+            catch (error) {
                 if (!cancelled) {
                     setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
                 }
-            } finally {
+            }
+            finally {
                 if (!cancelled) setIsLoading(false);
             }
         }
@@ -230,9 +232,11 @@ function ChatPage() {
                       ],
             );
             setNewMessage('');
-        } catch (error) {
+        }
+        catch (error) {
             setSendErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
-        } finally {
+        }
+        finally {
             setIsSending(false);
         }
     }

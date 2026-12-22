@@ -1,50 +1,46 @@
-Major: Use a framework for both the frontend and backend.
-Uso: usamos react, sprinboot
+# Selected Modules — ft_transcendence
 
-Major: Implement real-time features using WebSockets or similar technology.
-Uso: usamos websockets para hacer que la web reaccione a tiempo real a las actualizaciones de pagina y para el chat y foro
+1. **Major:** Use a framework for both the frontend and backend.
+   - *Usage:* React for the frontend and Spring Boot for the backend.
 
-Major: Allow users to interact with other users.
-Uso: los usuarios tienen un chat, pueden ver us perfes y segui a otros usuarios
+2. **Major:** Implement real-time features using WebSockets or similar technology.
+   - *Usage:* WebSockets (STOMP) for real-time UI updates, live presence, friendships, tournaments, and chat.
 
-Minor: Use an ORM for the database.
-Uso: usamos una base de datos de este estilo que es postgreSQL
+3. **Major:** Allow users to interact with other users.
+   - *Usage:* Users can chat in real time, view user profiles, and add/manage friends.
 
-Minor: Custom-made design system with reusable components, including a proper color palette, typography, and icons (minimum: 10 reusable components).
-Uso: componentes reutilizables propios con paleta, tipografía e iconos (mínimo 10 componentes)
+4. **Minor:** Use an ORM for the database.
+   - *Usage:* Spring Data JPA (Hibernate) ORM connected to a PostgreSQL database.
 
-Minor: Support for multiple languages 
-Uso: Ingles, español y árabe, con sus botones superiores para alternar entre ellos
+5. **Minor:** Support for multiple languages.
+   - *Usage:* English, Spanish, and Arabic, with a top navigation switcher to toggle between them.
 
-Minor: Right-to-left (RTL) language support.
-Uso: soporte RTL completo para árabe con cambio fluido LTR/RTL
+6. **Minor:** Right-to-left (RTL) language support.
+   - *Usage:* Complete RTL layout support for Arabic with seamless LTR/RTL switching.
 
-Minor: Support for additional browsers.
-Uso: usaremos los dos navegadores extra mas compatibles entre ellos para eitar trabajo extra
+7. **Minor:** Support for additional browsers.
+   - *Usage:* Full compatibility across two additional modern browsers (Mozilla Firefox and Microsoft Edge) alongside Google Chrome.
 
+8. **Major:** Standard user management and authentication.
+   - *Usage:* Secure registration/login, profile & avatar management, friends with online status, integrated with chat and tournament points.
 
-Major: Standard user management and authentication.
-Uso: se incluye con el sistema de usuarios de chat y puntos de los torneos
+9. **Minor:** Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.).
+   - *Usage:* Remote sign-in implemented via 42 Intra OAuth 2.0.
 
-Minor: Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.).
-Uso: 42, gooogle o gitub, el mas facil para el inicio de sesion
+10. **Major:** Advanced permissions system.
+    - *Usage:* Role-based access (`USER` / `ADMIN`) where administrators manage users, create/manage tournaments, and record tournament scores.
 
+11. **Minor:** Implement a complete 2FA (Two-Factor Authentication) system for the users.
+    - *Usage:* TOTP two-factor authentication with QR code setup and 6-digit code verification.
 
-Major: Advanced permissions system
-Uso: tenemos adinistradores que suben toreneos apuntan las puntuaciones de los torneos y pueden grstionar foros
+12. **Major:** Implement WAF/ModSecurity (hardened) + HashiCorp Vault for secrets.
+    - *Usage:* Handled via Nginx configured with hardened OWASP ModSecurity WAF, paired with HashiCorp Vault for secret isolation.
 
+13. **Major:** Backend as microservices.
+    - *Usage:* Backend split into independent microservices (`user-service`, `social-service`, `tournament-service`, `websockets-service`) for modularity and maintainability.
 
-Minor: Implement a complete 2FA (Two-Factor Authentication) system for the users.
-Uso: autenticación en dos pasos con TOTP (código QR y verificación de 6 dígitos)
+14. **Minor:** GDPR compliance features.
+    - *Usage:* Personal data export (JSON + avatar) via email and cascading account deletion with email confirmation.
 
-Major: Implement WAF/ModSecurity (hardened) + HashiCorp Vault for secrets
-Uso: en principio lo hace la mayoria ngix 
-
-Major: Backend as microservices.
-Uso: separamos el back en microservicios para que se mas facil manejarlo
-
-Minor: GDPR compliance features.
-Uso: exportación de datos en JSON + avatar y eliminación de cuenta con confirmación por correo
-
-Minor/Major (Module of choice): Sistema de torneos personalizado.
-Uso: gestión de torneos, inscripciones, sorteo automático de brackets y ranking (1 o 2 puntos según alcance final)
+15. **Minor/Major (Module of choice):** Custom tournament management system.
+    - *Usage:* Custom real-world tournament management, inscriptions, automated bracket draw, match scoring, and rankings (1 or 2 points depending on final evaluation scope).

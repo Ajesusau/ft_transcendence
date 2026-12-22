@@ -8,6 +8,7 @@ import fr._42.transcendence.userservice.repository.UserRepository;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -26,12 +27,14 @@ public class UserService {
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final InternalUserDataClient internalUserDataClient;
     private final TokenBlacklistService tokenBlacklistService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService, TokenBlacklistService tokenBlacklistService) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService, InternalUserDataClient internalUserDataClient, TokenBlacklistService tokenBlacklistService) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 	    this.emailService = emailService;
+	    this.internalUserDataClient = internalUserDataClient;
 	    this.tokenBlacklistService = tokenBlacklistService;
     }
 
@@ -273,6 +276,7 @@ public class UserService {
 		return toAdminUserDataResponse(user);
 	}
 
+	@Transactional
 	public void adminDeleteUser(Long adminId, Long userId, String confirmation) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
@@ -290,8 +294,14 @@ public class UserService {
 
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(user.getId());
+		userRepository.flush();
+		internalUserDataClient.deleteSocialData(userId);
+		internalUserDataClient.deleteTournamentData(userId);
 		tokenBlacklistService.revokeUserTokens(user.getId());
-		emailService.sendDeletionConfirmation(email, username);
+		try {
+			emailService.sendDeletionConfirmation(email, username);
+		} catch (EmailSendException ignored) {
+		}
 	}
 
 	public void exportUserData(Long userId) {
@@ -312,17 +322,25 @@ public class UserService {
 			}
 		}
 
+		SocialUserDataExportResponse socialData = internalUserDataClient.exportSocialData(userId);
+		TournamentUserDataExportResponse tournamentData = internalUserDataClient.exportTournamentData(userId);
+
 		UserDataResponse data = new UserDataResponse(
 				user.getId(),
 				user.getName(),
 				user.getUsername(),
 				user.getEmail(),
 				user.isTwoFactorEnabled(),
-				user.getRole()
+				user.getRole(),
+				socialData.friendships(),
+				socialData.chatMessages(),
+				tournamentData.tournaments(),
+				tournamentData.positions()
 		);
 		emailService.sendDataExport(user.getEmail(), data, avatarBytes, avatarFilename);
 	}
 
+	@Transactional
 	public void deleteUser(Long userId, String confirmation){
 
 		User user = userRepository.findById(userId)
@@ -341,8 +359,14 @@ public class UserService {
 		exportUserData(user.getId());
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(userId);
+		userRepository.flush();
+		internalUserDataClient.deleteSocialData(userId);
+		internalUserDataClient.deleteTournamentData(userId);
 		tokenBlacklistService.revokeUserTokens(userId);
-		emailService.sendDeletionConfirmation(email, username);
+		try {
+			emailService.sendDeletionConfirmation(email, username);
+		} catch (EmailSendException ignored) {
+		}
 	}
 
 	public List<UserProfileResponse> getUsersByIds(List<Long> ids) {

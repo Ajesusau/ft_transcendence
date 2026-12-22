@@ -471,7 +471,7 @@ export default function TournamentRankingPage() {
 
     const checkEnrolled = useCallback(async (currentTournamentId: number): Promise<boolean> => {
         if (!token) return false;
-        const response = await authenticatedFetch('/tournament/inscription/get-mine', {}, token, logout);
+        const response = await authenticatedFetch('/tournament/inscription/me', {}, token, logout);
         if (!response.ok) {
             throw new TranslatedError(tr('errors.checkInscriptionHttp', { status: response.status }));
         }

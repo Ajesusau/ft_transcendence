@@ -14,4 +14,6 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
     boolean existsByRequesterIdAndAddresseeId(Long requesterId, Long addresseeId);
     List<Friendship> findAllByRequesterIdAndStatus(Long userId, FriendshipStatus status);
     List<Friendship> findAllByAddresseeIdAndStatus(Long userId, FriendshipStatus status);
+    List<Friendship> findAllByRequesterIdOrAddresseeId(Long requesterId, Long addresseeId);
+    void deleteByRequesterIdOrAddresseeId(Long requesterId, Long addresseeId);
 }

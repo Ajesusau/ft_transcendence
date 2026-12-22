@@ -3,6 +3,7 @@ package fr._42.transcendence.tournamentservice.service;
 import fr._42.transcendence.tournamentservice.entity.Inscription;
 import fr._42.transcendence.tournamentservice.repository.InscriptionRepository;
 import fr._42.transcendence.tournamentservice.repository.InscriptionUsersRepository;
+import fr._42.transcendence.tournamentservice.repository.MatchRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -14,13 +15,16 @@ public class TournamentStateService {
 
     private final InscriptionRepository inscriptionRepository;
     private final InscriptionUsersRepository inscriptionUsersRepository;
+    private final MatchRepository matchRepository;
 
     public TournamentStateService(
             InscriptionRepository inscriptionRepository,
-            InscriptionUsersRepository inscriptionUsersRepository
+            InscriptionUsersRepository inscriptionUsersRepository,
+            MatchRepository matchRepository
     ) {
         this.inscriptionRepository = inscriptionRepository;
         this.inscriptionUsersRepository = inscriptionUsersRepository;
+        this.matchRepository = matchRepository;
     }
 
     public Optional<TournamentStateView> getState(long tournamentId, Instant now) {
@@ -32,7 +36,10 @@ public class TournamentStateService {
         Inscription tournament = tournamentResult.orElseThrow();
         int capacity = Inscription.MAX_CAPACITY;
 
-        int enrolledParticipants = inscriptionUsersRepository.findByTournamentId(tournamentId).size();
+        boolean hasBracket = matchRepository.existsByTournament_Id(tournamentId);
+        int enrolledParticipants = hasBracket
+                ? capacity
+                : inscriptionUsersRepository.findByTournamentId(tournamentId).size();
         if (enrolledParticipants > capacity) {
             throw new IllegalStateException("The number of enrolled users exceeds the tournament capacity");
         }

@@ -9,4 +9,8 @@ public interface PositionRepository extends JpaRepository<Position, Long> {
 
     List<Position> findByTournament_Id(Long tournamentId);
 
+    List<Position> findByUserId(Long userId);
+
+    void deleteByUserId(Long userId);
+
 }

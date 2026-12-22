@@ -1,4 +1,4 @@
-import {useState, useEffect, useCallback} from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -88,7 +88,6 @@ function AdminPage(){
 
                 <div className="p-4 w-full max-w-2xl max-h-full flex flex-col border-4 border-[#0059E4] rounded-lg bg-[#AFCEFA]">
 
-                    {/* TITLE */}
                     <div className="mb-4 shrink-0 text-center text-[#0059E4] text-2xl md:text-4xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
                         {t('manage.title')}
                     </div>
@@ -107,7 +106,7 @@ function AdminPage(){
 
                     {!isLoading && !errorMessage && users.length === 0 ? (
                         <p className="text-center text-[#0059E4]">
-                            {t('friends.noFriends')}
+                            {t('manage.noUsers')}
                         </p>
                     ) : (
 

@@ -131,4 +131,12 @@ class GlobalExceptionHandler {
         ));
     }
 
+    @ExceptionHandler(InternalServiceUnavailableException.class)
+    public ResponseEntity<Map<String, String>> handleInternalServiceUnavailable(InternalServiceUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                "error", "SERVICE_UNAVAILABLE",
+                "message", ex.getMessage()
+        ));
+    }
+
 }

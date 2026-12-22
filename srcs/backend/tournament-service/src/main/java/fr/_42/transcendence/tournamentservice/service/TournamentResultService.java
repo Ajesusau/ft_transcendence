@@ -134,9 +134,6 @@ public class TournamentResultService {
         if (match.getWinner() != null) {
             return Result.ALREADY_PLAYED;
         }
-        if (match.getParticipantA() == null || match.getParticipantB() == null) {
-            return Result.NOT_READY_TO_PLAY;
-        }
         boolean previousRoundOpen = lockedMatches.stream()
                 .anyMatch(previous -> previous.getRoundNumber() < match.getRoundNumber()
                         && previous.getWinner() == null);
@@ -146,21 +143,28 @@ public class TournamentResultService {
 
         Long p1 = match.getParticipantA();
         Long p2 = match.getParticipantB();
-
-        Position position1 = positions.get(p1);
-        Position position2 = positions.get(p2);
-        if (position1 == null || position2 == null
-                || !position1.isPointsEntered() || !position2.isPointsEntered()
-                || !Objects.equals(position1.getPointsRound(), match.getRoundNumber())
-                || !Objects.equals(position2.getPointsRound(), match.getRoundNumber())) {
-            return Result.POINTS_PENDING;
+        Long winner;
+        if (p1 == null && p2 == null) {
+            match.setWinner(0L);
+            return Result.RECORDED;
+        } else if (p1 == null || p2 == null) {
+            winner = p1 != null ? p1 : p2;
+        } else {
+            Position position1 = positions.get(p1);
+            Position position2 = positions.get(p2);
+            if (position1 == null || position2 == null
+                    || !position1.isPointsEntered() || !position2.isPointsEntered()
+                    || !Objects.equals(position1.getPointsRound(), match.getRoundNumber())
+                    || !Objects.equals(position2.getPointsRound(), match.getRoundNumber())) {
+                return Result.POINTS_PENDING;
+            }
+            int points1 = position1.getPoints();
+            int points2 = position2.getPoints();
+            if (points1 == points2) {
+                return Result.TIE;
+            }
+            winner = points1 > points2 ? p1 : p2;
         }
-        int points1 = position1.getPoints();
-        int points2 = position2.getPoints();
-        if (points1 == points2) {
-            return Result.TIE;
-        }
-        Long winner = points1 > points2 ? p1 : p2;
 
         if (match.getNextMatchId() != null) {
             Match next = lockedMatches.stream()
