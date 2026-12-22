@@ -788,9 +788,9 @@ useEffect(() => {
     };
 }, [enrolledIdsKey, token, logout]);
 
-    const canEdit = !!tournament && !tournament.cancelled && tournament.openRound !== null && tournament.started; //controlador de botones
+    const canEdit = !!tournament && !tournament.cancelled && tournament.openRound !== null && tournament.started;
     const hasBracket = !!tournament?.bracket?.length;
-    const rankingRows = hasBracket //usa el ranking real si hay cuadro. si no, lista a los inscritos con 0 puntos y sin puesto.
+    const rankingRows = hasBracket
     ? tournament?.ranking ?? []
     : (tournament?.enrolled ?? []).map((id) => ({ id, points: 0, pointsEntered: false, pointsRound: null, rank: 0 }));
 
