@@ -10,7 +10,7 @@ const BASE_AVATAR = "/user_image.jpeg";
 
 export default function SettingsPage() {
     const { t, i18n } = useTranslation();
-    const { token } = useAuth();
+    const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const [name, setName] = useState<string>('');
@@ -66,6 +66,10 @@ export default function SettingsPage() {
                     signal: controller.signal,
                 });
                 if (!response.ok) {
+                    if (response.status === 401) {
+                        logout();
+                        return;
+                    }
                     throw new Error(t('errors.loadUserFailed'));
                 }
                 const data = await response.json();
@@ -94,7 +98,7 @@ export default function SettingsPage() {
         };
         getUserData();
         return () => controller.abort();
-    }, [token, convertImage, t]);
+    }, [token, logout, convertImage, t]);
 
     const handleProfileSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -114,6 +118,7 @@ export default function SettingsPage() {
             });
             if (!response.ok) {
                 if (response.status === 401) {
+                    logout();
                     throw new Error(t('errors.invalidCredentials'));
                 }
                 if (response.status === 409) {
@@ -215,6 +220,7 @@ export default function SettingsPage() {
 
             if (!response.ok) {
                 if (response.status === 401) {
+                    logout();
                     throw new Error(t('errors.invalidCredentials'));
                 }
                 throw new Error(t('settingsPage.errors.changeAvatarFailed'));
@@ -249,6 +255,7 @@ export default function SettingsPage() {
 
             if (!response.ok) {
                 if (response.status === 401) {
+                    logout();
                     throw new Error(t('errors.invalidCredentials'));
                 }
                 throw new Error(t('settingsPage.errors.deleteAvatarFailed'));
@@ -278,6 +285,7 @@ export default function SettingsPage() {
 
             if (!response.ok) {
                 if (response.status === 401) {
+                    logout();
                     throw new Error(t('errors.invalidCredentials'));
                 }
                 throw new Error(t('settingsPage.errors.exportFailed'));

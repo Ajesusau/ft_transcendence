@@ -90,6 +90,7 @@ export default function UserSettingsPage() {
                 });
                 if (!response.ok) {
                     if (response.status === 401) {
+                        logout();
                         throw new Error(t('errors.unauthorized'));
                     }
                     throw new Error(t('errors.loadUserFailed'));
