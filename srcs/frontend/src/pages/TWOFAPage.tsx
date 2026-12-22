@@ -150,7 +150,7 @@ export default function TWOFAPage() {
                         type="submit"
                         disabled={isLoading}
                         className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600">
-                        {isLoading ? 'common.loading' : 'common.continue'}
+                        {isLoading ? t('common.loading') : t('common.continue')}
                         <MdArrowForward className="ms-2 text-white text-xl rtl:rotate-180"/>
                     </button>
 

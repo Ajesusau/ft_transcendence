@@ -161,6 +161,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                         </label>
                         <input
                             id="init"
+                            dir="ltr"
                             type="datetime-local"
                             value={init}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInit(e.target.value)}
