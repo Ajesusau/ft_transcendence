@@ -297,16 +297,16 @@ function ChatPage() {
                                                 }`}
                                             >
                                                 <div className="min-w-0 flex flex-col">
-                                                    <p dir="ltr" className={`truncate font-bold text-sm ${
+                                                    <p className={`truncate font-bold text-sm ${
                                                         msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
                                                     }`}>
-                                                        @{msg.username}
+                                                        <bdi dir="ltr">@{msg.username}</bdi>
                                                     </p>
                                                     <div className="mt-1 flex min-w-0 items-end justify-between gap-3">
                                                         <p dir="auto" className="min-w-0 text-xs text-slate-700 wrap-anywhere">
                                                             {msg.content}
                                                         </p>
-                                                        <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
+                                                        <span className="shrink-0 text-[10px] text-slate-500">
                                                             {formatMessageTime(msg.createdAt, i18n.language)}
                                                         </span>
                                                     </div>

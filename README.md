@@ -42,7 +42,7 @@ All required project roles defined in the subject are assigned across the five t
 | **`albmarqu`** | **Product Owner (PO)**, Lead Frontend Developer | Defined product vision, UX flows, and backlog priorities; validated user-facing deliverables; led the React 19 + TypeScript + Tailwind CSS v4 frontend, auth/admin/social views, protected admin routing, and legal pages. |
 | **`aleortiz`** | **Technical Lead / Architect**, Backend & Infrastructure Developer | Coordinated cross-service integration; developed `websockets-service` (STOMP broker, JWT channel interceptor, Redis Pub/Sub relays, presence tracking), `social-service` friendships, Nginx + OWASP ModSecurity WAF, and Docker Compose orchestration. |
 | **`mpintor-`** | **Backend Developer** (Tournament Engine & Data Modeling) | Engineered the `tournament-service` domain logic, JPA entities and cascade relationships, scheduled automatic draws (`TournamentDrawScheduler`), single-elimination bracket generation, round closure & point validation services, ranking calculations, and standardized REST response contracts. |
-| **`lritado-`** | **Full-Stack Developer** (Tournament UI, Brackets & Rankings) | Built the interactive tournament frontend, visual bracket rendering, round scoring and phase-closure workflows, inscription validations, 3-language internationalization (`es`, `en`, `ar`) and full RTL layout mirroring.|
+| **`ltirado-`** | **Full-Stack Developer** (Tournament UI, Brackets & Rankings) | Built the interactive tournament frontend, visual bracket rendering, round scoring and phase-closure workflows, inscription validations, 3-language internationalization (`es`, `en`, `ar`) and full RTL layout mirroring.|
 
 ---
 

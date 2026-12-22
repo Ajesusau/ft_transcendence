@@ -28,6 +28,9 @@
     "authenticationError": "Authentication error",
     "loadingError": "Loading error",
     "emailExists": "This email already exists",
+    "emailOrUsernameExists": "This email or username is already in use",
+    "registerFailed": "Could not create account. Please check your details.",
+    "forbiddenOperation": "You do not have permission to perform this action",
     "incorrectEmail": "Incorrect email",
     "resetPasswordFailed": "Error resetting password",
     "usernameMismatch": "Username does not match",
@@ -96,7 +99,7 @@
     "disable": "Disable",
     "export": "Export Data",
     "exportSubtitle": "Get all your profile data",
-    "exportDescription": "Export data send you an email with all your profile metadata",
+    "exportDescription": "Export data sends you an email with all your profile metadata",
     "exportButton": "Export my data",
     "danger": "Danger Zone",
     "deleteSubtitle": "Delete your account",
@@ -123,7 +126,8 @@
       "changeAvatarFailed": "Failed to change avatar",
       "deleteAvatarFailed": "Failed to delete avatar",
       "exportFailed": "Failed to export user data",
-      "deleteAccountFailed": "Failed to delete user"
+      "deleteAccountFailed": "Failed to delete user",
+      "lastAdminDelete": "You cannot delete the last administrator account"
     }
   },
   "twoFA": {
@@ -212,6 +216,7 @@
       "loadUsersFailed": "Failed to load users",
       "missingUserId": "Missing user ID",
       "updateRoleFailed": "Failed to update role",
+      "lastAdminRole": "You cannot remove administrator permissions from the last administrator",
       "disable2FAFailed": "Failed to disable 2FA"
     }
   },

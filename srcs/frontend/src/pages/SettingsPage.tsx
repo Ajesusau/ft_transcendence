@@ -9,7 +9,7 @@ import DeleteAccount from "../components/DeleteAccount.tsx";
 const BASE_AVATAR = "/user_image.jpeg";
 
 export default function SettingsPage() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -113,8 +113,13 @@ export default function SettingsPage() {
                 body: JSON.stringify({ name, username, email }),
             });
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData?.message || t('settingsPage.errors.updateProfileFailed'));
+                if (response.status === 401) {
+                    throw new Error(t('errors.invalidCredentials'));
+                }
+                if (response.status === 409) {
+                    throw new Error(t('errors.emailOrUsernameExists'));
+                }
+                throw new Error(t('settingsPage.errors.updateProfileFailed'));
             }
             const data = await response.json();
             setName(data.name ?? '');
@@ -149,11 +154,10 @@ export default function SettingsPage() {
                     body: JSON.stringify({ currentPassword, newPassword }),
                 });
                 if (!response.ok) {
-                    const errorData = await response.json();
                     if (response.status === 401) {
                         throw new Error(t('errors.invalidCredentials'));
                     }
-                    throw new Error(errorData?.message || t('settingsPage.errors.updatePasswordFailed'));
+                    throw new Error(t('settingsPage.errors.updatePasswordFailed'));
                 }
                 setCurrentPassword('');
                 setNewPassword('');
@@ -210,11 +214,10 @@ export default function SettingsPage() {
             });
 
             if (!response.ok) {
-                const errorData = await response.json().catch(() => null);
                 if (response.status === 401) {
                     throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || t('settingsPage.errors.changeAvatarFailed'));
+                throw new Error(t('settingsPage.errors.changeAvatarFailed'));
             }
             const newAvatarPath = await response.text();
             const objectUrl = await convertImage(newAvatarPath);
@@ -245,11 +248,10 @@ export default function SettingsPage() {
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
                 if (response.status === 401) {
                     throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || t('settingsPage.errors.deleteAvatarFailed'));
+                throw new Error(t('settingsPage.errors.deleteAvatarFailed'));
             }
             setAvatarUrl(BASE_AVATAR);
             setAvatarMessage(t('settingsPage.messages.avatarDeleted'));
@@ -275,11 +277,10 @@ export default function SettingsPage() {
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
                 if (response.status === 401) {
                     throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || t('settingsPage.errors.exportFailed'));
+                throw new Error(t('settingsPage.errors.exportFailed'));
             }
             setExportMessage(t('settingsPage.messages.exportSent'));
         }
@@ -371,7 +372,7 @@ export default function SettingsPage() {
                                 <input
                                     id="name"
                                     type="text"
-                                    dir='auto'
+                                    dir={name ? 'auto' : i18n.dir()}
                                     value={name}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -387,7 +388,7 @@ export default function SettingsPage() {
                                 <input
                                     id="username"
                                     type="text"
-                                    dir='auto'
+                                    dir={username ? 'auto' : i18n.dir()}
                                     value={username}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"

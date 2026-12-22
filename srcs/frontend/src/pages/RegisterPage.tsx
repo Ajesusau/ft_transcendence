@@ -35,13 +35,11 @@ export default function RegisterForm() {
                 setEmail('');
                 setPassword('');
                 setIsLoading(false);
-                const errorData = await response.json();
                 if (response.status == 409){
-                    throw new Error(t('errors.emailExists'));
+                    throw new Error(t('errors.emailOrUsernameExists'));
                 }
                 else{
-                    throw new Error(errorData.message);
-                    //throw new Error('Invalid data');
+                    throw new Error(t('errors.registerFailed'));
                 }
             }
             navigate('/');
@@ -83,7 +81,7 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="name" className="text-sm font-medium text-white text-start">
+                    <label htmlFor="name" className="block text-sm font-medium text-white text-start">
                         {t('common.name')}
                     </label>
                     <input
@@ -99,7 +97,7 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="username" className="text-sm font-medium text-white text-start">
+                    <label htmlFor="username" className="block text-sm font-medium text-white text-start">
                         {t('common.username')}
                     </label>
                     <input
@@ -115,13 +113,13 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="email" className="text-sm font-medium text-white text-start">
+                    <label htmlFor="email" className="block text-sm font-medium text-white text-start">
                         {t('common.email')}
                     </label>
                     <input
                         id="email"
                         type="email"
-                        dir="ltr"
+                        dir={email ? 'ltr' : i18n.dir()}
                         value={email}
                         placeholder={t('loginRegister.emailPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
@@ -131,7 +129,7 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="password" className="text-sm font-medium text-white text-start">
+                    <label htmlFor="password" className="block text-sm font-medium text-white text-start">
                         {t('common.password')}
                     </label>
                     <input

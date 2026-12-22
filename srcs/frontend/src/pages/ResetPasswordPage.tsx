@@ -4,7 +4,7 @@ import Footer from '../components/Footer.tsx';
 import Language from "../components/Language.tsx";
 
 export default function ResetPasswordPage() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [email, setEmail] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
@@ -79,7 +79,7 @@ export default function ResetPasswordPage() {
                         <input
                             id="email"
                             type="email"
-                            dir="ltr"
+                            dir={email ? 'ltr' : i18n.dir()}
                             value={email}
                             placeholder={t('loginRegister.emailPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}

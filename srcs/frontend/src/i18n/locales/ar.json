@@ -28,6 +28,9 @@
     "authenticationError": "خطأ في المصادقة",
     "loadingError": "خطأ في التحميل",
     "emailExists": "هذا البريد الإلكتروني مسجّل بالفعل",
+    "emailOrUsernameExists": "هذا البريد الإلكتروني أو اسم المستخدم قيد الاستخدام بالفعل",
+    "registerFailed": "تعذّر إنشاء الحساب. يرجى التحقق من بياناتك.",
+    "forbiddenOperation": "ليس لديك صلاحية لتنفيذ هذا الإجراء",
     "incorrectEmail": "البريد الإلكتروني غير صحيح",
     "resetPasswordFailed": "خطأ في إعادة تعيين كلمة المرور",
     "usernameMismatch": "اسم المستخدم غير متطابق",
@@ -123,7 +126,8 @@
       "changeAvatarFailed": "تعذّر تغيير الصورة الرمزية",
       "deleteAvatarFailed": "تعذّر إزالة الصورة الرمزية",
       "exportFailed": "تعذّر تصدير بيانات المستخدم",
-      "deleteAccountFailed": "تعذّر حذف الحساب"
+      "deleteAccountFailed": "تعذّر حذف الحساب",
+      "lastAdminDelete": "لا يمكنك حذف آخر حساب مسؤول"
     }
   },
   "twoFA": {
@@ -212,6 +216,7 @@
       "loadUsersFailed": "تعذّر تحميل المستخدمين",
       "missingUserId": "معرّف المستخدم مفقود",
       "updateRoleFailed": "تعذّر تحديث الدور",
+      "lastAdminRole": "لا يمكنك إزالة صلاحيات المسؤول من آخر مسؤول",
       "disable2FAFailed": "تعذّر تعطيل المصادقة الثنائية"
     }
   },

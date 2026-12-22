@@ -248,11 +248,11 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                                 />
 
                                 <div className="min-w-0 flex-1">
-                                    <p dir="auto" className="truncate font-bold text-[#0059E4]">
-                                        {user.name}
+                                    <p className="truncate font-bold text-[#0059E4]">
+                                        <bdi>{user.name}</bdi>
                                     </p>
-                                    <p dir="ltr" className="truncate text-sm text-slate-700">
-                                        @{user.username}
+                                    <p className="truncate text-sm text-slate-700">
+                                        <bdi dir="ltr">@{user.username}</bdi>
                                     </p>
                                 </div>
 

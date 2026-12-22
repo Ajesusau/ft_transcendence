@@ -214,11 +214,11 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                 </button>
 
                                 <div className="min-w-0 flex-1 text-center md:text-start">
-                                    <p dir="auto" className="truncate font-bold text-[#0059E4]">
-                                        {friend.name}
+                                    <p className="truncate font-bold text-[#0059E4]">
+                                        <bdi>{friend.name}</bdi>
                                     </p>
-                                    <p dir="ltr" className="truncate text-sm text-slate-700">
-                                        @{friend.username}
+                                    <p className="truncate text-sm text-slate-700">
+                                        <bdi dir="ltr">@{friend.username}</bdi>
                                     </p>
                                     <p className="truncate text-xs text-slate-600">
                                         {t(STATUS_LABEL[status])}

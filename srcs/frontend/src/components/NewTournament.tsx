@@ -9,7 +9,7 @@ type NewTourProps = {
 };
 
 export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
@@ -47,12 +47,11 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
             });
             if (!response.ok) {
                 setIsLoading(false);
-                const errorData = await response.json();
                 if (response.status === 401){
                     logout();
                     throw new Error(t('errors.sessionExpired'));
                 }
-                throw new Error(errorData?.message || t('tournaments.errors.createFailed'));
+                throw new Error(t('tournaments.errors.createFailed'));
             }
             setName('');
             setDescription('');
@@ -94,13 +93,13 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                 >
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="name" className="text-xs font-medium text-start">
+                        <label htmlFor="name" className="block text-xs font-medium text-start">
                             {t('common.name')}
                         </label>
                         <input
                             id="name"
                             type="text"
-                            dir="auto"
+                            dir={name ? 'auto' : i18n.dir()}
                             value={name}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
@@ -109,13 +108,13 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="description" className="text-xs font-medium text-start">
+                        <label htmlFor="description" className="block text-xs font-medium text-start">
                             {t('tournaments.description')}
                         </label>
                         <textarea
                             id="description"
                             name="description"
-                            dir="auto"
+                            dir={description ? 'auto' : i18n.dir()}
                             rows={10}
                             cols={30}
                             value={description}
@@ -126,13 +125,13 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="location" className="text-xs font-medium text-start">
+                        <label htmlFor="location" className="block text-xs font-medium text-start">
                             {t('tournaments.location')}
                         </label>
                         <input
                             id="location"
                             type="text"
-                            dir="auto"
+                            dir={location ? 'auto' : i18n.dir()}
                             value={location}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
@@ -141,7 +140,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="inscription" className="text-xs font-medium text-start">
+                        <label htmlFor="inscription" className="block text-xs font-medium text-start">
                             {t('tournaments.inscription-end')}
                         </label>
                         <input
@@ -156,7 +155,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="init" className="text-xs font-medium text-start">
+                        <label htmlFor="init" className="block text-xs font-medium text-start">
                             {t('tournaments.date')}
                         </label>
                         <input

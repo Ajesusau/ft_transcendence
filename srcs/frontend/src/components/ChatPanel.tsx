@@ -187,17 +187,17 @@ function ChatPanel() {
                                     className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                 />
                                 <div className="min-w-0 flex-1 flex flex-col">
-                                    <p dir="auto" className="truncate font-bold text-[#0059E4] text-sm">
-                                        {friend.name}
+                                    <p className="truncate font-bold text-[#0059E4] text-sm">
+                                        <bdi>{friend.name}</bdi>
                                     </p>
-                                    <p dir="ltr" className="truncate text-xs text-slate-700">
-                                        @{friend.username}
+                                    <p className="truncate text-xs text-slate-700">
+                                        <bdi dir="ltr">@{friend.username}</bdi>
                                     </p>
                                     <div className="mt-1 flex min-w-0 items-end justify-between gap-2">
-                                        <p dir="auto" className="truncate text-xs text-slate-600">
-                                            {friend.lastMessage}
+                                        <p className="truncate text-xs text-slate-600">
+                                            <bdi>{friend.lastMessage}</bdi>
                                         </p>
-                                        <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
+                                        <span className="shrink-0 text-[10px] text-slate-500">
                                             {formatMessageDate(friend.lastMessageAt, i18n.language)}
                                         </span>
                                     </div>

@@ -20,22 +20,9 @@ async function loadAvatar(imageUrl: string, token: string, signal: AbortSignal, 
     return URL.createObjectURL(await response.blob());
 }
 
-async function getResponseError(response: Response, fallback: string): Promise<string> {
-    const payload: unknown = await response.json().catch(() => null);
-    if (
-        payload &&
-        typeof payload === 'object' &&
-        'message' in payload &&
-        typeof payload.message === 'string'
-    ) {
-        return payload.message;
-    }
-    return fallback;
-}
-
 export default function UserSettingsPage() {
     const { id } = useParams();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token, logout } = useAuth();
     const navigate = useNavigate();
 
@@ -102,7 +89,10 @@ export default function UserSettingsPage() {
                     signal: controller.signal,
                 });
                 if (!response.ok) {
-                    throw new Error(await getResponseError(response, t('errors.loadUserFailed')));
+                    if (response.status === 401) {
+                        throw new Error(t('errors.unauthorized'));
+                    }
+                    throw new Error(t('errors.loadUserFailed'));
                 }
 
                 const data: UserAdmin = await response.json();
@@ -164,7 +154,13 @@ export default function UserSettingsPage() {
                 body: JSON.stringify({ name, username, email, role: user.role }),
             });
             if (!response.ok) {
-                throw new Error(await getResponseError(response, t('settingsPage.errors.updateProfileFailed')));
+                if (response.status === 409) {
+                    throw new Error(t('errors.emailOrUsernameExists'));
+                }
+                if (response.status === 403) {
+                    throw new Error(t('errors.forbiddenOperation'));
+                }
+                throw new Error(t('settingsPage.errors.updateProfileFailed'));
             }
 
             const updatedUser: UserAdmin = await response.json();
@@ -196,7 +192,10 @@ export default function UserSettingsPage() {
                 },
             });
             if (!response.ok) {
-                throw new Error(await getResponseError(response, t('settingsPage.errors.deleteAvatarFailed')));
+                if (response.status === 403) {
+                    throw new Error(t('errors.forbiddenOperation'));
+                }
+                throw new Error(t('settingsPage.errors.deleteAvatarFailed'));
             }
             setAvatarUrl(BASE_AVATAR);
             setUser((currentUser) => currentUser ? { ...currentUser, avatarUrl: '' } : currentUser);
@@ -226,7 +225,10 @@ export default function UserSettingsPage() {
             });
 
             if (!response.ok) {
-                throw new Error(await getResponseError(response, t('manage.errors.updateRoleFailed')));
+                if (response.status === 403) {
+                    throw new Error(t('manage.errors.lastAdminRole'));
+                }
+                throw new Error(t('manage.errors.updateRoleFailed'));
             }
             const newRole = wasAdmin ? 'USER' : 'ADMIN';
             setUser(current => current ? { ...current, role: newRole } : current);
@@ -253,7 +255,10 @@ export default function UserSettingsPage() {
                 headers: { Authorization: `Bearer ${token}` },
             });
             if (!response.ok) {
-                throw new Error(await getResponseError(response, t('manage.errors.disable2FAFailed')));
+                if (response.status === 403) {
+                    throw new Error(t('errors.forbiddenOperation'));
+                }
+                throw new Error(t('manage.errors.disable2FAFailed'));
             }
             setTwoFactor(false);
             setUser((currentUser) => currentUser ? { ...currentUser, twoFactor: false } : currentUser);
@@ -289,7 +294,10 @@ export default function UserSettingsPage() {
                 body: JSON.stringify({ confirmation: deleteConfirmation }),
             });
             if (!response.ok) {
-                throw new Error(await getResponseError(response, t('settingsPage.errors.deleteAccountFailed')));
+                if (response.status === 403) {
+                    throw new Error(t('settingsPage.errors.lastAdminDelete'));
+                }
+                throw new Error(t('settingsPage.errors.deleteAccountFailed'));
             }
             navigate('/manage', { replace: true });
         }
@@ -346,7 +354,7 @@ export default function UserSettingsPage() {
                                 <input
                                     id="name"
                                     type="text"
-                                    dir="auto"
+                                    dir={name ? 'auto' : i18n.dir()}
                                     value={name}
                                     onChange={(event: ChangeEvent<HTMLInputElement>) => setName(event.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -360,7 +368,7 @@ export default function UserSettingsPage() {
                                 <input
                                     id="username"
                                     type="text"
-                                    dir="auto"
+                                    dir={username ? 'auto' : i18n.dir()}
                                     value={username}
                                     onChange={(event: ChangeEvent<HTMLInputElement>) => setUsername(event.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -402,7 +410,7 @@ export default function UserSettingsPage() {
                             <div className="p-2 ps-4 pe-4 rounded border border-red-700">
                                 <div className="flex flex-col items-center justify-center">
                                     <b className="m-2 text-sm text-red-700">
-                                        {t('settingsPage.deleteAvatar')}
+                                        {t('manage.settings.deleteAvatar')}
                                     </b>
                                     <p className="m-2 text-xs">
                                         {t('manage.settings.deleteAvatarDescription')}
@@ -518,7 +526,7 @@ export default function UserSettingsPage() {
                         <input
                             id="delete-confirmation"
                             type="text"
-                            dir="auto"
+                            dir={deleteConfirmation ? 'auto' : i18n.dir()}
                             value={deleteConfirmation}
                             onChange={(event) => setDeleteConfirmation(event.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"

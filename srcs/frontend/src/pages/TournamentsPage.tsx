@@ -111,7 +111,7 @@ function TournamentPanel(){
                             {tournaments.length === 0 ? (
                                 <tr>
                                     <td
-                                        colSpan={4}
+                                        colSpan={5}
                                         className="px-2 py-6 text-center text-xs md:text-sm opacity-75"
                                     >
                                         {!isLoading && t('tournaments.blank')}
@@ -137,10 +137,10 @@ function TournamentPanel(){
                                         <td dir="auto" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
                                             {tournament.location}
                                         </td>
-                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
                                             {new Date(tournament.inscriptionEventTime).toLocaleDateString(i18n.language)}
                                         </td>
-                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
                                             {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
                                         </td>
                                         <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg">

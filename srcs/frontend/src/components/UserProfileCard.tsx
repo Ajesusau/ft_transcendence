@@ -149,10 +149,10 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                     >
                         {t('common.chat')}
                     </button>
-                    <h2 dir="auto" className="m-2 text-xl font-bold text-[#0059E4]">
+                    <h2 className="m-2 text-xl font-bold text-[#0059E4]">
                         {t('common.tournaments')}
                     </h2>
-                    <p dir="auto" className="text-sm text-slate-700">
+                    <p className="text-sm text-slate-700">
                         {t('friends.userProfile.tournaments')}
                     </p>
 
@@ -173,8 +173,8 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                                     key={tournament.id}
                                     className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
                                 >
-                                    <span dir="auto" className="font-semibold">
-                                        · {tournament.name}
+                                    <span className="font-semibold">
+                                        · <bdi>{tournament.name}</bdi>
                                     </span>
                                 </li>
                             ))

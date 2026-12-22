@@ -22,10 +22,10 @@ export default function TWOFAPage() {
         if (!tempToken) {
             navigate('/', {
                 replace: true,
-                state: { error: t('twoFA.errors.sessionExpired') }
+                state: { errorKey: 'twoFA.errors.sessionExpired' }
             });
         }
-    }, [tempToken, navigate, t]);
+    }, [tempToken, navigate]);
 
     const handleCodeChange = (value: string, index: number) => {
         if (!/^\d?$/.test(value)) return; // Solo nums
@@ -89,7 +89,7 @@ export default function TWOFAPage() {
 
     return (
         <div className="flex flex-col min-h-screen">
-            <div className="bg-custom flex-1">
+            <div className="bg-custom flex-1 relative">
 
                 <div className="absolute top-4 end-6 z-50 border-none rounded-lg bg-neutral-800/70">
                     <div className="hidden md:flex text-xs">

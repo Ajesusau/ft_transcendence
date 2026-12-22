@@ -28,6 +28,9 @@
     "authenticationError": "Error de autenticación",
     "loadingError": "Error al cargar",
     "emailExists": "Este correo electrónico ya está registrado",
+    "emailOrUsernameExists": "Este correo electrónico o nombre de usuario ya está en uso",
+    "registerFailed": "No se pudo crear la cuenta. Revisa tus datos.",
+    "forbiddenOperation": "No tienes permiso para realizar esta acción",
     "incorrectEmail": "Correo electrónico incorrecto",
     "resetPasswordFailed": "Error al restablecer la contraseña",
     "usernameMismatch": "El nombre de usuario no coincide",
@@ -123,7 +126,8 @@
       "changeAvatarFailed": "No se pudo cambiar el avatar",
       "deleteAvatarFailed": "No se pudo eliminar el avatar",
       "exportFailed": "No se pudieron exportar los datos del usuario",
-      "deleteAccountFailed": "No se pudo eliminar la cuenta"
+      "deleteAccountFailed": "No se pudo eliminar la cuenta",
+      "lastAdminDelete": "No puedes eliminar la última cuenta de administrador"
     }
   },
   "twoFA": {
@@ -212,6 +216,7 @@
       "loadUsersFailed": "Error al cargar los usuarios",
       "missingUserId": "Falta el identificador de usuario",
       "updateRoleFailed": "No se pudo actualizar el rol",
+      "lastAdminRole": "No puedes quitar permisos al último administrador",
       "disable2FAFailed": "No se pudo desactivar el 2FA"
     }
   },

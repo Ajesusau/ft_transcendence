@@ -81,15 +81,15 @@ function TournamentPanel(){
                             key={tournament.id}
                             className="px-2 py-1 flex w-max flex-nowrap items-center text-sm text-[#0059E4] hover:bg-white/40 rounded"
                         >
-                            <span dir="auto" className="font-semibold">
-                                · {tournament.name}
+                            <span className="font-semibold">
+                                · <bdi>{tournament.name}</bdi>
                             </span>
                             <TfiLayoutLineSolid className="m-2"/>
-                            <span dir="auto" className="font-semibold">
-                                {tournament.location}
+                            <span className="font-semibold">
+                                <bdi>{tournament.location}</bdi>
                             </span>
                             <TfiLayoutLineSolid className="m-2"/>
-                            <span dir="ltr" className="text-xs ms-2 opacity-70">
+                            <span className="text-xs ms-2 opacity-70">
                                 {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
                             </span>
                         </li>
