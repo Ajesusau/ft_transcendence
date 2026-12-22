@@ -8,7 +8,7 @@ import { Si42 } from "react-icons/si";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 export default function RegisterForm() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [name, setName] = useState<string>('');
 	const [username, setUsername] = useState<string>('');
     const [email, setEmail] = useState<string>('');
@@ -35,19 +35,17 @@ export default function RegisterForm() {
                 setEmail('');
                 setPassword('');
                 setIsLoading(false);
-                const errorData = await response.json();
                 if (response.status == 409){
-                    throw new Error('This email already exists');
+                    throw new Error(t('errors.emailOrUsernameExists'));
                 }
                 else{
-                    throw new Error(errorData.message);
-                    //throw new Error('Invalid data');
+                    throw new Error(t('errors.registerFailed'));
                 }
             }
             navigate('/');
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -83,13 +81,13 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="name" className="text-sm font-medium text-white text-start">
+                    <label htmlFor="name" className="block text-sm font-medium text-white text-start">
                         {t('common.name')}
                     </label>
                     <input
                         id="name"
                         type="text"
-                        dir="auto"
+                        dir={name ? 'auto' : i18n.dir()}
                         value={name}
                         placeholder={t('register.namePlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
@@ -99,13 +97,13 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="username" className="text-sm font-medium text-white text-start">
+                    <label htmlFor="username" className="block text-sm font-medium text-white text-start">
                         {t('common.username')}
                     </label>
                     <input
                         id="username"
                         type="text"
-                        dir="auto"
+                        dir={username ? 'auto' : i18n.dir()}
                         value={username}
                         placeholder={t('register.usernamePlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
@@ -115,13 +113,13 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="email" className="text-sm font-medium text-white text-start">
+                    <label htmlFor="email" className="block text-sm font-medium text-white text-start">
                         {t('common.email')}
                     </label>
                     <input
                         id="email"
                         type="email"
-                        dir="ltr"
+                        dir={email ? 'ltr' : i18n.dir()}
                         value={email}
                         placeholder={t('loginRegister.emailPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
@@ -131,7 +129,7 @@ export default function RegisterForm() {
                 </div>
 
                 <div className="mb-2 w-full">
-                    <label htmlFor="password" className="text-sm font-medium text-white text-start">
+                    <label htmlFor="password" className="block text-sm font-medium text-white text-start">
                         {t('common.password')}
                     </label>
                     <input

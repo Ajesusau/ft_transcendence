@@ -22,7 +22,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
     const [requests, setRequests] = useState<UserProfile[]>([]);
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
-        if (!token) throw new Error('No hay sesión activa');
+        if (!token) throw new Error(t('errors.unauthorized'));
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: {
@@ -30,10 +30,10 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
             },
         })
         if (!response.ok) {
-            throw new Error('Failed to load avatar');
+            throw new Error(t('errors.loadAvatarFailed'));
         }
         return URL.createObjectURL(await response.blob());
-    }, [token]);
+    }, [token, t]);
 
     const loadRequests = useCallback(async () => {
         if (token) {
@@ -47,7 +47,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
                     },
                 });
                 if (!response.ok) {
-                    throw new Error('No se pudieron cargar las solicitudes');
+                    throw new Error(t('friends.errors.loadRequestsError'));
                 }
                 const ids: UserId[] = await response.json();
                 if (ids.length === 0) {
@@ -63,7 +63,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
                     body: JSON.stringify(ids.map(request => request.userId)),
                 });
                 if (!profilesResponse.ok) {
-                    throw new Error('No se pudieron cargar los perfiles');
+                    throw new Error(t('friends.errors.loadProfilesError'));
                 }
                 const profiles: UserProfile[] = await profilesResponse.json();
                 const requestsIds = await Promise.all(profiles.map(async profile => {
@@ -94,7 +94,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
         else {
             setIsLoading(false);
             logout();
-            setErrorMessage('Unathorized');
+            setErrorMessage(t('errors.unauthorized'));
         }
     }, [token, logout, t, convertImage]);
 
@@ -130,7 +130,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
         else {
             setIsAccepting(false);
             logout();
-            throw new Error('Unathorized');
+            throw new Error(t('errors.unauthorized'));
         }
     }
 
@@ -162,7 +162,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
         else {
             setIsDeclining(false);
             logout();
-            throw new Error('Unathorized');
+            throw new Error(t('errors.unauthorized'));
         }
     }
 
@@ -207,11 +207,11 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
                                 />
 
                                 <div className="min-w-0 flex-1">
-                                    <p dir="auto" className="truncate font-bold text-[#0059E4]">
-                                        {user.name}
+                                    <p className="truncate font-bold text-[#0059E4]">
+                                        <bdi>{user.name}</bdi>
                                     </p>
-                                    <p dir="ltr" className="truncate text-sm text-slate-700">
-                                        @{user.username}
+                                    <p className="truncate text-sm text-slate-700">
+                                        <bdi dir="ltr">@{user.username}</bdi>
                                     </p>
                                 </div>
 

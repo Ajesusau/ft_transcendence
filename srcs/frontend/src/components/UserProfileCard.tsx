@@ -74,25 +74,25 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                     //const errorData = await response.json();
                     if (response.status == 401){
                         //throw new Error(errorData.message);
-                        throw new Error('Unathorized, token invalid or expired.');
+                        throw new Error(t('errors.sessionExpired'));
                     }
                     else{
                         //throw new Error(errorData.message);
-                        throw new Error('Loading error');
+                        throw new Error(t('errors.loadingError'));
                     }
                 }
                 const data: Tournament[] = await response.json();
                 setTournaments(data);
             }
             catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
             finally {
                 setIsLoading(false);
             }
         }
         loadTournaments();
-    }, [token, logout, profile]);
+    }, [token, logout, profile, t]);
 
     if (!profile) return null;
 
@@ -147,12 +147,12 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                         }}
                         className="m-4 px-4 py-2 shrink-0 rounded border border-lime-700 bg-lime-600/50  text-sm font-semibold text-neutral-200 hover:bg-lime-600 hover:text-black hover:border-black cursor-pointer"
                     >
-                        {t('common.chat', 'Chat')}
+                        {t('common.chat')}
                     </button>
-                    <h2 dir="auto" className="m-2 text-xl font-bold text-[#0059E4]">
+                    <h2 className="m-2 text-xl font-bold text-[#0059E4]">
                         {t('common.tournaments')}
                     </h2>
-                    <p dir="auto" className="text-sm text-slate-700">
+                    <p className="text-sm text-slate-700">
                         {t('friends.userProfile.tournaments')}
                     </p>
 
@@ -173,8 +173,8 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                                     key={tournament.id}
                                     className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
                                 >
-                                    <span dir="auto" className="font-semibold">
-                                        · {tournament.name}
+                                    <span className="font-semibold">
+                                        · <bdi>{tournament.name}</bdi>
                                     </span>
                                 </li>
                             ))

@@ -4,26 +4,53 @@
     "username": "اسم المستخدم",
     "email": "البريد الإلكتروني",
     "password": "كلمة المرور",
+    "newPassword": "كلمة المرور الجديدة",
     "loading": "جارٍ التحميل...",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "tournaments": "البطولات",
+    "friends": "الأصدقاء",
+    "manage": "الإدارة",
+    "chat": "الدردشة",
+    "continue": "متابعة"
   },
   "errors": {
     "incorrectEmailOrPassword": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
-    "connectionError": "خطأ في الاتصال"
+    "connectionError": "خطأ في الاتصال",
+    "unequalPasswords": "كلمتا المرور غير متطابقتين",
+    "oauthFailed": "تعذّر تسجيل الدخول باستخدام 42. يرجى المحاولة مرة أخرى.",
+    "oauthEmailExists": "يوجد بالفعل حساب بهذا البريد الإلكتروني. يرجى تسجيل الدخول باستخدام كلمة المرور.",
+    "unauthorized": "غير مصرّح",
+    "sessionExpired": "غير مصرّح: الجلسة غير صالحة أو منتهية الصلاحية.",
+    "notAuthenticated": "أنت غير مصادق عليه. يرجى تسجيل الدخول مرة أخرى.",
+    "invalidCredentials": "بيانات الاعتماد غير صالحة",
+    "authenticationError": "خطأ في المصادقة",
+    "loadingError": "خطأ في التحميل",
+    "emailExists": "هذا البريد الإلكتروني مسجّل بالفعل",
+    "emailOrUsernameExists": "هذا البريد الإلكتروني أو اسم المستخدم قيد الاستخدام بالفعل",
+    "registerFailed": "تعذّر إنشاء الحساب. يرجى التحقق من بياناتك.",
+    "forbiddenOperation": "ليس لديك صلاحية لتنفيذ هذا الإجراء",
+    "incorrectEmail": "البريد الإلكتروني غير صحيح",
+    "resetPasswordFailed": "خطأ في إعادة تعيين كلمة المرور",
+    "usernameMismatch": "اسم المستخدم غير متطابق",
+    "loadUserFailed": "تعذّر تحميل بيانات المستخدم",
+    "loadAvatarFailed": "تعذّر تحميل الصورة الرمزية",
+    "logoutFailed": "تعذّر تسجيل الخروج"
   },
   "login": {
     "title": "مرحبًا بعودتك",
     "description": "أدخل بياناتك",
     "forgotPassword": "هل نسيت كلمة المرور؟",
     "submit": "تسجيل الدخول",
-    "googleOauth": "تسجيل الدخول باستخدام Google",
+    "42Oauth": "تسجيل الدخول باستخدام ",
     "noAccount": "ليس لديك حساب؟"
   },
   "register": {
     "title": "إنشاء حساب",
-    "namePlaceholder": "اختر اسم المستخدم الخاص بك",
-    "usernamePlaceholder": "أدخل اسمك",
-    "googleOauth": "التسجيل باستخدام Google"
+    "namePlaceholder": "أدخل اسمك",
+    "usernamePlaceholder": "اختر اسم المستخدم الخاص بك",
+    "42Oauth": "التسجيل باستخدام "
   },
   "loginRegister": {
     "emailPlaceholder": "أدخل عنوان البريد الإلكتروني الخاص بك",
@@ -31,7 +58,18 @@
     "separator": "أو",
     "signUp": "التسجيل"
   },
+  "reset": {
+    "title": "إعادة تعيين كلمة المرور",
+    "description1": "يرجى إدخال عنوان البريد الإلكتروني المرتبط بحسابك.",
+    "description2": "سنرسل لك بريدًا إلكترونيًا لإعادة تعيين كلمة المرور.",
+    "sendEmail": "إرسال البريد الإلكتروني",
+    "go2Email": "انتقل إلى صندوق الوارد في بريدك الإلكتروني",
+    "change": "تغيير كلمة المرور",
+    "enterPassword": "أدخل كلمة المرور الجديدة:",
+    "repeatPassword": "أعد إدخال كلمة المرور الجديدة:"
+  },
   "footer": {
+    "copyright": "حقوق النشر.",
     "allRightsReserved": "جميع الحقوق محفوظة.",
     "termsService": "شروط الخدمة",
     "privacyPolicy": "سياسة الخصوصية"
@@ -41,11 +79,163 @@
     "english": "الإنجليزية",
     "spanish": "الإسبانية",
     "arabic": "العربية"
-    
   },
   "settingsDropdown": {
+    "adminBadge": "مسؤول",
     "editProfile": "تعديل الملف الشخصي",
     "logout": "تسجيل الخروج"
+  },
+  "settingsPage": {
+    "title": "إعدادات المستخدم",
+    "profile": "معلومات الملف الشخصي",
+    "updateProfile": "حدّث معلومات ملفك الشخصي",
+    "updatePassword": "حدّث كلمة المرور الخاصة بك",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "twoFA": "المصادقة الثنائية",
+    "twoFASubtitle": "أضف طبقة أمان إضافية",
+    "twoFADescription": "المصادقة الثنائية هي نظام أمان يتطلب أكثر من وسيلة مصادقة من فئات مستقلة من بيانات الاعتماد.",
+    "enable": "تفعيل",
+    "disable": "تعطيل",
+    "export": "تصدير البيانات",
+    "exportSubtitle": "احصل على جميع بيانات ملفك الشخصي",
+    "exportDescription": "يرسل لك تصدير البيانات بريدًا إلكترونيًا يحتوي على جميع بيانات ملفك الشخصي",
+    "exportButton": "تصدير بياناتي",
+    "danger": "منطقة الخطر",
+    "deleteSubtitle": "احذف حسابك",
+    "deleteDescription": "بمجرد حذف حسابك، لا يمكن التراجع عن ذلك. ستُفقد جميع معلوماتك.",
+    "deleteButton": "حذف الحساب",
+    "deleteUsername": "أكّد اسم المستخدم الخاص بك:",
+    "deleteConfirmation": "هل أنت متأكد أنك تريد حذف حسابك؟",
+    "deleteConfirmationButton": "تأكيد الحذف",
+    "changeAvatar": "تغيير الصورة الرمزية",
+    "deleteAvatar": "إزالة الصورة الرمزية",
+    "messages": {
+      "profileUpdated": "تم تحديث الملف الشخصي بنجاح",
+      "passwordChanged": "تم تغيير كلمة المرور بنجاح",
+      "avatarChanged": "تم تغيير الصورة الرمزية بنجاح",
+      "avatarDeleted": "تمت إزالة الصورة الرمزية بنجاح",
+      "exportSent": "تم إرسال بريد التصدير الإلكتروني"
+    },
+    "errors": {
+      "updateProfileFailed": "تعذّر تحديث الملف الشخصي",
+      "updatePasswordFailed": "تعذّر تحديث كلمة المرور",
+      "emptyNewPassword": "لا يمكن أن تكون كلمة المرور الجديدة فارغة",
+      "invalidAvatarType": "يُسمح فقط بصور JPEG أو PNG أو WebP",
+      "avatarTooLarge": "يجب أن يكون حجم الصورة أقل من 10 ميغابايت",
+      "changeAvatarFailed": "تعذّر تغيير الصورة الرمزية",
+      "deleteAvatarFailed": "تعذّر إزالة الصورة الرمزية",
+      "exportFailed": "تعذّر تصدير بيانات المستخدم",
+      "deleteAccountFailed": "تعذّر حذف الحساب",
+      "lastAdminDelete": "لا يمكنك حذف آخر حساب مسؤول"
+    }
+  },
+  "twoFA": {
+    "enableTitle": "تفعيل المصادقة الثنائية (2FA)",
+    "disableTitle": "تعطيل المصادقة الثنائية (2FA)",
+    "scanQR": "امسح رمز الاستجابة السريعة (QR) أدناه",
+    "enterCode": "أدخل الرمز من تطبيق المصادقة الثنائية الخاص بك",
+    "enableButton": "تفعيل 2FA",
+    "disableButton": "تعطيل 2FA",
+    "confirmAccount": "أكّد حسابك",
+    "sendCode": "أرسلنا رمزًا إلى تطبيق المصادقة الثنائية (2FA) الخاص بك",
+    "errors": {
+      "sessionExpired": "انتهت صلاحية جلسة المصادقة الثنائية. يرجى تسجيل الدخول مرة أخرى.",
+      "qrGenerateFailed": "تعذّر إنشاء رمز الاستجابة السريعة (QR). يرجى المحاولة مرة أخرى.",
+      "incompleteCode": "أدخل الرمز المكوّن من 6 أرقام",
+      "invalidCode": "الرمز غير صالح أو منتهي الصلاحية. يرجى المحاولة برمز جديد.",
+      "failed": "فشلت المصادقة الثنائية. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "tournaments": {
+    "registered": "بطولاتك",
+    "new": "بطولة جديدة",
+    "inscription": "التسجيل",
+    "inscription-end": "تاريخ انتهاء التسجيل",
+    "date": "تاريخ بدء البطولة",
+    "players": "اللاعبون",
+    "blank": "لا توجد بطولات مسجّلة",
+    "save": "حفظ البطولة",
+    "new-text": "قدّم جميع المعلومات المتعلقة بالبطولة",
+    "description": "الوصف",
+    "location": "الموقع",
+    "errors": {
+      "createFailed": "تعذّر إنشاء البطولة"
+    }
+  },
+  "friends": {
+    "yourFriends": "أصدقاؤك",
+    "noFriends": "ليس لديك أي أصدقاء بعد",
+    "remove": "إلغاء الصداقة",
+    "yourRequests": "طلباتك",
+    "noRequests": "ليس لديك أي طلبات صداقة بعد",
+    "accept": "قبول",
+    "decline": "رفض",
+    "searchUsers": "ابحث عن أصدقاء جدد",
+    "searchPlaceholder": "ابحث باسم المستخدم",
+    "noUsers": "لم يتم العثور على مستخدمين.",
+    "add": "إضافة",
+    "sending": "جارٍ الإرسال...",
+    "deleteRequest": "إلغاء الطلب",
+    "alreadyFriend": "أصدقاء بالفعل",
+    "userProfile": {
+      "tournaments": "البطولات التي سجّل فيها صديقك:"
+    },
+    "errors": {
+      "loadError": "تعذّر تحميل أصدقائك. يرجى المحاولة مرة أخرى",
+      "removeError": "تعذّر إزالة هذا الصديق. يرجى المحاولة مرة أخرى",
+      "searchError": "تعذّر البحث عن المستخدمين. يرجى المحاولة مرة أخرى",
+      "sendError": "تعذّر إرسال طلب الصداقة. يرجى المحاولة مرة أخرى",
+      "loadRequestsError": "تعذّر تحميل طلبات الصداقة. يرجى المحاولة مرة أخرى",
+      "loadProfilesError": "تعذّر تحميل الملفات الشخصية للمستخدمين. يرجى المحاولة مرة أخرى"
+    }
+  },
+  "manage": {
+    "title": "إدارة المستخدمين",
+    "noUsers": "لا يوجد مستخدمون مسجّلون",
+    "edit": "تعديل أو حذف المستخدم",
+    "settings": {
+      "title": "إدارة إعدادات المستخدم",
+      "profile": "تحديث ملف المستخدم",
+      "profileDescription": "تغيير بيانات ملف المستخدم.",
+      "update": "تحديث",
+      "deleteAvatar": "إزالة الصورة الرمزية للمستخدم",
+      "deleteAvatarDescription": "عند إزالة الصورة الرمزية للمستخدم، سيتم تعيين صورة افتراضية.",
+      "changeRole": "تغيير الدور",
+      "changeRoleDescription": "منح أو إزالة صلاحيات المسؤول للمستخدم.",
+      "addAdmin": "إضافة مسؤول",
+      "removeAdmin": "إزالة مسؤول",
+      "twoFA": "تعطيل المصادقة الثنائية للمستخدم.",
+      "deleteTitle": "حذف الحساب",
+      "deleteDescription": "بمجرد حذف هذا الحساب، ستُفقد جميع معلوماته."
+    },
+    "messages": {
+      "twoFADisabled": "تم تعطيل المصادقة الثنائية بنجاح"
+    },
+    "errors": {
+      "loadUsersFailed": "تعذّر تحميل المستخدمين",
+      "missingUserId": "معرّف المستخدم مفقود",
+      "updateRoleFailed": "تعذّر تحديث الدور",
+      "lastAdminRole": "لا يمكنك إزالة صلاحيات المسؤول من آخر مسؤول",
+      "disable2FAFailed": "تعذّر تعطيل المصادقة الثنائية"
+    }
+  },
+  "chat": {
+    "me": "أنا",
+    "noConversations": "ليس لديك أي محادثات بعد",
+    "noMessages": "لا توجد رسائل بعد",
+    "placeholder": "اكتب رسالة...",
+    "send": "إرسال",
+    "errors": {
+      "loadProfiles": "خطأ في تحميل الملفات الشخصية",
+      "missingUser": "لم يتم تحديد المستخدم",
+      "userNotFound": "المستخدم غير موجود"
+    }
+  },
+  "presence": {
+    "online": "متصل",
+    "afk": "بعيد",
+    "offline": "غير متصل"
   },
   "tournamentRanking": {
     "loading": "جارٍ تحميل البطولة...",
@@ -105,7 +295,8 @@
       "usernamesInvalid": "استجابة أسماء المستخدمين غير صالحة.",
       "usernamesMissing": "لم يتم العثور على أسماء لبعض المشاركين.",
       "usernamesFailed": "تعذّر تحميل أسماء المشاركين."
-    }},
+    }
+  },
   "privacyPolicy": {
     "back": "رجوع",
     "title": "سياسة الخصوصية",

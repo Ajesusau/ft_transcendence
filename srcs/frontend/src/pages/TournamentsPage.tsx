@@ -36,9 +36,9 @@ function TournamentPanel(){
                     if (response.status == 401) {
                         logout();
                         //throw new Error(errorData.message);
-                        throw new Error('Unathorized, token invalid or expired.');
+                        throw new Error(t('errors.sessionExpired'));
                     }
-                    throw new Error('Loading error');
+                    throw new Error(t('errors.loadingError'));
                 }
                 const data: Tournament[] = await response.json();
                 setTournaments(data);
@@ -46,16 +46,16 @@ function TournamentPanel(){
             else {
                 setIsLoading(false);
                 logout();
-                throw new Error('Unathorized');
+                throw new Error(t('errors.unauthorized'));
             }
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
         }
-    }, [token, logout]);
+    }, [token, logout, t]);
 
 	useSubscription<TournamentEvent>('/topic/tournaments', ({type, tournament}) => {
 		setTournaments((prev) => {
@@ -111,7 +111,7 @@ function TournamentPanel(){
                             {tournaments.length === 0 ? (
                                 <tr>
                                     <td
-                                        colSpan={4}
+                                        colSpan={5}
                                         className="px-2 py-6 text-center text-xs md:text-sm opacity-75"
                                     >
                                         {!isLoading && t('tournaments.blank')}
@@ -137,10 +137,10 @@ function TournamentPanel(){
                                         <td dir="auto" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
                                             {tournament.location}
                                         </td>
-                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
                                             {new Date(tournament.inscriptionEventTime).toLocaleDateString(i18n.language)}
                                         </td>
-                                        <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                        <td className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
                                             {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
                                         </td>
                                         <td dir="ltr" className="px-2 py-1 text-center text-xs md:text-lg">

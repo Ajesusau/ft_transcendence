@@ -50,14 +50,14 @@ function ChatPanel() {
     const [errorMessage, setErrorMessage] = useState('');
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
-        if (!token) throw new Error('No hay sesión activa');
+        if (!token) throw new Error(t('errors.unauthorized'));
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: { Authorization: `Bearer ${token}` },
         });
-        if (!response.ok) throw new Error('Failed to load avatar');
+        if (!response.ok) throw new Error(t('errors.loadAvatarFailed'));
         return URL.createObjectURL(await response.blob());
-    }, [token]);
+    }, [token, t]);
 
     useEffect(() => {
         let cancelled = false;
@@ -68,7 +68,7 @@ function ChatPanel() {
             try {
                 if (!token) {
                     logout();
-                    throw new Error('Unauthorized');
+                    throw new Error(t('errors.unauthorized'));
                 }
                 const response = await fetch('/social/chat/conversations', {
                     headers: { Authorization: `Bearer ${token}` },
@@ -90,7 +90,7 @@ function ChatPanel() {
                     },
                     body: JSON.stringify(conversations.map(c => c.otherUserId)),
                 });
-                if (!friendProfile.ok) throw new Error(t('chat.errors.loadProfiles', 'Error al cargar perfiles'));
+                if (!friendProfile.ok) throw new Error(t('chat.errors.loadProfiles'));
                 const profiles: UserProfile[] = await friendProfile.json();
                 const profilesById = new Map(profiles.map(profile => [profile.id, profile]));
 
@@ -153,7 +153,7 @@ function ChatPanel() {
     return (
         <div className="p-2 min-w-0 flex flex-1 flex-col font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
             <div className="m-2 text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/40 text-shadow-lg">
-                {t('common.chat', 'Chat')}
+                {t('common.chat')}
             </div>
 
             {isLoading && (
@@ -171,7 +171,7 @@ function ChatPanel() {
             {!isLoading && !errorMessage && (
                 friends.length === 0 ? (
                     <p className="m-2 text-sm text-[#0059E4] text-center">
-                        {t('chat.noConversations', 'No tienes conversaciones')}
+                        {t('chat.noConversations')}
                     </p>
                 ) : (
                     <ul className="w-full px-3 pb-3 space-y-2 overflow-y-auto max-h-[50vh]">
@@ -187,17 +187,17 @@ function ChatPanel() {
                                     className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                 />
                                 <div className="min-w-0 flex-1 flex flex-col">
-                                    <p dir="auto" className="truncate font-bold text-[#0059E4] text-sm">
-                                        {friend.name}
+                                    <p className="truncate font-bold text-[#0059E4] text-sm">
+                                        <bdi>{friend.name}</bdi>
                                     </p>
-                                    <p dir="ltr" className="truncate text-xs text-slate-700">
-                                        @{friend.username}
+                                    <p className="truncate text-xs text-slate-700">
+                                        <bdi dir="ltr">@{friend.username}</bdi>
                                     </p>
                                     <div className="mt-1 flex min-w-0 items-end justify-between gap-2">
-                                        <p dir="auto" className="truncate text-xs text-slate-600">
-                                            {friend.lastMessage}
+                                        <p className="truncate text-xs text-slate-600">
+                                            <bdi>{friend.lastMessage}</bdi>
                                         </p>
-                                        <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
+                                        <span className="shrink-0 text-[10px] text-slate-500">
                                             {formatMessageDate(friend.lastMessageAt, i18n.language)}
                                         </span>
                                     </div>
