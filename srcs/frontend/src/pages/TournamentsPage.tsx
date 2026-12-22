@@ -36,9 +36,9 @@ function TournamentPanel(){
                     if (response.status == 401) {
                         logout();
                         //throw new Error(errorData.message);
-                        throw new Error('Unathorized, token invalid or expired.');
+                        throw new Error(t('errors.sessionExpired'));
                     }
-                    throw new Error('Loading error');
+                    throw new Error(t('errors.loadingError'));
                 }
                 const data: Tournament[] = await response.json();
                 setTournaments(data);
@@ -46,16 +46,16 @@ function TournamentPanel(){
             else {
                 setIsLoading(false);
                 logout();
-                throw new Error('Unathorized');
+                throw new Error(t('errors.unauthorized'));
             }
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
         }
-    }, [token, logout]);
+    }, [token, logout, t]);
 
 	useSubscription<TournamentEvent>('/topic/tournaments', ({type, tournament}) => {
 		setTournaments((prev) => {

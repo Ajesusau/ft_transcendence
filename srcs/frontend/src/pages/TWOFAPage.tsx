@@ -22,10 +22,10 @@ export default function TWOFAPage() {
         if (!tempToken) {
             navigate('/', {
                 replace: true,
-                state: { error: 'Your 2FA session expired. Please sign in again.' }
+                state: { error: t('twoFA.errors.sessionExpired') }
             });
         }
-    }, [tempToken, navigate]);
+    }, [tempToken, navigate, t]);
 
     const handleCodeChange = (value: string, index: number) => {
         if (!/^\d?$/.test(value)) return; // Solo nums
@@ -46,7 +46,7 @@ export default function TWOFAPage() {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!tempToken) {
-            setErrorMessage('Your 2FA session expired. Please sign in again.');
+            setErrorMessage(t('twoFA.errors.sessionExpired'));
             return;
         }
         setIsLoading(true);
@@ -68,10 +68,10 @@ export default function TWOFAPage() {
                 //const errorData = await response.json();
                 //throw new Error(errorData.message);
                 if (response.status === 401){
-                    throw new Error('Invalid Credentials');
+                    throw new Error(t('errors.invalidCredentials'));
                 }
                 else{
-                    throw new Error('Unauthorized');
+                    throw new Error(t('errors.unauthorized'));
                 }
             }
             const data = await response.json();
@@ -80,7 +80,7 @@ export default function TWOFAPage() {
             navigate('/home');
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);

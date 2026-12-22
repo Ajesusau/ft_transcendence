@@ -29,7 +29,7 @@ export default function DeleteAccount({ isOpen, onClose, onSuccess, onFail, expe
 
         if (expectedUsername && username !== expectedUsername) {
             setUsername('');
-            setErrorMessage('Username does not match');
+            setErrorMessage(t('errors.usernameMismatch'));
             return;
         }
 
@@ -48,16 +48,16 @@ export default function DeleteAccount({ isOpen, onClose, onSuccess, onFail, expe
             if (!response.ok) {
                 const errorData = await response.json();
                 if (response.status === 401) {
-                    throw new Error('Invalid Credentials');
+                    throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || 'Failed to delete user');
+                throw new Error(errorData?.message || t('settingsPage.errors.deleteAccountFailed'));
             }
             setUsername('');
             logout();
             onSuccess?.();
         }
         catch (error) {
-            const message = error instanceof Error ? error.message : 'Connection error';
+            const message = error instanceof Error ? error.message : t('errors.connectionError');
             onFail?.(message);
         }
         finally {

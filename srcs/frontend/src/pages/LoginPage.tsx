@@ -55,7 +55,7 @@ export default function LoginForm() {
                 setIsLoading(false);
                 // const errorData = await response.json();
                 //if (response.status === 401) {
-                throw new Error('Incorrect email or password');
+                throw new Error(t('errors.incorrectEmailOrPassword'));
                 //}
             }
             const data = await response.json();
@@ -70,7 +70,7 @@ export default function LoginForm() {
             }
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);

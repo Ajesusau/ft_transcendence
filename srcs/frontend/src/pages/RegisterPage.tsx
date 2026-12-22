@@ -37,7 +37,7 @@ export default function RegisterForm() {
                 setIsLoading(false);
                 const errorData = await response.json();
                 if (response.status == 409){
-                    throw new Error('This email already exists');
+                    throw new Error(t('errors.emailExists'));
                 }
                 else{
                     throw new Error(errorData.message);
@@ -47,7 +47,7 @@ export default function RegisterForm() {
             navigate('/');
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);

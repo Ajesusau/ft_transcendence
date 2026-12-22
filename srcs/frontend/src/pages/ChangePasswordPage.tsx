@@ -40,7 +40,7 @@ export default function ChangePasswordPage() {
                     setIsLoading(false);
                     // const errorData = await response.json();
                     //if (response.status === 401) {
-                    throw new Error('Error resetting password');
+                    throw new Error(t('errors.resetPasswordFailed'));
                     //}
                 }
                 setPassword('');
@@ -48,7 +48,7 @@ export default function ChangePasswordPage() {
                 navigate('/');
             }
             catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
             finally {
                 setIsLoading(false);

@@ -26,11 +26,11 @@ function TournamentPanel(){
                         //const errorData = await response.json();
                         if (response.status == 401){
                             //throw new Error(errorData.message);
-                            throw new Error('Unathorized, token invalid or expired.');
+                            throw new Error(t('errors.sessionExpired'));
                         }
                         else{
                             //throw new Error(errorData.message);
-                            throw new Error('Loading error');
+                            throw new Error(t('errors.loadingError'));
                         }
                     }
                     const data: Tournament[] = await response.json();
@@ -43,14 +43,14 @@ function TournamentPanel(){
                 }
             }
             catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
             finally {
                 setIsLoading(false);
             }
         }
         loadTournaments();
-    }, [token, logout]);
+    }, [token, logout, t]);
 
     return (
         <div className="p-2 flex flex-1 flex-col items-center justify-center font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">

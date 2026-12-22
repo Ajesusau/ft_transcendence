@@ -9,13 +9,13 @@ import type { UserAdmin } from '../types/user.ts';
 
 const BASE_AVATAR = '/user_image.jpeg';
 
-async function loadAvatar(imageUrl: string, token: string, signal: AbortSignal): Promise<string> {
+async function loadAvatar(imageUrl: string, token: string, signal: AbortSignal, errorMessage: string): Promise<string> {
     const response = await fetch(`/${imageUrl}`, {
         headers: { Authorization: `Bearer ${token}` },
         signal,
     });
     if (!response.ok) {
-        throw new Error('Failed to load avatar');
+        throw new Error(errorMessage);
     }
     return URL.createObjectURL(await response.blob());
 }
@@ -78,7 +78,7 @@ export default function UserSettingsPage() {
             return;
         }
         if (!id) {
-            setErrorProfileMessage('Missing user ID');
+            setErrorProfileMessage(t('manage.errors.missingUserId'));
             setIsLoading(false);
             return;
         }
@@ -102,7 +102,7 @@ export default function UserSettingsPage() {
                     signal: controller.signal,
                 });
                 if (!response.ok) {
-                    throw new Error(await getResponseError(response, 'Failed to load user data'));
+                    throw new Error(await getResponseError(response, t('errors.loadUserFailed')));
                 }
 
                 const data: UserAdmin = await response.json();
@@ -114,7 +114,7 @@ export default function UserSettingsPage() {
 
                 if (data.avatarUrl) {
                     try {
-                        const objectUrl = await loadAvatar(data.avatarUrl, token, controller.signal);
+                        const objectUrl = await loadAvatar(data.avatarUrl, token, controller.signal, t('errors.loadAvatarFailed'));
                         if (controller.signal.aborted) {
                             URL.revokeObjectURL(objectUrl);
                         } else {
@@ -124,7 +124,7 @@ export default function UserSettingsPage() {
                     catch (error) {
                         if (controller.signal.aborted) return;
                         setAvatarUrl(BASE_AVATAR);
-                        setErrorAvatarMessage(error instanceof Error ? error.message : 'Failed to load avatar');
+                        setErrorAvatarMessage(error instanceof Error ? error.message : t('errors.loadAvatarFailed'));
                     }
                 }
                 else {
@@ -133,7 +133,7 @@ export default function UserSettingsPage() {
             }
             catch (error) {
                 if (controller.signal.aborted) return;
-                setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorProfileMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
             finally {
                 if (!controller.signal.aborted) {
@@ -144,7 +144,7 @@ export default function UserSettingsPage() {
 
         void loadUser();
         return () => controller.abort();
-    }, [id, token, logout]);
+    }, [id, token, logout, t]);
 
     const handleProfileSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -164,7 +164,7 @@ export default function UserSettingsPage() {
                 body: JSON.stringify({ name, username, email, role: user.role }),
             });
             if (!response.ok) {
-                throw new Error(await getResponseError(response, 'Failed to update profile'));
+                throw new Error(await getResponseError(response, t('settingsPage.errors.updateProfileFailed')));
             }
 
             const updatedUser: UserAdmin = await response.json();
@@ -172,10 +172,10 @@ export default function UserSettingsPage() {
             setName(updatedUser.name);
             setUsername(updatedUser.username);
             setEmail(updatedUser.email);
-            setProfileMessage('Profile updated successfully');
+            setProfileMessage(t('settingsPage.messages.profileUpdated'));
         }
         catch (error) {
-            setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorProfileMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -196,14 +196,14 @@ export default function UserSettingsPage() {
                 },
             });
             if (!response.ok) {
-                throw new Error(await getResponseError(response, 'Failed to delete avatar'));
+                throw new Error(await getResponseError(response, t('settingsPage.errors.deleteAvatarFailed')));
             }
             setAvatarUrl(BASE_AVATAR);
             setUser((currentUser) => currentUser ? { ...currentUser, avatarUrl: '' } : currentUser);
-            setAvatarMessage('Avatar deleted successfully');
+            setAvatarMessage(t('settingsPage.messages.avatarDeleted'));
         }
         catch (error) {
-            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorAvatarMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -226,13 +226,13 @@ export default function UserSettingsPage() {
             });
 
             if (!response.ok) {
-                throw new Error(await getResponseError(response, 'Failed to update role'));
+                throw new Error(await getResponseError(response, t('manage.errors.updateRoleFailed')));
             }
             const newRole = wasAdmin ? 'USER' : 'ADMIN';
             setUser(current => current ? { ...current, role: newRole } : current);
         }
         catch (error) {
-            setErrorRoleMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorRoleMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             setIsUpdatingRole(false);
         }
         finally {
@@ -253,14 +253,14 @@ export default function UserSettingsPage() {
                 headers: { Authorization: `Bearer ${token}` },
             });
             if (!response.ok) {
-                throw new Error(await getResponseError(response, 'Failed to disable 2FA'));
+                throw new Error(await getResponseError(response, t('manage.errors.disable2FAFailed')));
             }
             setTwoFactor(false);
             setUser((currentUser) => currentUser ? { ...currentUser, twoFactor: false } : currentUser);
-            setTwoFAMessage('2FA disabled successfully');
+            setTwoFAMessage(t('manage.messages.twoFADisabled'));
         }
         catch (error) {
-            setErrorTwoFAMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorTwoFAMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -273,7 +273,7 @@ export default function UserSettingsPage() {
             return;
         }
         if (deleteConfirmation !== user.username) {
-            setErrorDeleteMessage('Username does not match');
+            setErrorDeleteMessage(t('errors.usernameMismatch'));
             return;
         }
 
@@ -289,12 +289,12 @@ export default function UserSettingsPage() {
                 body: JSON.stringify({ confirmation: deleteConfirmation }),
             });
             if (!response.ok) {
-                throw new Error(await getResponseError(response, 'Failed to delete user'));
+                throw new Error(await getResponseError(response, t('settingsPage.errors.deleteAccountFailed')));
             }
             navigate('/manage', { replace: true });
         }
         catch (error) {
-            setErrorDeleteMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorDeleteMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             setIsDeleting(false);
         }
     };

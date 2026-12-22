@@ -27,14 +27,14 @@ export default function ResetPasswordPage() {
                 setIsLoading(false);
                 // const errorData = await response.json();
                 //if (response.status === 401) {
-                throw new Error('Incorrect email');
+                throw new Error(t('errors.incorrectEmail'));
                 //}
             }
             setEmail('');
             setMessage(t('reset.go2Email'));
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);

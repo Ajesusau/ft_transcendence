@@ -24,7 +24,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
     const [addFriends, setAddFriends] = useState<Set<number>>(() => new Set());
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
-        if (!token) throw new Error('No hay sesión activa');
+        if (!token) throw new Error(t('errors.unauthorized'));
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: {
@@ -32,10 +32,10 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
             },
         })
         if (!response.ok) {
-            throw new Error('Failed to load avatar');
+            throw new Error(t('errors.loadAvatarFailed'));
         }
         return URL.createObjectURL(await response.blob());
-    }, [token]);
+    }, [token, t]);
 
     useEffect(() => {
         if (!token) {

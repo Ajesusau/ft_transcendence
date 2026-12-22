@@ -47,11 +47,11 @@ export default function SettingsPage() {
             },
         })
         if (!response.ok) {
-            throw new Error('Failed to load avatar');
+            throw new Error(t('errors.loadAvatarFailed'));
         }
         const blob = await response.blob();
         return URL.createObjectURL(blob);
-    }, [token]);
+    }, [token, t]);
 
     useEffect(() => {
         if (!token) return;
@@ -66,7 +66,7 @@ export default function SettingsPage() {
                     signal: controller.signal,
                 });
                 if (!response.ok) {
-                    throw new Error('Failed to load user data');
+                    throw new Error(t('errors.loadUserFailed'));
                 }
                 const data = await response.json();
                 setName(data.name ?? '');
@@ -89,12 +89,12 @@ export default function SettingsPage() {
             }
             catch (error) {
                 if (error instanceof DOMException && error.name === 'AbortError') return;
-                setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorProfileMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
         };
         getUserData();
         return () => controller.abort();
-    }, [token, convertImage]);
+    }, [token, convertImage, t]);
 
     const handleProfileSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -114,17 +114,17 @@ export default function SettingsPage() {
             });
             if (!response.ok) {
                 const errorData = await response.json();
-                throw new Error(errorData?.message || 'Failed to update profile');
+                throw new Error(errorData?.message || t('settingsPage.errors.updateProfileFailed'));
             }
             const data = await response.json();
             setName(data.name ?? '');
             setUsername(data.username ?? '');
             setExpectedUsername(data.username ?? '');
             setEmail(data.email ?? '');
-            setProfileMessage('Profile updated successfully');
+            setProfileMessage(t('settingsPage.messages.profileUpdated'));
         }
         catch (error) {
-            setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorProfileMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -151,16 +151,16 @@ export default function SettingsPage() {
                 if (!response.ok) {
                     const errorData = await response.json();
                     if (response.status === 401) {
-                        throw new Error('Invalid Credentials');
+                        throw new Error(t('errors.invalidCredentials'));
                     }
-                    throw new Error(errorData?.message || 'Failed to update password');
+                    throw new Error(errorData?.message || t('settingsPage.errors.updatePasswordFailed'));
                 }
                 setCurrentPassword('');
                 setNewPassword('');
-                setPasswordMessage('Password changed successfully');
+                setPasswordMessage(t('settingsPage.messages.passwordChanged'));
             }
             catch (error) {
-                setErrorPasswordMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorPasswordMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
             finally {
                 setCurrentPassword('');
@@ -170,7 +170,7 @@ export default function SettingsPage() {
         }
         else {
             setIsLoading(false);
-            setErrorPasswordMessage('New Password cannot be empty');
+            setErrorPasswordMessage(t('settingsPage.errors.emptyNewPassword'));
         }
     };
 
@@ -187,11 +187,11 @@ export default function SettingsPage() {
         setErrorAvatarMessage('');
 
         if (!ALLOWED_TYPES.includes(file.type)) {
-            setErrorAvatarMessage('Only JPEG, PNG or WebP images are allowed');
+            setErrorAvatarMessage(t('settingsPage.errors.invalidAvatarType'));
             return;
         }
         if (file.size > MAX_SIZE_BYTES) {
-            setErrorAvatarMessage('Image must be smaller than 10MB');
+            setErrorAvatarMessage(t('settingsPage.errors.avatarTooLarge'));
             return;
         }
 
@@ -212,9 +212,9 @@ export default function SettingsPage() {
             if (!response.ok) {
                 const errorData = await response.json().catch(() => null);
                 if (response.status === 401) {
-                    throw new Error('Invalid Credentials');
+                    throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || 'Failed to change avatar');
+                throw new Error(errorData?.message || t('settingsPage.errors.changeAvatarFailed'));
             }
             const newAvatarPath = await response.text();
             const objectUrl = await convertImage(newAvatarPath);
@@ -222,10 +222,10 @@ export default function SettingsPage() {
                 if (prev.startsWith('blob:')) URL.revokeObjectURL(prev);
                 return objectUrl;
             });
-            setAvatarMessage('Avatar changed successfully');
+            setAvatarMessage(t('settingsPage.messages.avatarChanged'));
         }
         catch (error) {
-            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorAvatarMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -247,15 +247,15 @@ export default function SettingsPage() {
             if (!response.ok) {
                 const errorData = await response.json();
                 if (response.status === 401) {
-                    throw new Error('Invalid Credentials');
+                    throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || 'Failed to delete avatar');
+                throw new Error(errorData?.message || t('settingsPage.errors.deleteAvatarFailed'));
             }
             setAvatarUrl(BASE_AVATAR);
-            setAvatarMessage('Avatar deleted successfully');
+            setAvatarMessage(t('settingsPage.messages.avatarDeleted'));
         }
         catch (error) {
-            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorAvatarMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -277,14 +277,14 @@ export default function SettingsPage() {
             if (!response.ok) {
                 const errorData = await response.json();
                 if (response.status === 401) {
-                    throw new Error('Invalid Credentials');
+                    throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || 'Failed to export user data');
+                throw new Error(errorData?.message || t('settingsPage.errors.exportFailed'));
             }
-            setExportMessage('Export email sent');
+            setExportMessage(t('settingsPage.messages.exportSent'));
         }
         catch (error) {
-            setErrorExportMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorExportMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);

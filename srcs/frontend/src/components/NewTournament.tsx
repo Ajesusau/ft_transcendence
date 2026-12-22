@@ -23,7 +23,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!token) {
-            setErrorMessage('You are not authenticated. Please sign in again.');
+            setErrorMessage(t('errors.notAuthenticated'));
             logout();
             return;
         }
@@ -50,9 +50,9 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                 const errorData = await response.json();
                 if (response.status === 401){
                     logout();
-                    throw new Error('Invalid or expired code. Please try again with a fresh code.');
+                    throw new Error(t('errors.sessionExpired'));
                 }
-                throw new Error(errorData?.message || 'Failed to create tournament');
+                throw new Error(errorData?.message || t('tournaments.errors.createFailed'));
             }
             setName('');
             setDescription('');
@@ -64,7 +64,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
             onSuccess?.();
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Authentication error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.authenticationError'));
         }
         finally {
             setIsLoading(false);
