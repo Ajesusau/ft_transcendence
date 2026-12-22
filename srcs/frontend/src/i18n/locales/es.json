@@ -275,6 +275,7 @@
       "joinFailed": "No se pudo completar la inscripción.",
       "joinConflict": "Ya estás inscrito o el torneo está completo.",
       "joinClosed": "La inscripción está cerrada.",
+      "leaveFailed": "No se pudo abandonar el torneo.",
       "closeRoundConflict": "No se pudo cerrar la fase: revisa si hay empates o puntos sin introducir, o si la fase ya no se puede cerrar.",
       "savePointsFailed": "No se pudieron guardar los puntos. Recarga la página e inténtalo de nuevo.",
       "connection": "Error de conexión.",

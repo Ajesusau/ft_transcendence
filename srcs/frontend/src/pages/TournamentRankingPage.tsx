@@ -91,15 +91,17 @@ async function leaveTournament(
     id: number,
     token: string | null,
     logout: () => void,
-): Promise<boolean> {
+): Promise<{ ok: boolean; message?: string }> {
     try {
         const response = await authenticatedFetch(`/tournament/inscription/${id}/leave`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
         }, token, logout);
-        return response.ok;
+        if (response.ok) return { ok: true };
+        const errorKey = response.status === 400 ? 'errors.joinClosed' : 'errors.leaveFailed';
+        return { ok: false, message: tr(errorKey) };
     } catch {
-        return false;
+        return { ok: false, message: tr('errors.connection') };
     }
 }
 
@@ -714,10 +716,12 @@ const handleEnroll = async () => {
 const handleUnsubscribe = async () => {
     if (!tournament || !inscrit) return;
     setLoadingInscrit(true);
-    const ok = await leaveTournament(tournamentId, token, logout);
-    if (ok) {
+    const result = await leaveTournament(tournamentId, token, logout);
+    if (result.ok) {
         setInscrit(false);
         setReloadTick((tick) => tick + 1);
+    } else {
+        alert(result.message);
     }
     setLoadingInscrit(false);
 };

@@ -275,6 +275,7 @@
       "joinFailed": "Could not complete the registration.",
       "joinConflict": "You are already registered or the tournament is full.",
       "joinClosed": "Registration is closed.",
+      "leaveFailed": "Could not leave the tournament.",
       "closeRoundConflict": "Could not close the round: check for ties or missing points, or whether the round can no longer be closed.",
       "savePointsFailed": "Could not save the points. Reload the page and try again.",
       "connection": "Connection error.",
