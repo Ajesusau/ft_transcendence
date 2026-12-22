@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import './assets/index.css'
 import './i18n'
 import { AuthProvider } from './context/AuthContext'
@@ -53,6 +53,7 @@ createRoot(document.getElementById('root')!).render(
 						  <Route path="/manage" element={<AdminPage />} />
 						  <Route path="/settings/:id" element={<UserSettingsPage />} />
 					  </Route>
+					  <Route path="*" element={<Navigate to="/" replace />} />
 				  </Routes>
 			  </WebSocketProvider>
           </AuthProvider>
