@@ -4,16 +4,23 @@
     "username": "Nombre de usuario",
     "email": "Correo electrónico",
     "password": "Contraseña",
+    "newPassword": "Nueva contraseña",
     "loading": "Cargando...",
     "settings": "Ajustes",
     "save": "Guardar",
     "cancel": "Cancelar",
-    "tournaments": "Torneos"
+    "tournaments": "Torneos",
+    "friends": "Amigos",
+    "manage": "Gestión",
+    "chat": "Chat",
+    "continue": "Continuar"
   },
   "errors": {
     "incorrectEmailOrPassword": "Correo electrónico o contraseña incorrectos",
     "connectionError": "Error de conexión",
-    "unequalPasswords": "Las contraseñas no coinciden"
+    "unequalPasswords": "Las contraseñas no coinciden",
+    "oauthFailed": "No se pudo iniciar sesión con 42. Inténtalo de nuevo.",
+    "oauthEmailExists": "Ya existe una cuenta con este correo electrónico. Inicia sesión con tu contraseña."
   },
   "login": {
     "title": "Bienvenido de nuevo",
@@ -25,8 +32,8 @@
   },
   "register": {
     "title": "Crear Cuenta",
-    "namePlaceholder": "Elige tu nombre de usuario",
-    "usernamePlaceholder": "Introduce tu nombre",
+    "namePlaceholder": "Introduce tu nombre",
+    "usernamePlaceholder": "Elige tu nombre de usuario",
     "42Oauth": "Registrarse con "
   },
   "loginRegister": {
@@ -72,10 +79,19 @@
     "twoFADescription": "La autenticación de dos factores es un sistema de seguridad que requiere más de una forma de autenticación proveniente de categorías independientes de credenciales.",
     "enable": "Habilitar",
     "disable": "Desactivar",
+    "export": "Exportar Datos",
+    "exportSubtitle": "Obtén todos los datos de tu perfil",
+    "exportDescription": "Exportar datos te envía un correo electrónico con todos los metadatos de tu perfil",
+    "exportButton": "Exportar mis datos",
     "danger": "Zona de Peligro",
     "deleteSubtitle": "Elimina tu cuenta",
     "deleteDescription": "Una vez que elimines tu cuenta, no hay vuelta atrás. Toda tu información se perderá.",
-    "deleteButton": "Eliminar cuenta"
+    "deleteButton": "Eliminar cuenta",
+    "deleteUsername": "Confirma tu nombre de usuario:",
+    "deleteConfirmation": "¿Seguro que quieres eliminar tu cuenta?",
+    "deleteConfirmationButton": "Confirmar Eliminación",
+    "changeAvatar": "Cambiar Avatar",
+    "deleteAvatar": "Eliminar Avatar"
   },
   "twoFA": {
     "enableTitle": "Habilitar la autenticación de dos factores (2FA)",
@@ -83,7 +99,9 @@
     "scanQR": "Escanea el código QR que aparece a continuación",
     "enterCode": "Introduce el código de tu aplicación de autenticación de dos factores",
     "enableButton": "Habilitar 2FA",
-    "disableButton": "Desactivar 2FA"
+    "disableButton": "Desactivar 2FA",
+    "confirmAccount": "Confirma tu cuenta",
+    "sendCode": "Hemos enviado un código a tu aplicación de autenticación 2FA"
   },
   "tournaments": {
     "registered": "Torneos Registrado",
@@ -95,7 +113,69 @@
     "blank": "No hay torneos",
     "save": "Guardar Torneo",
     "new-text": "Proporciona toda la información relacionada con el torneo",
-    "description": "Descripción"
+    "description": "Descripción",
+    "location": "Ubicación"
+  },
+  "friends": {
+    "yourFriends": "Tus Amigos",
+    "noFriends": "Todavía no tienes amigos",
+    "remove": "Eliminar amigo",
+    "yourRequests": "Tus Solicitudes",
+    "noRequests": "Todavía no tienes solicitudes de amistad",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "searchUsers": "Buscar nuevos amigos",
+    "searchPlaceholder": "Buscar por nombre de usuario",
+    "noUsers": "No se encontraron usuarios.",
+    "add": "Añadir",
+    "sending": "Enviando...",
+    "deleteRequest": "Cancelar solicitud",
+    "alreadyFriend": "Ya sois amigos",
+    "userProfile": {
+      "tournaments": "Torneos en los que se ha inscrito tu amigo:"
+    },
+    "errors": {
+      "loadError": "No se pudieron cargar tus amigos. Inténtalo de nuevo",
+      "removeError": "No se pudo eliminar a este amigo. Inténtalo de nuevo",
+      "searchError": "No se pudieron buscar usuarios. Inténtalo de nuevo",
+      "sendError": "No se pudo enviar la solicitud de amistad. Inténtalo de nuevo"
+    }
+  },
+  "manage": {
+    "title": "Gestión de Usuarios",
+    "noUsers": "No hay usuarios registrados",
+    "edit": "Editar o Eliminar Usuario",
+    "settings": {
+      "title": "Gestionar Ajustes de Usuario",
+      "profile": "Actualizar Perfil de Usuario",
+      "profileDescription": "Cambia los datos del perfil del usuario.",
+      "update": "Actualizar",
+      "deleteAvatar": "Eliminar Avatar de Usuario",
+      "deleteAvatarDescription": "Cuando se elimina la foto de avatar de un usuario, se le asignará una predeterminada.",
+      "changeRole": "Cambiar Rol",
+      "changeRoleDescription": "Concede o retira permisos de administrador al usuario.",
+      "addAdmin": "Añadir Admin",
+      "removeAdmin": "Quitar Admin",
+      "twoFA": "Desactivar la autenticación de dos factores del usuario.",
+      "deleteTitle": "Eliminar Cuenta",
+      "deleteDescription": "Una vez que elimines esta cuenta, toda su información se perderá."
+    }
+  },
+  "chat": {
+    "noConversations": "Todavía no tienes conversaciones",
+    "noMessages": "Todavía no hay mensajes",
+    "placeholder": "Escribe un mensaje...",
+    "send": "Enviar",
+    "errors": {
+      "loadProfiles": "Error al cargar los perfiles",
+      "missingUser": "Usuario no especificado",
+      "userNotFound": "Usuario no encontrado"
+    }
+  },
+  "presence": {
+    "online": "En línea",
+    "afk": "Ausente",
+    "offline": "Desconectado"
   },
   "tournamentRanking": {
     "loading": "Cargando torneo...",
@@ -155,7 +235,8 @@
       "usernamesInvalid": "La respuesta de nombres de usuario no es válida.",
       "usernamesMissing": "No se encontraron nombres para algunos participantes.",
       "usernamesFailed": "No se pudieron cargar los nombres de los participantes."
-    }},
+    }
+  },
   "privacyPolicy": {
     "back": "Volver",
     "title": "Política de Privacidad",
