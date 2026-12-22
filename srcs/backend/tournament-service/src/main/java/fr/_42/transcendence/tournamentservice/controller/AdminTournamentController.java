@@ -44,20 +44,20 @@ public class AdminTournamentController {
     ) {
         return switch (tournamentPointsService.registerResult(tournamentId, matchId)) {
             case RECORDED -> ResponseEntity.ok(Map.<String, Object>of("message", "Result recorded"));
-            case TOURNAMENT_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Tournament not found", "Tournament not found");
+            case TOURNAMENT_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "TOURNAMENT_NOT_FOUND", "Tournament not found");
             case MATCH_NOT_FOUND, NEXT_MATCH_NOT_FOUND ->
-                    error(HttpStatus.NOT_FOUND, "Match not found", "Match not found");
-            case ALREADY_PLAYED -> error(HttpStatus.CONFLICT, "Match error", "The match has already been played");
+                    error(HttpStatus.NOT_FOUND, "MATCH_NOT_FOUND", "Match not found");
+            case ALREADY_PLAYED -> error(HttpStatus.CONFLICT, "MATCH_ERROR", "The match has already been played");
             case NEXT_SLOT_OCCUPIED ->
-                    error(HttpStatus.CONFLICT, "Match error", "The next match no longer accepts changes");
-            case TIE -> error(HttpStatus.CONFLICT, "Match error",
+                    error(HttpStatus.CONFLICT, "MATCH_ERROR", "The next match no longer accepts changes");
+            case TIE -> error(HttpStatus.CONFLICT, "MATCH_ERROR",
                     "Points tie: change the points before playing the match");
             case NOT_READY_TO_PLAY ->
-                    error(HttpStatus.BAD_REQUEST, "Match error", "The match does not have both participants yet");
+                    error(HttpStatus.BAD_REQUEST, "MATCH_ERROR", "The match does not have both participants yet");
             case TOURNAMENT_NOT_STARTED ->
-                    error(HttpStatus.BAD_REQUEST, "Tournament error", "The tournament has not started");
-            case TOURNAMENT_CANCELLED -> error(HttpStatus.CONFLICT, "Tournament error", "The tournament is cancelled");
-            case POINTS_PENDING -> error(HttpStatus.CONFLICT, "Match error",
+                    error(HttpStatus.BAD_REQUEST, "TOURNAMENT_ERROR", "The tournament has not started");
+            case TOURNAMENT_CANCELLED -> error(HttpStatus.CONFLICT, "TOURNAMENT_ERROR", "The tournament is cancelled");
+            case POINTS_PENDING -> error(HttpStatus.CONFLICT, "MATCH_ERROR",
                     "Points pending for one or both participants");
         };
     }
@@ -89,14 +89,14 @@ public class AdminTournamentController {
                 tournamentResultService.closeRound(tournamentId, round);
         return switch (outcome.status()) {
             case OK -> closedRoundResponse(outcome);
-            case TOURNAMENT_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Tournament not found", "Tournament not found");
-            case ROUND_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "Round not found", "Round not found");
+            case TOURNAMENT_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "TOURNAMENT_NOT_FOUND", "Tournament not found");
+            case ROUND_NOT_FOUND -> error(HttpStatus.NOT_FOUND, "ROUND_NOT_FOUND", "Round not found");
             case TOURNAMENT_NOT_STARTED ->
-                    error(HttpStatus.BAD_REQUEST, "Tournament error", "The tournament has not started");
-            case TOURNAMENT_CANCELLED -> error(HttpStatus.CONFLICT, "Tournament error", "The tournament is cancelled");
+                    error(HttpStatus.BAD_REQUEST, "TOURNAMENT_ERROR", "The tournament has not started");
+            case TOURNAMENT_CANCELLED -> error(HttpStatus.CONFLICT, "TOURNAMENT_ERROR", "The tournament is cancelled");
             case PREVIOUS_ROUND_OPEN ->
-                    error(HttpStatus.CONFLICT, "Round error", "The previous round is not closed yet");
-            case ROUND_ALREADY_CLOSED -> error(HttpStatus.CONFLICT, "Round error", "The round is already closed");
+                    error(HttpStatus.CONFLICT, "ROUND_ERROR", "The previous round is not closed yet");
+            case ROUND_ALREADY_CLOSED -> error(HttpStatus.CONFLICT, "ROUND_ERROR", "The round is already closed");
         };
     }
 
@@ -106,7 +106,7 @@ public class AdminTournamentController {
 
         if (outcome.resolved().isEmpty() && !pending.isEmpty()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.<String, Object>of(
-                    "error", "Round error",
+                    "error", "ROUND_ERROR",
                     "message", "Could not close the round: all matches are still pending "
                             + "(tie or points not entered)",
                     "resolved", outcome.resolved(),
