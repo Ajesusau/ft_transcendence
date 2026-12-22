@@ -151,7 +151,7 @@ function ChatPanel() {
         });
     });
     return (
-        <div className="p-2 flex flex-1 flex-col font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
+        <div className="p-2 min-w-0 flex flex-1 flex-col font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
             <div className="m-2 text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/40 text-shadow-lg">
                 {t('common.chat', 'Chat')}
             </div>
@@ -193,7 +193,7 @@ function ChatPanel() {
                                     <p dir="auto" className="truncate text-xs text-slate-700">
                                         @{friend.username}
                                     </p>
-                                    <div className="mt-1 flex items-end justify-between gap-2">
+                                    <div className="mt-1 flex min-w-0 items-end justify-between gap-2">
                                         <p dir="auto" className="truncate text-xs text-slate-600">
                                             {friend.lastMessage}
                                         </p>
