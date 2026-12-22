@@ -250,8 +250,8 @@ function ChatPage() {
                         {t('common.chat', 'Chat')}
                     </h1>
 
-                    <div className="p-2 flex min-h-0 flex-1">
-                        <div className="p-3 w-full min-h-0 flex flex-1 flex-col rounded-lg border-2 border-[#0059E4] bg-white/70">
+                    <div className="p-2 flex min-w-0 min-h-0 flex-1">
+                        <div className="p-3 w-full min-w-0 min-h-0 flex flex-1 flex-col rounded-lg border-2 border-[#0059E4] bg-white/70">
                             {username && (
                                 <div className="m-2 shrink-0 flex items-center justify-center gap-2 min-h-10">
                                     <img
@@ -259,7 +259,7 @@ function ChatPage() {
                                         alt=""
                                         className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                     />
-                                    <h2 dir="auto" className="truncate font-bold text-[#0059E4]">
+                                    <h2 dir="ltr" className="truncate font-bold text-[#0059E4]">
                                         @{username}
                                     </h2>
                                 </div>
@@ -285,7 +285,7 @@ function ChatPage() {
                                 ) : (
                                     <ul
                                         ref={messagesListRef}
-                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pe-1"
+                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto overflow-x-hidden pe-1"
                                     >
                                         {messages.map(msg => (
                                             <li
@@ -297,13 +297,13 @@ function ChatPage() {
                                                 }`}
                                             >
                                                 <div className="min-w-0 flex flex-col">
-                                                    <p dir="auto" className={`truncate font-bold text-sm ${
+                                                    <p dir="ltr" className={`truncate font-bold text-sm ${
                                                         msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
                                                     }`}>
                                                         @{msg.username}
                                                     </p>
-                                                    <div className="mt-1 flex items-end justify-between gap-3">
-                                                        <p dir="auto" className="text-xs text-slate-700 break-words">
+                                                    <div className="mt-1 flex min-w-0 items-end justify-between gap-3">
+                                                        <p dir="auto" className="min-w-0 text-xs text-slate-700 wrap-anywhere">
                                                             {msg.content}
                                                         </p>
                                                         <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
@@ -326,6 +326,7 @@ function ChatPage() {
                             <form onSubmit={handleSendMessage} className="mt-auto pt-3 shrink-0 flex items-center gap-2">
                                 <input
                                     type="text"
+                                    dir="auto"
                                     value={newMessage}
                                     onChange={event => setNewMessage(event.target.value)}
                                     maxLength={255}

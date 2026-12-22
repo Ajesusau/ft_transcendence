@@ -27,6 +27,7 @@ export default function HomePage() {
                 >
                     <img
                         src="/pelota3d.gif"
+                        alt=''
                         className="w-72 h-72 object-contain"
                     />
                 </div>
@@ -42,6 +43,7 @@ export default function HomePage() {
                 >
                     <img
                         src="/pelota3d.gif"
+                        alt=''
                         className="w-56 h-56 object-contain"
                     />
                 </div>
@@ -54,6 +56,7 @@ export default function HomePage() {
                 >
                     <img
                         src="/cancha.avif"
+                        alt=''
                         className="w-60 h-30 object-cover rounded-lg border-none shadow-lg"
                     />
                 </button>
@@ -81,7 +84,6 @@ export default function HomePage() {
                             type="button"
                             onClick={closePanel}
                             className="absolute top-3 end-3 w-5 h-5 flex items-center justify-center text-[#0059E4] text-xl font-bold cursor-pointer"
-                            aria-label="Cerrar"
                         >
                             ×
                         </button>

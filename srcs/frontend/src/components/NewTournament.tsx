@@ -146,6 +146,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                         </label>
                         <input
                             id="inscription"
+                            dir="ltr"
                             type="datetime-local"
                             value={inscription}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInscription(e.target.value)}
@@ -160,6 +161,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                         </label>
                         <input
                             id="init"
+                            dir="ltr"
                             type="datetime-local"
                             value={init}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInit(e.target.value)}
@@ -185,7 +187,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                             type="button"
                             onClick={onClose}
                             className="p-2 m-2 rounded-sm bg-red-500 text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
-                            Cancel
+                            {t('common.cancel')}
                         </button>
                     </div>
 

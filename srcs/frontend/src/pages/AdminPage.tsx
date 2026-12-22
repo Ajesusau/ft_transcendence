@@ -129,7 +129,7 @@ function AdminPage(){
                                                     {user.name}
                                                 </p>
 
-                                                <p dir="auto" className="text-sm text-slate-700">
+                                                <p dir="ltr" className="text-sm text-slate-700">
                                                     @{user.username}
                                                 </p>
 
