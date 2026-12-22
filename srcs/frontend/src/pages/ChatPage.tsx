@@ -326,7 +326,7 @@ function ChatPage() {
                             <form onSubmit={handleSendMessage} className="mt-auto pt-3 shrink-0 flex items-center gap-2">
                                 <input
                                     type="text"
-                                    dir="auto"
+                                    dir={newMessage ? 'auto' : i18n.dir()}
                                     value={newMessage}
                                     onChange={event => setNewMessage(event.target.value)}
                                     maxLength={255}

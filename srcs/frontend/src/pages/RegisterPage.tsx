@@ -8,7 +8,7 @@ import { Si42 } from "react-icons/si";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 export default function RegisterForm() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [name, setName] = useState<string>('');
 	const [username, setUsername] = useState<string>('');
     const [email, setEmail] = useState<string>('');
@@ -89,7 +89,7 @@ export default function RegisterForm() {
                     <input
                         id="name"
                         type="text"
-                        dir="auto"
+                        dir={name ? 'auto' : i18n.dir()}
                         value={name}
                         placeholder={t('register.namePlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
@@ -105,7 +105,7 @@ export default function RegisterForm() {
                     <input
                         id="username"
                         type="text"
-                        dir="auto"
+                        dir={username ? 'auto' : i18n.dir()}
                         value={username}
                         placeholder={t('register.usernamePlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}

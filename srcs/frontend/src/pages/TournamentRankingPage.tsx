@@ -354,10 +354,10 @@ function TournamentBracket({ tournament, usernames }: { tournament: TournamentVi
                     gridRow: `${row + 1} / span ${span}`,
                 }}
             >
-                <span className={`overflow-hidden text-ellipsis whitespace-nowrap px-1 py-[0.2rem] ${slotClass(match.participant1Id)}`}>
+                <span dir="auto" className={`overflow-hidden text-ellipsis whitespace-nowrap px-1 py-[0.2rem] ${slotClass(match.participant1Id)}`}>
                     {match.participant1Id ? (usernames[Number(match.participant1Id)] ?? match.participant1Id) : tr('tbd')}
                 </span>
-                <span className={`overflow-hidden text-ellipsis whitespace-nowrap border-t px-1 py-[0.2rem] ${
+                <span dir="auto" className={`overflow-hidden text-ellipsis whitespace-nowrap border-t px-1 py-[0.2rem] ${
                     played && !isFinal ? 'border-gray-400' : 'border-black'
                 } ${slotClass(match.participant2Id)}`}>
                     {match.participant2Id ? (usernames[Number(match.participant2Id)] ?? match.participant2Id) : tr('tbd')}
@@ -382,7 +382,7 @@ function TournamentBracket({ tournament, usernames }: { tournament: TournamentVi
     const finalSpan = Math.max(1, tournament.capacity);
 
     return (
-        <div className="w-full overflow-auto border border-black rounded bg-white p-3">
+        <div dir="ltr" className="w-full overflow-auto border border-black rounded bg-white p-3">
             <div className="relative mx-auto grid items-center" style={boardStyle}>
                 <svg
                     className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"

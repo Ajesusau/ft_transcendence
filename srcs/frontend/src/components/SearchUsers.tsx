@@ -12,7 +12,7 @@ type SearchUsersProps = {
 };
 
 export default function SearchUsers({ friendIds, refreshVersion, onFriendshipChanged }: SearchUsersProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState(true);
     const [pendindUsersIds, setPendindUsersIds] = useState<Set<number>>(() => new Set());
@@ -202,7 +202,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
             <input
                 id="friend-search"
                 type="search"
-                dir="auto"
+                dir={searchUsername ? 'auto' : i18n.dir()}
                 value={searchUsername}
                 onChange={event => setSearchUsername(event.target.value)}
                 placeholder={t('friends.searchPlaceholder')}
