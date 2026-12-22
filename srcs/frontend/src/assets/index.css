@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@layer components {
+
+    .bg-custom {
+        @apply
+        bg-[url(/pelotas-login.jpg)] bg-cover
+        flex flex-col
+        items-center justify-center
+        font-mono;
+    }
+
+    .login-box{
+        @apply
+        p-4 m-2
+        flex flex-col
+        items-center justify-center
+        border-none rounded-lg
+        bg-neutral-800/70;
+    }
+
+    .button-custom {
+        @apply
+        p-2 m-2 rounded-sm
+        flex items-center justify-center
+        w-full
+        text-sm font-semibold;
+    }
+}

@@ -1,0 +1,185 @@
+services:
+  database:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    restart: always
+    networks:
+      - transcendence-net
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    volumes:
+      - data:/var/lib/postgresql/data
+
+  user-service:
+    build: ./backend/user-service
+    container_name: backend_user_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      database:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - vault_approle_user:/vault/approle:ro
+      - avatars_data:/uploads
+
+  social-service:
+    build: ./backend/social-service
+    container_name: backend_social_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      database:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - vault_approle_social:/vault/approle:ro
+
+  tournament-service:
+    build: ./backend/tournament-service
+    container_name: backend_tournament_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      database:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - vault_approle_tournament:/vault/approle:ro
+
+  websockets-service:
+    build: ./backend/websockets-service
+    container_name: backend_websockets_service
+    networks:
+      - transcendence-net
+    restart: always
+    depends_on:
+      vault:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - vault_approle_websockets:/vault/approle:ro
+
+  frontend:
+    build: ./frontend
+    container_name: front_react_jscript
+    restart: always
+    networks:
+      - transcendence-net
+    depends_on:
+      - user-service
+      - social-service
+      - tournament-service
+      - websockets-service
+
+  nginx:
+    build: ./nginx
+    container_name: nginx_id
+    restart: always
+    environment:
+      - MODSEC_RULE_ENGINE=On
+      - ALLOWED_METHODS=GET HEAD POST OPTIONS PUT DELETE PATCH
+    ports:
+      - "8443:443"
+    networks:
+      - transcendence-net
+    healthcheck:
+      test: ["CMD", "curl", "-fsk", "https://localhost:443/healthz"]
+      interval: "30s"
+      timeout: "5s"
+      retries: 3
+      start_period: "15s"
+    depends_on:
+      - frontend
+      - user-service
+      - social-service
+      - tournament-service
+      - websockets-service
+
+  vault:
+    build: ./vault
+    container_name: vault_service
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - VAULT_ADDR=http://127.0.0.1:8200
+    cap_add:
+      - IPC_LOCK
+    networks:
+      - transcendence-net
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/vault-ready && vault status > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - vault_data:/vault/file
+      - vault_logs:/vault/logs
+      - vault_keys:/vault/keys
+      - vault_approle_user:/vault/approle/user-service
+      - vault_approle_social:/vault/approle/social-service
+      - vault_approle_tournament:/vault/approle/tournament-service
+      - vault_approle_websockets:/vault/approle/websockets-service
+
+  redis:
+    image: redis:alpine
+    container_name: cache_redis
+    restart: always
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$${REDIS_PASSWORD:-redis_pass}\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    volumes:
+      - redis_data:/data
+    networks:
+      - transcendence-net
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$${REDIS_PASSWORD:-redis_pass}\""]
+
+networks:
+  transcendence-net:
+    driver: bridge
+
+volumes:
+  data:
+    name: DataBase
+  avatars_data:
+    name: AvatarsData
+  vault_data:
+    name: VaultData
+  vault_logs:
+    name: VaultLogs
+  vault_keys:
+    name: VaultKeys
+  vault_approle_user:
+    name: Vault_approle_user
+  vault_approle_social:
+    name: Vault_approle_social
+  vault_approle_tournament:
+    name: Vault_approle_tournament
+  vault_approle_websockets:
+    name: Vault_approle_websockets
+  redis_data:
