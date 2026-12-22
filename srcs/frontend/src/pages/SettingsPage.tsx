@@ -166,6 +166,8 @@ export default function SettingsPage() {
                 }
                 setCurrentPassword('');
                 setNewPassword('');
+                setPasswordMessage('Password changed successfully');
+                logout();
                 setPasswordMessage(t('settingsPage.messages.passwordChanged'));
             }
             catch (error) {

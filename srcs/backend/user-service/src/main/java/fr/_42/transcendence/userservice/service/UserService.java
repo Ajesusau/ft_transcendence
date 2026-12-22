@@ -292,6 +292,10 @@ public class UserService {
 		String email = user.getEmail();
 		String username = user.getUsername();
 
+		try {
+			exportUserData(user.getId());
+		} catch (EmailSendException ignored) {
+		}
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(user.getId());
 		userRepository.flush();
@@ -356,7 +360,10 @@ public class UserService {
 		String email = user.getEmail();
 		String username = user.getUsername();
 
-		exportUserData(user.getId());
+		try {
+			exportUserData(user.getId());
+		} catch (EmailSendException ignored) {
+		}
 		deleteAvatarFile(user.getId());
 		userRepository.deleteById(userId);
 		userRepository.flush();

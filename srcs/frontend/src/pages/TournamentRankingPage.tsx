@@ -4,6 +4,7 @@ import Footer from '../components/Footer';
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { TOptions } from 'i18next';
 import i18n from '../i18n';
 import type {
     ApiBracket,
@@ -21,8 +22,8 @@ import type {
 
 const REFRESH_INTERVAL_MS = 30000;
 
-const tr = (key: string, options?: Record<string, unknown>): string =>
-    i18n.t(`tournamentRanking.${key}`, options);
+const tr = (key: string, options?: TOptions): string =>
+    String(i18n.t(`tournamentRanking.${key}`, options));
 
 const formatDate = (iso: string): string =>
     new Date(iso).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' });

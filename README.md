@@ -6,7 +6,7 @@
 
 **Transcendencitos** is a full-stack, real-time sports tournament and community web platform built on a containerized microservices architecture as part of the `ft_transcendence` project at 42 Málaga.
 
-Rather than embedding an arcade game inside the browser, Transcendencitos solves real-world club competition management (such as tennis or tabletop tournaments). Administrators organize physical tournaments with configurable capacities, locations, and registration deadlines, while players register accounts, manage friendships, chat in real time, and follow automated single-elimination brackets and live leaderboards.
+Rather than embedding an arcade game inside the browser, Transcendencitos solves real-world club competition management (such as tennis or tabletop tournaments). Administrators organize physical tournaments with a 16-player single-elimination capacity, locations, and registration deadlines, while players register accounts, manage friendships, chat in real time, and follow automated brackets and live leaderboards.
 
 ### Key Features
 
@@ -36,7 +36,7 @@ Rather than embedding an arcade game inside the browser, Transcendencitos solves
 
 All required project roles defined in the subject are assigned across the five team members:
 
-| 42 Login | Name / GitHub | Assigned Role(s) |
+| 42 Login | Assigned Role(s) | Responsibilities |
 | :--- | :--- | :--- | 
 | **`anareval`** | **Project Manager (PM) / Scrum Master**, Backend & DevOps Developer | Coordinated sprints, planning sessions, task tracking. Defined the monorepo microservices architecture and security model; oversaw PR reviews and branch integration; led `user-service`, authentication (JWT, OAuth 42, TOTP 2FA), HashiCorp Vault AppRole secret management, admin user management, and cross-service GDPR export/erasure. |
 | **`albmarqu`** | **Product Owner (PO)**, Lead Frontend Developer | Defined product vision, UX flows, and backlog priorities; validated user-facing deliverables; led the React 19 + TypeScript + Tailwind CSS v4 frontend, auth/admin/social views, protected admin routing, and legal pages. |
@@ -114,7 +114,7 @@ The team followed a structured Git workflow documented in [`CONTRIBUTING.md`](CO
 
 ### Security & Infrastructure
 
-- **Nginx + OWASP ModSecurity CRS** (`owasp/modsecurity-crs:nginx-alpine`): Hardened HTTPS reverse proxy (`TLSv1.2`/`TLSv1.3` on port `443`), WebSocket upgrade gateway, and Web Application Firewall (`MODSECURITY_RULE_ENGINE=On`).
+- **Nginx + OWASP ModSecurity CRS** (`owasp/modsecurity-crs:nginx-alpine`): Hardened HTTPS reverse proxy (`TLSv1.2`/`TLSv1.3` on port `443`), WebSocket upgrade gateway, and Web Application Firewall (`MODSEC_RULE_ENGINE=On`).
 - **HashiCorp Vault**: KV v2 secrets engine with automated initialization/unsealing, isolated key/data volumes, and least-privilege per-service AppRole authentication.
 - **Docker Compose & GNU Make**: Orchestrates all **9 containers** on an isolated bridge network (`transcendence-net`) with healthchecks and dependency ordering.
 
@@ -162,7 +162,7 @@ flowchart LR
     WsSvc --> Vault
 ```
 
-> **Note:** Nginx explicitly blocks external requests to `/social/internal` (`return 404;`), and uses a custom ModSecurity exclusion rule (`id:900200` in `srcs/nginx/exclusion.conf`) to allow standard REST verbs (`GET`, `HEAD`, `POST`, `OPTIONS`, `PUT`, `DELETE`, `PATCH`) while keeping `MODSECURITY_RULE_ENGINE=On`.
+> **Note:** Nginx explicitly blocks external requests to `/social/internal` (`return 404;`) and runs OWASP ModSecurity CRS (`/etc/modsecurity.d/setup.conf`) with `MODSEC_RULE_ENGINE=On` and `ALLOWED_METHODS` configured for standard REST verbs (`GET`, `HEAD`, `POST`, `OPTIONS`, `PUT`, `DELETE`, `PATCH`).
 
 ### Microservice Data Isolation
 
@@ -349,7 +349,11 @@ The modules below reflect the selection documented in [`MODULES.md`](MODULES.md)
 
 #### 7. Accessibility & Internationalization — Minor (1 pt): Support for additional browsers
 - **Justification**: Guarantees consistent UX across common desktop browsers beyond the mandatory Google Chrome baseline.
-- **Implementation**: Built strictly on standards-compliant web APIs (Fetch, native WebSocket/STOMP, CSS Flexbox/Grid) and verified across **Google Chrome** (mandatory), **Mozilla Firefox**, and **Microsoft Edge** with consistent styling and zero console warnings/errors.
+- **Implementation**: Built strictly on standards-compliant web APIs (Fetch, native WebSocket/STOMP, CSS Flexbox/Grid, CSS Logical Properties) and verified across **Google Chrome** (mandatory), **Mozilla Firefox**, and **Microsoft Edge** with consistent styling and zero console warnings/errors.
+- **Browser-Specific Limitations**:
+  - **All supported browsers (Chrome, Firefox, Edge)**: Local deployments use a self-signed TLS certificate, so each browser prompts an initial security exception once per origin before HTTPS/WSS traffic is accepted.
+  - **Mozilla Firefox**: Native `<input type="datetime-local">` date/time pickers (used in tournament creation/editing) render with Firefox's platform picker layout rather than Chromium's calendar popup, and minor scrollbar styling differs from Chrome/Edge; full functionality, validation, and RTL support remain unaffected.
+  - **Google Chrome & Microsoft Edge**: Full feature and visual parity (both Chromium-based); no browser-specific functional limitations identified.
 - **Team Member(s)**: `albmarqu`, `ltirado-`, `mpintor-`.
 
 #### 8. User Management — Major (2 pts): Standard user management and authentication
@@ -375,7 +379,7 @@ The modules below reflect the selection documented in [`MODULES.md`](MODULES.md)
 #### 12. Cybersecurity — Major (2 pts): Implement WAF/ModSecurity (hardened) + HashiCorp Vault for secrets
 - **Justification**: Hardens the application edge against common OWASP web attacks and eliminates plaintext secrets across backend services.
 - **Implementation**:
-  - *Nginx + ModSecurity*: `owasp/modsecurity-crs:nginx-alpine` configured with `MODSECURITY_RULE_ENGINE=On`, TLSv1.2/TLSv1.3, `server_tokens off`, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `/social/internal` blocking, and scoped rule exception `900200` for REST HTTP verbs.
+  - *Nginx + ModSecurity*: `owasp/modsecurity-crs:nginx-alpine` configured with `/etc/modsecurity.d/setup.conf`, `MODSEC_RULE_ENGINE=On`, `ALLOWED_METHODS` for REST HTTP verbs, TLSv1.2/TLSv1.3, `server_tokens off`, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `/social/internal` blocking.
   - *HashiCorp Vault*: Automated startup bootstrap (`srcs/vault/script/initVault.sh`) initializes and unseals Vault with keys stored on an isolated Docker volume (`VaultKeys`), enables KV v2 (`secret/`), populates per-service secrets, and creates least-privilege **AppRole** read-only policies (`secret/data/<service>`). Each Spring Boot service authenticates via mounted `role_id`/`secret_id` files using `spring-cloud-starter-vault-config`.
 - **Team Member(s)**: `aleortiz`, `anareval`.
 
@@ -400,7 +404,7 @@ The modules below reflect the selection documented in [`MODULES.md`](MODULES.md)
 - **Why we chose this module**: Because Transcendencitos focuses on organizing real-world physical sports tournaments (e.g., club tennis competitions) instead of hosting an embedded browser video game, the standard Gaming tournament module (which strictly requires an in-browser game) did not apply. Designing a dedicated real-world competition engine forms the core domain pillar of our application.
 - **Technical challenges addressed**:
   - *Race-condition-free scheduled draws*: `TournamentDrawScheduler` runs periodically (default 60s) and triggers `drawAndInitialize` inside transactions catching `DataIntegrityViolationException` so concurrent instances cannot duplicate brackets.
-  - *Dynamic single-elimination binary tree*: Constructs `Match` slots linked via `nextMatchId` with `roundNumber` and `positionInRound` for up to 16 players, handling non-power-of-two participant counts cleanly.
+  - *Automated 16-player single-elimination binary tree*: Constructs `Match` slots linked via `nextMatchId` with `roundNumber` and `positionInRound` across 4 rounds (Round of 16 through Final), automatically cancelling tournaments that close below 16 participants and advancing walkovers if a drawn participant is removed via GDPR erasure.
   - *Sequential round closure & scoring integrity*: Validates submitted points per round, blocks progression on ties or pending scores (`TIE`, `POINTS_PENDING`, `PREVIOUS_ROUND_OPEN`), and supports partial/full round closures.
   - *Multi-criteria ranking computation*: Combines highest elimination stage reached with cumulative points to compute accurate standings (`TournamentReadService`).
   - *Real-time synchronization & GDPR cleanup*: Publishes live events through Redis (`tournaments` channel -> `TournamentRelay`) and handles cascading participant removal during GDPR account deletions.
@@ -421,8 +425,8 @@ The modules below reflect the selection documented in [`MODULES.md`](MODULES.md)
 - **Challenges & Solutions**: Achieving seamless Arabic RTL mirroring across complex navigation bars, dropdowns, forms, and directional icons without breaking LTR layouts (solved by refactoring to Tailwind v4 logical properties `ms-*`/`me-*`/`start-*`/`end-*` and dynamic `dir`/`lang` updates); keeping auth state consistent across normal login, 2FA step-up tokens, and 42 OAuth callbacks.
 
 ### `aleortiz` — Tech Lead, Backend & Infrastructure Developer
-- **Contributions**: Built `websockets-service` (STOMP broker config, `JwtChannelInterceptor`, Redis Pub/Sub listener config, `ChatRelay`, `FriendShipRelay`, `TournamentRelay`, `PresenceService`, `PresenceEventListener`, `PresenceScheduler`); implemented `social-service` friendship endpoints and real-time event bridges; built initial tournament inscription endpoints and date/edit guards; configured Nginx TLS, OWASP ModSecurity CRS exclusions (`exclusion.conf`), and Docker Compose healthchecks/networking.
-- **Challenges & Solutions**: Authenticating WebSocket connections reliably without exposing tokens in query parameters (solved via `JwtChannelInterceptor` verifying JWTs on STOMP `CONNECT` frames); tracking online/AFK/offline status accurately across multiple open browser tabs (solved by storing per-user session ID sets and activity timestamps in Redis); resolving false-positive ModSecurity blocks on REST `PUT`/`DELETE`/`PATCH` methods via targeted rule `900200`.
+- **Contributions**: Built `websockets-service` (STOMP broker config, `JwtChannelInterceptor`, Redis Pub/Sub listener config, `ChatRelay`, `FriendShipRelay`, `TournamentRelay`, `PresenceService`, `PresenceEventListener`, `PresenceScheduler`); implemented `social-service` friendship endpoints and real-time event bridges; built initial tournament inscription endpoints and date/edit guards; configured Nginx TLS, OWASP ModSecurity CRS (`MODSEC_RULE_ENGINE` / `ALLOWED_METHODS`), and Docker Compose healthchecks/networking.
+- **Challenges & Solutions**: Authenticating WebSocket connections reliably without exposing tokens in query parameters (solved via `JwtChannelInterceptor` verifying JWTs on STOMP `CONNECT` frames); tracking online/AFK/offline status accurately across multiple open browser tabs (solved by storing per-user session ID sets and activity timestamps in Redis); resolving false-positive ModSecurity blocks on REST `PUT`/`DELETE`/`PATCH` methods via CRS `ALLOWED_METHODS` configuration (rule `900200`).
 
 ### `mpintor-` — Backend Developer (Tournament Engine)
 - **Contributions**: Architected and refactored `tournament-service` core logic: entities (`Match`, `Position`, `Inscription`, `InscriptionUsers`) with cascade deletion rules; `TournamentDrawScheduler` for automatic bracket generation; `TournamentDrawService`, `TournamentPointsService`, `TournamentPointsEditService`, `TournamentResultService`, `TournamentStateService`, `TournamentRankingService`, and `TournamentReadService`; `AdminTournamentController` and `TournamentQueryController`; split record DTOs aligned with `RESPONSES.md`.
@@ -470,11 +474,11 @@ cp srcs/.env.example srcs/.env
 | `ENCRYPTER_SALTHEX` | Hexadecimal salt paired with `ENCRYPTER_PASSWORD` |
 | `INTRA42_UID` | OAuth 2.0 Client UID from your 42 Intra application *(required for 42 login)* |
 | `INTRA42_SECRET` | OAuth 2.0 Client Secret from your 42 Intra application *(required for 42 login)* |
-| `INTRA42_REDIRECT` | OAuth callback URL (e.g., `https://localhost/user/auth/42/callback`) |
+| `INTRA42_REDIRECT` | OAuth callback URL (e.g., `https://localhost:8443/user/auth/42/callback`) |
 | `EMAIL_SENDER_USERNAME` | SMTP sender email address *(required for password reset & GDPR emails)* |
 | `EMAIL_SENDER_PASSWORD` | SMTP password / app password |
 | `APP_NAME` | Display name used in emails and application metadata (default: `Transcendencitos`) |
-| `APP_URL` | Base public HTTPS URL of the app (e.g., `https://localhost`) |
+| `APP_URL` | Base public HTTPS URL of the app (e.g., `https://localhost:8443`) |
 | `ADMIN_EMAIL` | Bootstrap administrator email created on initial startup |
 | `ADMIN_USERNAME` | Bootstrap administrator username |
 | `ADMIN_PASSWORD` | Bootstrap administrator password |
@@ -507,7 +511,7 @@ This builds and starts all 9 containers (`database`, `redis`, `vault`, `user-ser
 
 ### Step 4: Access the Application
 
-1. Open **`https://localhost:8443`** in your browser *(or `https://trans.42.fr` if mapped to `127.0.0.1` in `/etc/hosts`)*.
+1. Open **`https://localhost:8443`** in your browser *(or `https://trans.42.fr:8443` if mapped to `127.0.0.1` in `/etc/hosts`)*.
 2. Accept the browser security warning for the locally generated self-signed TLS certificate (`nginx` creates it automatically during image build).
 3. Verify gateway health at any time with:
    ```bash
@@ -516,9 +520,10 @@ This builds and starts all 9 containers (`database`, `redis`, `vault`, `user-ser
    ```
 4. Register a new account, sign in with **42 Intra OAuth** (if configured), or log in with the bootstrap `ADMIN_EMAIL` / `ADMIN_PASSWORD` credentials defined in `srcs/.env`.
 
-> **Known Limitations:**
-> - Local deployments use a self-signed TLS certificate generated at build time, so browsers display an initial certificate warning until trusted/accepted.
-> - 42 Intra OAuth 2.0 and SMTP email flows (password reset, GDPR export, and deletion confirmation) require valid credentials in `srcs/.env` and matching redirect URIs registered in the 42 Intra portal.
+> **Known Limitations & Browser Notes:**
+> - **Self-signed TLS certificate (Chrome, Firefox, Edge)**: Local deployments generate a self-signed certificate at build time, so all supported browsers require accepting a one-time security exception before loading HTTPS/WSS connections.
+> - **Browser-specific UI rendering**: **Mozilla Firefox** renders native `<input type="datetime-local">` controls (tournament scheduling forms) and scrollbars differently from Chromium-based browsers (**Google Chrome** and **Microsoft Edge**); all features, form validations, WebSockets, and RTL layouts work identically across all three browsers.
+> - **External credentials**: 42 Intra OAuth 2.0 and SMTP email flows (password reset, GDPR export, and deletion confirmation) require valid credentials in `srcs/.env` and matching redirect URIs (including `:8443`) registered in the 42 Intra portal.
 
 ---
 
@@ -546,7 +551,7 @@ This builds and starts all 9 containers (`database`, `redis`, `vault`, `user-ser
 
 In accordance with the 42 curriculum requirements, AI tools were used responsibly as an assistant during development for the following specific tasks:
 
-- **Architecture & DevOps Research**: Consulting best-practice patterns for HashiCorp Vault AppRole initialization scripts, Spring Cloud Vault integration, Redis Pub/Sub-to-STOMP event relay design, and OWASP ModSecurity CRS rule configuration (e.g., allowing REST HTTP verbs via rule `900200`).
+- **Architecture & DevOps Research**: Consulting best-practice patterns for HashiCorp Vault AppRole initialization scripts, Spring Cloud Vault integration, Redis Pub/Sub-to-STOMP event relay design, and OWASP ModSecurity CRS rule configuration (e.g., allowing REST HTTP verbs via `ALLOWED_METHODS` / rule `900200`).
 - **Debugging & Troubleshooting**: Diagnosing Nginx TLS WebSocket upgrade headers, Spring Security filter ordering, Hibernate lazy-loading/cascade deletion edge cases, and strict TypeScript typing issues.
 - **Internationalization & Documentation**: Drafting initial Arabic (`ar`) translation keys for review alongside RTL layout verification, structuring internal documentation ([`ARCHITECTURE.md`](ARCHITECTURE.md), [`RESPONSES.md`](RESPONSES.md)), and assisting in drafting and formatting this `README.md`.
 

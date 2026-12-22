@@ -165,7 +165,9 @@ public class TournamentReadService {
                 continue;
             }
             Long winner = match.getWinner();
-            Long loser = winner.equals(match.getParticipantA()) ? match.getParticipantB() : match.getParticipantA();
+            Long loser = winner.equals(0L)
+                    ? (match.getParticipantA() != null ? match.getParticipantA() : match.getParticipantB())
+                    : (winner.equals(match.getParticipantA()) ? match.getParticipantB() : match.getParticipantA());
             if (loser != null) {
                 stages.put(loser, match.getRoundNumber());
             }
