@@ -5,6 +5,6 @@ import java.util.Objects;
 
 public record TournamentBracketResponse(List<BracketRoundResponse> rounds) {
     public TournamentBracketResponse {
-        rounds = List.copyOf(Objects.requireNonNull(rounds, "La lista de rondas es obligatoria"));
+        rounds = List.copyOf(Objects.requireNonNull(rounds, "The list of rounds is required"));
     }
 }

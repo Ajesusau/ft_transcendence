@@ -18,7 +18,7 @@ public record TournamentDetailsResponse(
     public TournamentDetailsResponse {
         participants = List.copyOf(Objects.requireNonNull(
                 participants,
-                "La lista de participantes es obligatoria"
+                "The list of participants is required"
         ));
     }
 }

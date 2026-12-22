@@ -4,7 +4,7 @@ import java.util.Objects;
 
 public record ParticipantResponse(String id, String name) {
     public ParticipantResponse {
-        Objects.requireNonNull(id, "El identificador del participante es obligatorio");
-        Objects.requireNonNull(name, "El nombre del participante es obligatorio");
+        Objects.requireNonNull(id, "The participant identifier is required");
+        Objects.requireNonNull(name, "The participant name is required");
     }
 }

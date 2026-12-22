@@ -10,6 +10,6 @@ public record TournamentStateResponse(
         String status
 ) {
     public TournamentStateResponse {
-        Objects.requireNonNull(status, "El estado del torneo es obligatorio");
+        Objects.requireNonNull(status, "The tournament status is required");
     }
 }

@@ -5,6 +5,6 @@ import java.util.Objects;
 
 public record TournamentRankingResponse(List<RankingEntryResponse> entries) {
     public TournamentRankingResponse {
-        entries = List.copyOf(Objects.requireNonNull(entries, "La lista del ranking es obligatoria"));
+        entries = List.copyOf(Objects.requireNonNull(entries, "The ranking list is required"));
     }
 }

@@ -12,6 +12,6 @@ public record RankingEntryResponse(
         int rank
 ) {
     public RankingEntryResponse {
-        Objects.requireNonNull(participantId, "El identificador del participante es obligatorio");
+        Objects.requireNonNull(participantId, "The participant identifier is required");
     }
 }

@@ -20,7 +20,6 @@ public class TournamentDrawScheduler {
         this.clock = clock;
     }
 
-    // Comprueba periódicamente si algún torneo ya puede sortearse.
     @Scheduled(fixedDelayString = "${tournament.draw.check-interval-ms:60000}")
     public void drawReadyTournaments() {
         tournamentPointsService.drawReadyTournaments(clock.instant());

@@ -40,7 +40,7 @@ public class TournamentDrawService {
 
     @Transactional
     public DrawOutcome drawIfReady(long tournamentId, Instant now, Random random) {
-        Objects.requireNonNull(random, "El generador aleatorio es obligatorio");
+        Objects.requireNonNull(random, "The random generator is required");
 
         Optional<TournamentStateService.TournamentStateView> stateResult =
                 tournamentStateService.getState(tournamentId, now);
@@ -61,10 +61,10 @@ public class TournamentDrawService {
                 .sorted()
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
         if (participants.size() != state.capacity()) {
-            throw new IllegalStateException("El número de inscritos cambió durante la preparación del sorteo");
+            throw new IllegalStateException("The number of enrolled users changed during draw preparation");
         }
         if (new HashSet<>(participants).size() != participants.size()) {
-            throw new IllegalStateException("El torneo contiene identificadores de participante duplicados");
+            throw new IllegalStateException("The tournament contains duplicate participant identifiers");
         }
 
         Collections.shuffle(participants, random);
@@ -72,7 +72,6 @@ public class TournamentDrawService {
         return DrawOutcome.GENERATED;
     }
 
-    // Se guarda de la última ronda a la primera para conocer el ID real del siguiente partido
     private void saveBracket(long tournamentId, int capacity, List<Long> shuffledParticipants) {
         Inscription tournament = inscriptionRepository.getReferenceById(tournamentId);
         List<Integer> matchCounts = new ArrayList<>();

@@ -28,7 +28,7 @@ public class TournamentStateService {
     }
 
     public Optional<TournamentStateView> getState(long tournamentId, Instant now) {
-        Objects.requireNonNull(now, "El instante actual es obligatorio");
+        Objects.requireNonNull(now, "The current instant is required");
         Optional<Inscription> tournamentResult = inscriptionRepository.findById(tournamentId);
         if (tournamentResult.isEmpty()) {
             return Optional.empty();
@@ -41,7 +41,7 @@ public class TournamentStateService {
                 ? capacity
                 : inscriptionUsersRepository.findByTournamentId(tournamentId).size();
         if (enrolledParticipants > capacity) {
-            throw new IllegalStateException("El número de inscritos supera la capacidad del torneo");
+            throw new IllegalStateException("The number of enrolled users exceeds the tournament capacity");
         }
 
         boolean started = !now.isBefore(tournament.getInitEventTime());
