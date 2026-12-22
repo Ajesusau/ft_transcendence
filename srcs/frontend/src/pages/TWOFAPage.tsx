@@ -22,13 +22,13 @@ export default function TWOFAPage() {
         if (!tempToken) {
             navigate('/', {
                 replace: true,
-                state: { error: 'Your 2FA session expired. Please sign in again.' }
+                state: { errorKey: 'twoFA.errors.sessionExpired' }
             });
         }
     }, [tempToken, navigate]);
 
     const handleCodeChange = (value: string, index: number) => {
-        if (!/^\d?$/.test(value)) return; // Solo nums
+        if (!/^\d?$/.test(value)) return;
         const newCode = [...code];
         newCode[index] = value;
         setCode(newCode);
@@ -46,7 +46,7 @@ export default function TWOFAPage() {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!tempToken) {
-            setErrorMessage('Your 2FA session expired. Please sign in again.');
+            setErrorMessage(t('twoFA.errors.sessionExpired'));
             return;
         }
         setIsLoading(true);
@@ -68,10 +68,10 @@ export default function TWOFAPage() {
                 //const errorData = await response.json();
                 //throw new Error(errorData.message);
                 if (response.status === 401){
-                    throw new Error('Invalid Credentials');
+                    throw new Error(t('errors.invalidCredentials'));
                 }
                 else{
-                    throw new Error('Unauthorized');
+                    throw new Error(t('errors.unauthorized'));
                 }
             }
             const data = await response.json();
@@ -80,7 +80,7 @@ export default function TWOFAPage() {
             navigate('/home');
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -89,7 +89,7 @@ export default function TWOFAPage() {
 
     return (
         <div className="flex flex-col min-h-screen">
-            <div className="bg-custom flex-1">
+            <div className="bg-custom flex-1 relative">
 
                 <div className="absolute top-4 end-6 z-50 border-none rounded-lg bg-neutral-800/70">
                     <div className="hidden md:flex text-xs">

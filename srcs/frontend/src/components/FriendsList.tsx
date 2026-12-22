@@ -38,7 +38,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
 	const presence = usePresence(friends.map(friend => friend.userId));
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
-        if (!token) throw new Error('No hay sesión activa');
+        if (!token) throw new Error(t('errors.unauthorized'));
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: {
@@ -46,10 +46,10 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
             },
         })
         if (!response.ok) {
-            throw new Error('Failed to load avatar');
+            throw new Error(t('errors.loadAvatarFailed'));
         }
         return URL.createObjectURL(await response.blob());
-    }, [token]);
+    }, [token, t]);
 
     const loadFriends = useCallback(async () => {
         setIsLoading(true);
@@ -69,7 +69,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                     if (response.status === 401) {
                         logout();
                         //throw new Error(errorData.message);
-                        throw new Error('Unathorized, token invalid or expired.');
+                        throw new Error(t('errors.sessionExpired'));
                     }
                     throw new Error(t('friends.errors.loadError'));
                 }
@@ -88,11 +88,11 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                     body: JSON.stringify(ids.map(friend => friend.userId)),
                 });
                 if (!friendProfile.ok) {
-                    throw new Error('/user/batch no devolvió una lista de perfiles');
+                    throw new Error(t('friends.errors.loadProfilesError'));
                 }
                 const profiles: UserProfile[] = await friendProfile.json();
                 if (!Array.isArray(profiles)) {
-                    throw new Error('/user/batch no devolvió una lista de perfiles');
+                    throw new Error(t('friends.errors.loadProfilesError'));
                 }
                 const friendsWithAvatars = await Promise.all(
                     profiles.map(async ({ id, name, username, avatarUrl }) => {
@@ -114,7 +114,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
             else {
                 setIsLoading(false);
                 logout();
-                throw new Error('Unathorized');
+                throw new Error(t('errors.unauthorized'));
             }
         }
         catch (error) {
@@ -214,11 +214,11 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                 </button>
 
                                 <div className="min-w-0 flex-1 text-center md:text-start">
-                                    <p dir="auto" className="truncate font-bold text-[#0059E4]">
-                                        {friend.name}
+                                    <p className="truncate font-bold text-[#0059E4]">
+                                        <bdi>{friend.name}</bdi>
                                     </p>
-                                    <p dir="ltr" className="truncate text-sm text-slate-700">
-                                        @{friend.username}
+                                    <p className="truncate text-sm text-slate-700">
+                                        <bdi dir="ltr">@{friend.username}</bdi>
                                     </p>
                                     <p className="truncate text-xs text-slate-600">
                                         {t(STATUS_LABEL[status])}

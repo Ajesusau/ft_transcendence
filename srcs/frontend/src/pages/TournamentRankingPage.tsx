@@ -92,15 +92,17 @@ async function leaveTournament(
     id: number,
     token: string | null,
     logout: () => void,
-): Promise<boolean> {
+): Promise<{ ok: boolean; message?: string }> {
     try {
         const response = await authenticatedFetch(`/tournament/inscription/${id}/leave`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
         }, token, logout);
-        return response.ok;
+        if (response.ok) return { ok: true };
+        const errorKey = response.status === 400 ? 'errors.joinClosed' : 'errors.leaveFailed';
+        return { ok: false, message: tr(errorKey) };
     } catch {
-        return false;
+        return { ok: false, message: tr('errors.connection') };
     }
 }
 
@@ -355,10 +357,10 @@ function TournamentBracket({ tournament, usernames }: { tournament: TournamentVi
                     gridRow: `${row + 1} / span ${span}`,
                 }}
             >
-                <span className={`overflow-hidden text-ellipsis whitespace-nowrap px-1 py-[0.2rem] ${slotClass(match.participant1Id)}`}>
+                <span dir="auto" className={`overflow-hidden text-ellipsis whitespace-nowrap px-1 py-[0.2rem] ${slotClass(match.participant1Id)}`}>
                     {match.participant1Id ? (usernames[Number(match.participant1Id)] ?? match.participant1Id) : tr('tbd')}
                 </span>
-                <span className={`overflow-hidden text-ellipsis whitespace-nowrap border-t px-1 py-[0.2rem] ${
+                <span dir="auto" className={`overflow-hidden text-ellipsis whitespace-nowrap border-t px-1 py-[0.2rem] ${
                     played && !isFinal ? 'border-gray-400' : 'border-black'
                 } ${slotClass(match.participant2Id)}`}>
                     {match.participant2Id ? (usernames[Number(match.participant2Id)] ?? match.participant2Id) : tr('tbd')}
@@ -383,7 +385,7 @@ function TournamentBracket({ tournament, usernames }: { tournament: TournamentVi
     const finalSpan = Math.max(1, tournament.capacity);
 
     return (
-        <div className="w-full overflow-auto border border-black rounded bg-white p-3">
+        <div dir="ltr" className="w-full overflow-auto border border-black rounded bg-white p-3">
             <div className="relative mx-auto grid items-center" style={boardStyle}>
                 <svg
                     className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
@@ -580,7 +582,7 @@ export default function TournamentRankingPage() {
     };
 
     const handleSaveEdition = async () => {
-        if (!editForm.name.trim() || !editForm.location.trim() || !editForm.inscriptionEventTime || !editForm.initEventTime) {
+        if (!editForm.name.trim() || !editForm.description.trim() || !editForm.location.trim() || !editForm.inscriptionEventTime || !editForm.initEventTime) {
             alert(tr('errors.fillRequired'));
             return;
         }
@@ -715,10 +717,12 @@ const handleEnroll = async () => {
 const handleUnsubscribe = async () => {
     if (!tournament || !inscrit) return;
     setLoadingInscrit(true);
-    const ok = await leaveTournament(tournamentId, token, logout);
-    if (ok) {
+    const result = await leaveTournament(tournamentId, token, logout);
+    if (result.ok) {
         setInscrit(false);
         setReloadTick((tick) => tick + 1);
+    } else {
+        alert(result.message);
     }
     setLoadingInscrit(false);
 };
@@ -789,9 +793,9 @@ useEffect(() => {
     };
 }, [enrolledIdsKey, token, logout]);
 
-    const canEdit = !!tournament && !tournament.cancelled && tournament.openRound !== null && tournament.started; //controlador de botones
+    const canEdit = !!tournament && !tournament.cancelled && tournament.openRound !== null && tournament.started;
     const hasBracket = !!tournament?.bracket?.length;
-    const rankingRows = hasBracket //usa el ranking real si hay cuadro. si no, lista a los inscritos con 0 puntos y sin puesto.
+    const rankingRows = hasBracket
     ? tournament?.ranking ?? []
     : (tournament?.enrolled ?? []).map((id) => ({ id, points: 0, pointsEntered: false, pointsRound: null, rank: 0 }));
 
@@ -811,11 +815,14 @@ useEffect(() => {
                             <section className="grid flex-1 grid-cols-1 border-b-4 border-[#0059E4] min-[761px]:[grid-template-columns:minmax(260px,0.8fr)_minmax(0,1.2fr)]">
                                 <div className="tournament-details relative flex min-w-0 flex-col gap-[0.8rem] border-b-2 border-[#0059E4] p-4 min-[761px]:border-b-0 min-[761px]:border-e-2 min-[761px]:p-6">
                                     {!editingTournament ? (
-                                        <h1 className="mb-2 break-words font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">{tournament.name}</h1>
+                                        <h1 className="mb-2 break-words font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">
+                                            <bdi>{tournament.name}</bdi>
+                                        </h1>
                                     ) : (
                                         <input
                                             type="text"
                                             value={editForm.name}
+                                            maxLength={50}
                                             onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                                             className="w-full border border-black rounded bg-white p-2 text-black"
                                             dir={editForm.name ? 'auto' : i18n.dir()}
@@ -824,7 +831,7 @@ useEffect(() => {
                                     )}
 
                                     {!editingTournament ? (
-                                        <p className="m-0 leading-[1.5]"><strong>{tr('description')}:</strong> {tournament.description}</p>
+                                        <p className="m-0 leading-[1.5]"><strong>{tr('description')}:</strong> <bdi>{tournament.description}</bdi></p>
                                     ) : (
                                         <textarea
                                             value={editForm.description}
@@ -837,7 +844,7 @@ useEffect(() => {
                                     )}
 
                                     {!editingTournament ? (
-                                        <p className="m-0 leading-[1.5]"><strong>{tr('location')}:</strong> {tournament.location}</p>
+                                        <p className="m-0 leading-[1.5]"><strong>{tr('location')}:</strong> <bdi>{tournament.location}</bdi></p>
                                     ) : (
                                         <input
                                             type="text"
@@ -857,6 +864,7 @@ useEffect(() => {
                                         ) : (
                                             <input
                                                 type="datetime-local"
+                                                dir="ltr"
                                                 value={editForm.initEventTime}
                                                 onChange={(e) => setEditForm({ ...editForm, initEventTime: e.target.value })}
                                                 className="border border-black rounded bg-white p-2 text-black"
@@ -876,6 +884,7 @@ useEffect(() => {
                                         ) : (
                                             <input
                                                 type="datetime-local"
+                                                dir="ltr"
                                                 value={editForm.inscriptionEventTime}
                                                 onChange={(e) => setEditForm({ ...editForm, inscriptionEventTime: e.target.value })}
                                                 className="border border-black rounded bg-white p-2 text-black"
@@ -885,7 +894,7 @@ useEffect(() => {
 
                                     <div className="participant-count mt-2 flex w-fit min-w-36 flex-col gap-[0.35rem] border border-black rounded bg-white px-4 py-[0.7rem]">
                                         <span>{tr('participants')}</span>
-                                        <strong className="text-[1.25rem]">{tournament.enrolled.length} / {tournament.capacity}</strong>
+                                        <strong className="text-[1.25rem]"><bdi dir="ltr">{tournament.enrolled.length} / {tournament.capacity}</bdi></strong>
                                     </div>
                                         
                                     {tournament.cancelled && (
@@ -999,13 +1008,16 @@ useEffect(() => {
                                                     <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem] text-center font-semibold">
                                                         {hasBracket ? entry.rank : '-'}
                                                     </td>
-                                                    <td className="border-b border-black px-3 py-[0.6rem]">{usernames[Number(entry.id)] ?? entry.id}</td>
+                                                    <td className="border-b border-black px-3 py-[0.6rem]">
+                                                        <bdi>{usernames[Number(entry.id)] ?? entry.id}</bdi>
+                                                    </td>
                                                     <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem]">
                                                       {editing && isAdmin && canEdit && activeParticipantIds.has(entry.id) ? (
                                                             <>
                                                                 <input
                                                                     type="number"
                                                                     min="0"
+                                                                    dir={(drafts[entry.id] ?? (entry.pointsRound === tournament.openRound ? String(entry.points) : '')) ? 'ltr' : i18n.dir()}
                                                                     className="w-24 border border-black rounded bg-white px-[0.4rem] py-1 text-black [font:inherit]"
                                                                     value={drafts[entry.id] ?? (entry.pointsRound === tournament.openRound ? String(entry.points) : '')}
                                                                     placeholder={tr('points')}

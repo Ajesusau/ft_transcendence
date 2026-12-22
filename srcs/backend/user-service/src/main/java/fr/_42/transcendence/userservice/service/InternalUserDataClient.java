@@ -41,7 +41,7 @@ public class InternalUserDataClient {
             }
             return response;
         } catch (RestClientException ex) {
-            throw new InternalServiceUnavailableException("No se pudieron obtener los datos sociales del usuario");
+            throw new InternalServiceUnavailableException("Could not retrieve the user's social data");
         }
     }
 
@@ -57,7 +57,7 @@ public class InternalUserDataClient {
             }
             return response;
         } catch (RestClientException ex) {
-            throw new InternalServiceUnavailableException("No se pudieron obtener los datos de torneos del usuario");
+            throw new InternalServiceUnavailableException("Could not retrieve the user's tournament data");
         }
     }
 
@@ -69,7 +69,7 @@ public class InternalUserDataClient {
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientException ex) {
-            throw new InternalServiceUnavailableException("No se pudieron eliminar los datos sociales del usuario");
+            throw new InternalServiceUnavailableException("Could not delete the user's social data");
         }
     }
 
@@ -81,7 +81,7 @@ public class InternalUserDataClient {
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientException ex) {
-            throw new InternalServiceUnavailableException("No se pudieron eliminar los datos de torneos del usuario");
+            throw new InternalServiceUnavailableException("Could not delete the user's tournament data");
         }
     }
 }

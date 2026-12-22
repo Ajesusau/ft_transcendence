@@ -25,12 +25,13 @@ function TournamentPanel(){
                         setIsLoading(false);
                         //const errorData = await response.json();
                         if (response.status == 401){
+                            logout();
                             //throw new Error(errorData.message);
-                            throw new Error('Unathorized, token invalid or expired.');
+                            throw new Error(t('errors.sessionExpired'));
                         }
                         else{
                             //throw new Error(errorData.message);
-                            throw new Error('Loading error');
+                            throw new Error(t('errors.loadingError'));
                         }
                     }
                     const data: Tournament[] = await response.json();
@@ -43,14 +44,14 @@ function TournamentPanel(){
                 }
             }
             catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
             finally {
                 setIsLoading(false);
             }
         }
         loadTournaments();
-    }, [token, logout]);
+    }, [token, logout, t]);
 
     return (
         <div className="p-2 flex flex-1 flex-col items-center justify-center font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
@@ -81,15 +82,15 @@ function TournamentPanel(){
                             key={tournament.id}
                             className="px-2 py-1 flex w-max flex-nowrap items-center text-sm text-[#0059E4] hover:bg-white/40 rounded"
                         >
-                            <span dir="auto" className="font-semibold">
-                                · {tournament.name}
+                            <span className="font-semibold">
+                                · <bdi>{tournament.name}</bdi>
                             </span>
                             <TfiLayoutLineSolid className="m-2"/>
-                            <span dir="auto" className="font-semibold">
-                                {tournament.location}
+                            <span className="font-semibold">
+                                <bdi>{tournament.location}</bdi>
                             </span>
                             <TfiLayoutLineSolid className="m-2"/>
-                            <span dir="ltr" className="text-xs ms-2 opacity-70">
+                            <span className="text-xs ms-2 opacity-70">
                                 {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
                             </span>
                         </li>

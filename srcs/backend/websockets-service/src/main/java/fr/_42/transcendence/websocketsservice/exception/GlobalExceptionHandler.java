@@ -14,7 +14,7 @@ class GlobalExceptionHandler {
 	public ResponseEntity<Map<String, String>> handleInvalidData(InvalidData ex)
 	{
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
-					"error", "Invalid data",
+					"error", "INVALID_DATA",
 					"message", ex.getMessage()
 					));
 	}

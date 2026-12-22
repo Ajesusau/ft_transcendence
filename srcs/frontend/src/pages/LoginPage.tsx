@@ -9,7 +9,7 @@ import { Si42 } from "react-icons/si";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 export default function LoginForm() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { login } = useAuth();
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
@@ -21,6 +21,12 @@ export default function LoginForm() {
     const [searchParams] = useSearchParams();
 
     useEffect(() => {
+        const redirectedErrorKey = location.state?.errorKey as string | undefined;
+        if (redirectedErrorKey) {
+            setErrorMessage(t(redirectedErrorKey));
+            navigate(location.pathname, { replace: true, state: null });
+            return;
+        }
         const redirectedError = location.state?.error as string | undefined;
         if (redirectedError) {
             setErrorMessage(redirectedError);
@@ -53,10 +59,10 @@ export default function LoginForm() {
                 setEmail('');
                 setPassword('');
                 setIsLoading(false);
-                // const errorData = await response.json();
-                //if (response.status === 401) {
-                throw new Error('Incorrect email or password');
-                //}
+                if (response.status === 401 || response.status === 400) {
+                    throw new Error(t('errors.incorrectEmailOrPassword'));
+                }
+                throw new Error(t('errors.connectionError'));
             }
             const data = await response.json();
             //console.log('Login success:', data);
@@ -70,7 +76,7 @@ export default function LoginForm() {
             }
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -116,7 +122,7 @@ export default function LoginForm() {
                     <input
                         id="email"
                         type="email"
-                        dir="ltr"
+                        dir={email ? 'ltr' : i18n.dir()}
                         value={email}
                         placeholder={t('loginRegister.emailPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}

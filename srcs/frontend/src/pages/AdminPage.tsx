@@ -17,7 +17,7 @@ function AdminPage(){
     const [errorMessage, setErrorMessage] = useState<string>('');
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
-        if (!token) throw new Error('No hay sesión activa');
+        if (!token) throw new Error(t('errors.unauthorized'));
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: {
@@ -25,10 +25,10 @@ function AdminPage(){
             },
         })
         if (!response.ok) {
-            throw new Error('Failed to load avatar');
+            throw new Error(t('errors.loadAvatarFailed'));
         }
         return URL.createObjectURL(await response.blob());
-    }, [token]);
+    }, [token, t]);
 
     useEffect(() => {
         if (!token) {
@@ -44,8 +44,12 @@ function AdminPage(){
                     fetch('/user/me', { headers }),
                     fetch('/user/admin/users', { headers }),
                 ]);
+                if (currentUserResponse.status === 401 || usersResponse.status === 401) {
+                    logout();
+                    return;
+                }
                 if (!currentUserResponse.ok || !usersResponse.ok) {
-                    throw new Error('Error cargando usuarios');
+                    throw new Error(t('manage.errors.loadUsersFailed'));
                 }
                 const currentUser: Pick<UserAdmin, 'id'> = await currentUserResponse.json();
                 const users: UserAdmin[] = await usersResponse.json();
@@ -125,16 +129,16 @@ function AdminPage(){
                                             />
 
                                             <div className="flex min-w-0 flex-col">
-                                                <p dir="auto" className="font-bold text-[#0059E4]">
-                                                    {user.name}
+                                                <p className="font-bold text-[#0059E4]">
+                                                    <bdi>{user.name}</bdi>
                                                 </p>
 
-                                                <p dir="ltr" className="text-sm text-slate-700">
-                                                    @{user.username}
+                                                <p className="text-sm text-slate-700">
+                                                    <bdi dir="ltr">@{user.username}</bdi>
                                                 </p>
 
-                                                <p dir="ltr" className="break-all text-sm text-slate-700">
-                                                    {user.email}
+                                                <p className="break-all text-sm text-slate-700">
+                                                    <bdi dir="ltr">{user.email}</bdi>
                                                 </p>
                                             </div>
                                         </div>

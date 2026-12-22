@@ -35,7 +35,7 @@ public class FriendshipService {
 
     public synchronized void sendRequest(Long requesterId, Long addresseeId, String authHeader){
         if (requesterId.equals(addresseeId)) {
-            throw new InvalidData("No puedes enviarte una solicitud a ti mismo");
+            throw new InvalidData("You cannot send a friend request to yourself");
         }
 
         try {
@@ -45,12 +45,12 @@ public class FriendshipService {
                     .retrieve()
                     .toBodilessEntity();
         } catch (HttpClientErrorException.NotFound ex) {
-            throw new UserNotFoundException("Usuario no encontrado");
+            throw new UserNotFoundException("User not found");
         }
 
         if (friendshipRepository.existsByRequesterIdAndAddresseeId(requesterId, addresseeId)
                 || friendshipRepository.existsByRequesterIdAndAddresseeId(addresseeId, requesterId)) {
-            throw new FriendshipAlreadyExistsException("Ya existe una relación de amistad");
+            throw new FriendshipAlreadyExistsException("A friendship already exists");
         }
 
         Friendship friendship = new Friendship();

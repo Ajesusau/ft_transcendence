@@ -35,9 +35,9 @@ public class TwoFactorService {
 
     public String fac2Generator(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+                .orElseThrow(() -> new InvalidCredentialsException("User not found"));
         if (user.isTwoFactorEnabled())
-            throw new ForbiddenOperationException("2FA ya esta activado");
+            throw new ForbiddenOperationException("2FA is already enabled");
         String secret = TimeBasedOneTimePasswordUtil.generateBase32Secret();
         String encryptedSecret = encryptionService.textEncrypt(secret);
         user.setTwoFactorSecret(encryptedSecret);
@@ -49,36 +49,36 @@ public class TwoFactorService {
         try {
             return TimeBasedOneTimePasswordUtil.validateCurrentNumber(twoFactorSecret, code, 10000);
         } catch (GeneralSecurityException e){
-            throw new InvalidCredentialsException("2fa no valido");
+            throw new InvalidCredentialsException("Invalid 2FA code");
         }
     }
 
     public void  fac2Enable (Long userId, int code){
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+                .orElseThrow(() -> new InvalidCredentialsException("User not found"));
         if (user.isTwoFactorEnabled())
-            throw new ForbiddenOperationException("2FA ya esta activado");
+            throw new ForbiddenOperationException("2FA is already enabled");
         if (user.getTwoFactorSecret() == null)
-            throw new InvalidCredentialsException("2fa no generado");
+            throw new InvalidCredentialsException("2FA has not been generated");
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
         boolean isValid = fac2Verify(secret, code);
         if(!isValid)
-            throw new InvalidCredentialsException("2fa no valido");
+            throw new InvalidCredentialsException("Invalid 2FA code");
         user.setTwoFactorEnabled(true);
         userRepository.save(user);
     }
 
     public void  fac2Disable (Long userId, int code) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+                .orElseThrow(() -> new InvalidCredentialsException("User not found"));
         if (!user.isTwoFactorEnabled())
-            throw new ForbiddenOperationException("2FA no esta activado");
+            throw new ForbiddenOperationException("2FA is not enabled");
         if (user.getTwoFactorSecret() == null)
-            throw new InvalidCredentialsException("2fa no generado");
+            throw new InvalidCredentialsException("2FA has not been generated");
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
         boolean isValid = fac2Verify(secret, code);
         if (!isValid)
-            throw new InvalidCredentialsException("2fa no valido");
+            throw new InvalidCredentialsException("Invalid 2FA code");
         user.setTwoFactorEnabled(false);
         user.setTwoFactorSecret(null);
         userRepository.save(user);
@@ -86,7 +86,7 @@ public class TwoFactorService {
 
     public void adminFac2Disable(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("Usuario no encontrado"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
         user.setTwoFactorEnabled(false);
         user.setTwoFactorSecret(null);
         userRepository.save(user);
