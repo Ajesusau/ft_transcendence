@@ -150,6 +150,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                             id="inscription"
                             dir="ltr"
                             type="datetime-local"
+                            max="9999-12-31T23:59"
                             value={inscription}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInscription(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
@@ -165,6 +166,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                             id="init"
                             dir="ltr"
                             type="datetime-local"
+                            max="9999-12-31T23:59"
                             value={init}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInit(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
