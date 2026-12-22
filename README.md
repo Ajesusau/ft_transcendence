@@ -42,7 +42,7 @@ All required project roles defined in the subject are assigned across the five t
 | **`albmarqu`** | **Product Owner (PO)**, Lead Frontend Developer | Defined product vision, UX flows, and backlog priorities; validated user-facing deliverables; led the React 19 + TypeScript + Tailwind CSS v4 frontend, auth/admin/social views, protected admin routing, and legal pages. |
 | **`aleortiz`** | **Technical Lead / Architect**, Backend & Infrastructure Developer | Coordinated cross-service integration; developed `websockets-service` (STOMP broker, JWT channel interceptor, Redis Pub/Sub relays, presence tracking), `social-service` friendships, Nginx + OWASP ModSecurity WAF, and Docker Compose orchestration. |
 | **`mpintor-`** | **Backend Developer** (Tournament Engine & Data Modeling) | Engineered the `tournament-service` domain logic, JPA entities and cascade relationships, scheduled automatic draws (`TournamentDrawScheduler`), single-elimination bracket generation, round closure & point validation services, ranking calculations, and standardized REST response contracts. |
-| **`lritado-`** | **Full-Stack Developer** (Tournament UI, Brackets & Rankings) | Built the interactive tournament frontend, visual bracket rendering, round scoring and phase-closure workflows, inscription validations, 3-language internationalization (`es`, `en`, `ar`) and full RTL layout mirroring.|
+| **`ltirado-`** | **Full-Stack Developer** (Tournament UI, Brackets & Rankings) | Built the interactive tournament frontend, visual bracket rendering, round scoring and phase-closure workflows, inscription validations, 3-language internationalization (`es`, `en`, `ar`) and full RTL layout mirroring.|
 
 ---
 
@@ -162,7 +162,7 @@ flowchart LR
     WsSvc --> Vault
 ```
 
-> **Note:** Nginx explicitly blocks external requests to `/social/internal` (`return 404;`) and runs OWASP ModSecurity CRS (`/etc/modsecurity.d/include.conf`) with `MODSEC_RULE_ENGINE=On` and `ALLOWED_METHODS` configured for standard REST verbs (`GET`, `HEAD`, `POST`, `OPTIONS`, `PUT`, `DELETE`, `PATCH`).
+> **Note:** Nginx explicitly blocks external requests to `/social/internal` (`return 404;`) and runs OWASP ModSecurity CRS (`/etc/modsecurity.d/setup.conf`) with `MODSEC_RULE_ENGINE=On` and `ALLOWED_METHODS` configured for standard REST verbs (`GET`, `HEAD`, `POST`, `OPTIONS`, `PUT`, `DELETE`, `PATCH`).
 
 ### Microservice Data Isolation
 
@@ -379,7 +379,7 @@ The modules below reflect the selection documented in [`MODULES.md`](MODULES.md)
 #### 12. Cybersecurity — Major (2 pts): Implement WAF/ModSecurity (hardened) + HashiCorp Vault for secrets
 - **Justification**: Hardens the application edge against common OWASP web attacks and eliminates plaintext secrets across backend services.
 - **Implementation**:
-  - *Nginx + ModSecurity*: `owasp/modsecurity-crs:nginx-alpine` configured with `/etc/modsecurity.d/include.conf`, `MODSEC_RULE_ENGINE=On`, `ALLOWED_METHODS` for REST HTTP verbs, TLSv1.2/TLSv1.3, `server_tokens off`, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `/social/internal` blocking.
+  - *Nginx + ModSecurity*: `owasp/modsecurity-crs:nginx-alpine` configured with `/etc/modsecurity.d/setup.conf`, `MODSEC_RULE_ENGINE=On`, `ALLOWED_METHODS` for REST HTTP verbs, TLSv1.2/TLSv1.3, `server_tokens off`, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `/social/internal` blocking.
   - *HashiCorp Vault*: Automated startup bootstrap (`srcs/vault/script/initVault.sh`) initializes and unseals Vault with keys stored on an isolated Docker volume (`VaultKeys`), enables KV v2 (`secret/`), populates per-service secrets, and creates least-privilege **AppRole** read-only policies (`secret/data/<service>`). Each Spring Boot service authenticates via mounted `role_id`/`secret_id` files using `spring-cloud-starter-vault-config`.
 - **Team Member(s)**: `aleortiz`, `anareval`.
 
@@ -425,8 +425,8 @@ The modules below reflect the selection documented in [`MODULES.md`](MODULES.md)
 - **Challenges & Solutions**: Achieving seamless Arabic RTL mirroring across complex navigation bars, dropdowns, forms, and directional icons without breaking LTR layouts (solved by refactoring to Tailwind v4 logical properties `ms-*`/`me-*`/`start-*`/`end-*` and dynamic `dir`/`lang` updates); keeping auth state consistent across normal login, 2FA step-up tokens, and 42 OAuth callbacks.
 
 ### `aleortiz` — Tech Lead, Backend & Infrastructure Developer
-- **Contributions**: Built `websockets-service` (STOMP broker config, `JwtChannelInterceptor`, Redis Pub/Sub listener config, `ChatRelay`, `FriendShipRelay`, `TournamentRelay`, `PresenceService`, `PresenceEventListener`, `PresenceScheduler`); implemented `social-service` friendship endpoints and real-time event bridges; built initial tournament inscription endpoints and date/edit guards; configured Nginx TLS, OWASP ModSecurity CRS exclusions (`exclusion.conf`), and Docker Compose healthchecks/networking.
-- **Challenges & Solutions**: Authenticating WebSocket connections reliably without exposing tokens in query parameters (solved via `JwtChannelInterceptor` verifying JWTs on STOMP `CONNECT` frames); tracking online/AFK/offline status accurately across multiple open browser tabs (solved by storing per-user session ID sets and activity timestamps in Redis); resolving false-positive ModSecurity blocks on REST `PUT`/`DELETE`/`PATCH` methods via targeted rule `900200`.
+- **Contributions**: Built `websockets-service` (STOMP broker config, `JwtChannelInterceptor`, Redis Pub/Sub listener config, `ChatRelay`, `FriendShipRelay`, `TournamentRelay`, `PresenceService`, `PresenceEventListener`, `PresenceScheduler`); implemented `social-service` friendship endpoints and real-time event bridges; built initial tournament inscription endpoints and date/edit guards; configured Nginx TLS, OWASP ModSecurity CRS (`MODSEC_RULE_ENGINE` / `ALLOWED_METHODS`), and Docker Compose healthchecks/networking.
+- **Challenges & Solutions**: Authenticating WebSocket connections reliably without exposing tokens in query parameters (solved via `JwtChannelInterceptor` verifying JWTs on STOMP `CONNECT` frames); tracking online/AFK/offline status accurately across multiple open browser tabs (solved by storing per-user session ID sets and activity timestamps in Redis); resolving false-positive ModSecurity blocks on REST `PUT`/`DELETE`/`PATCH` methods via CRS `ALLOWED_METHODS` configuration (rule `900200`).
 
 ### `mpintor-` — Backend Developer (Tournament Engine)
 - **Contributions**: Architected and refactored `tournament-service` core logic: entities (`Match`, `Position`, `Inscription`, `InscriptionUsers`) with cascade deletion rules; `TournamentDrawScheduler` for automatic bracket generation; `TournamentDrawService`, `TournamentPointsService`, `TournamentPointsEditService`, `TournamentResultService`, `TournamentStateService`, `TournamentRankingService`, and `TournamentReadService`; `AdminTournamentController` and `TournamentQueryController`; split record DTOs aligned with `RESPONSES.md`.
@@ -551,7 +551,7 @@ This builds and starts all 9 containers (`database`, `redis`, `vault`, `user-ser
 
 In accordance with the 42 curriculum requirements, AI tools were used responsibly as an assistant during development for the following specific tasks:
 
-- **Architecture & DevOps Research**: Consulting best-practice patterns for HashiCorp Vault AppRole initialization scripts, Spring Cloud Vault integration, Redis Pub/Sub-to-STOMP event relay design, and OWASP ModSecurity CRS rule configuration (e.g., allowing REST HTTP verbs via rule `900200`).
+- **Architecture & DevOps Research**: Consulting best-practice patterns for HashiCorp Vault AppRole initialization scripts, Spring Cloud Vault integration, Redis Pub/Sub-to-STOMP event relay design, and OWASP ModSecurity CRS rule configuration (e.g., allowing REST HTTP verbs via `ALLOWED_METHODS` / rule `900200`).
 - **Debugging & Troubleshooting**: Diagnosing Nginx TLS WebSocket upgrade headers, Spring Security filter ordering, Hibernate lazy-loading/cascade deletion edge cases, and strict TypeScript typing issues.
 - **Internationalization & Documentation**: Drafting initial Arabic (`ar`) translation keys for review alongside RTL layout verification, structuring internal documentation ([`ARCHITECTURE.md`](ARCHITECTURE.md), [`RESPONSES.md`](RESPONSES.md)), and assisting in drafting and formatting this `README.md`.
 
