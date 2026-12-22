@@ -10,7 +10,7 @@ const BASE_AVATAR = "/user_image.jpeg";
 
 export default function SettingsPage() {
     const { t } = useTranslation();
-    const { token } = useAuth();
+    const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const [name, setName] = useState<string>('');
@@ -158,6 +158,7 @@ export default function SettingsPage() {
                 setCurrentPassword('');
                 setNewPassword('');
                 setPasswordMessage('Password changed successfully');
+                logout();
             }
             catch (error) {
                 setErrorPasswordMessage(error instanceof Error ? error.message : 'Connection error');

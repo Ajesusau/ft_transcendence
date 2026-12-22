@@ -129,7 +129,8 @@ services:
     container_name: nginx_id
     restart: always
     environment:
-      - MODSECURITY_RULE_ENGINE=On
+      - MODSEC_RULE_ENGINE=On
+      - ALLOWED_METHODS=GET HEAD POST OPTIONS PUT DELETE PATCH
     ports:
       - "8443:443"
     networks:
