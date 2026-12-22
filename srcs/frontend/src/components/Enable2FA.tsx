@@ -70,7 +70,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
     }, [isOpen, onClose]);
 
     const handleCodeChange = (value: string, index: number) => {
-        if (!/^\d?$/.test(value)) return; // Solo nums
+        if (!/^\d?$/.test(value)) return;
         const newCode = [...code];
         newCode[index] = value;
         setCode(newCode);

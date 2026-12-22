@@ -1,4 +1,3 @@
-# Usamos una imagen ligera de Alpine con Maven y Java 21
 FROM maven:3.9-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /app
