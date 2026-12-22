@@ -59,10 +59,10 @@ export default function LoginForm() {
                 setEmail('');
                 setPassword('');
                 setIsLoading(false);
-                // const errorData = await response.json();
-                //if (response.status === 401) {
-                throw new Error(t('errors.incorrectEmailOrPassword'));
-                //}
+                if (response.status === 401 || response.status === 400) {
+                    throw new Error(t('errors.incorrectEmailOrPassword'));
+                }
+                throw new Error(t('errors.connectionError'));
             }
             const data = await response.json();
             //console.log('Login success:', data);

@@ -119,6 +119,9 @@ function ChatPage() {
                     logout();
                     throw new Error(t('errors.unauthorized'));
                 }
+                if (messagesResponse.status === 403) {
+                    throw new Error(t('chat.errors.notFriends'));
+                }
                 if (!messagesResponse.ok) {
                     throw new Error(t('errors.connectionError'));
                 }
@@ -211,6 +214,9 @@ function ChatPage() {
             if (response.status === 401) {
                 logout();
                 throw new Error(t('errors.unauthorized'));
+            }
+            if (response.status === 403) {
+                throw new Error(t('chat.errors.notFriends'));
             }
             if (!response.ok) {
                 throw new Error(t('errors.connectionError'));

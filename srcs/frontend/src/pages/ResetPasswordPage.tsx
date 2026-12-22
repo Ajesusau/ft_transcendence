@@ -25,10 +25,10 @@ export default function ResetPasswordPage() {
             if (!response.ok) {
                 setEmail('');
                 setIsLoading(false);
-                // const errorData = await response.json();
-                //if (response.status === 401) {
-                throw new Error(t('errors.incorrectEmail'));
-                //}
+                if (response.status === 400) {
+                    throw new Error(t('errors.incorrectEmail'));
+                }
+                throw new Error(t('errors.connectionError'));
             }
             setEmail('');
             setMessage(t('reset.go2Email'));

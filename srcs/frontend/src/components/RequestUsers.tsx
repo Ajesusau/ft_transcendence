@@ -115,7 +115,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
                     },
                 });
                 if (!response.ok) {
-                    throw new Error(t('friends.errors.sendError'));
+                    throw new Error(t('friends.errors.acceptError'));
                 }
                 setRequests(current => current.filter(request => request.id !== userId));
                 onFriendshipChanged();
@@ -130,7 +130,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
         else {
             setIsAccepting(false);
             logout();
-            throw new Error(t('errors.unauthorized'));
+            return;
         }
     }
 
@@ -147,7 +147,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
                     },
                 });
                 if (!response.ok) {
-                    throw new Error(t('friends.errors.sendError'));
+                    throw new Error(t('friends.errors.declineError'));
                 }
                 setRequests(current => current.filter(request => request.id !== userId));
                 onFriendshipChanged();
@@ -162,7 +162,7 @@ export default function RequestUsers({ refreshVersion, onFriendshipChanged }: Re
         else {
             setIsDeclining(false);
             logout();
-            throw new Error(t('errors.unauthorized'));
+            return;
         }
     }
 
