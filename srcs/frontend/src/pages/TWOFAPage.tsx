@@ -1,5 +1,6 @@
 import React,{ useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import Footer from '../components/Footer.tsx';
 import Language from "../components/Language.tsx";
@@ -7,7 +8,7 @@ import { PiAvocadoFill } from "react-icons/pi";
 import { MdArrowForward } from "react-icons/md";
 
 export default function TWOFAPage() {
-
+    const { t } = useTranslation();
     const { login } = useAuth();
     const [code, setCode] = useState<string[]>(Array(6).fill(''));
     const location = useLocation();
@@ -111,10 +112,10 @@ export default function TWOFAPage() {
 
                     <div>
                         <h1 className="m-2 text-2xl text-center text-white font-bold">
-                            Confirm your account
+                            {t('twoFA.confirmAccount')}
                         </h1>
                         <p className="m-2 text-center text-white text-sm">
-                            We sent a code to your 2FA authenticator app
+                            {t('twoFA.sendCode')}
                         </p>
                     </div>
 
@@ -149,7 +150,7 @@ export default function TWOFAPage() {
                         type="submit"
                         disabled={isLoading}
                         className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600">
-                        {isLoading ? 'Loading...' : 'Continue'}
+                        {isLoading ? t('common.loading') : t('common.continue')}
                         <MdArrowForward className="ms-2 text-white text-xl rtl:rotate-180"/>
                     </button>
 

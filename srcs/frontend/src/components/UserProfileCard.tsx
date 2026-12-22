@@ -136,7 +136,7 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                     <h2 dir="auto" className="m-2 text-xl font-bold text-[#0059E4]">
                         {profile.name}
                     </h2>
-                    <p dir="auto" className="text-sm text-slate-700">
+                    <p dir="ltr" className="text-sm text-slate-700">
                         @{profile.username}
                     </p>
                     <button

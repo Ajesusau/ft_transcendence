@@ -259,7 +259,7 @@ function ChatPage() {
                                         alt=""
                                         className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                     />
-                                    <h2 dir="auto" className="truncate font-bold text-[#0059E4]">
+                                    <h2 dir="ltr" className="truncate font-bold text-[#0059E4]">
                                         @{username}
                                     </h2>
                                 </div>
@@ -297,7 +297,7 @@ function ChatPage() {
                                                 }`}
                                             >
                                                 <div className="min-w-0 flex flex-col">
-                                                    <p dir="auto" className={`truncate font-bold text-sm ${
+                                                    <p dir="ltr" className={`truncate font-bold text-sm ${
                                                         msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
                                                     }`}>
                                                         @{msg.username}
@@ -326,6 +326,7 @@ function ChatPage() {
                             <form onSubmit={handleSendMessage} className="mt-auto pt-3 shrink-0 flex items-center gap-2">
                                 <input
                                     type="text"
+                                    dir="auto"
                                     value={newMessage}
                                     onChange={event => setNewMessage(event.target.value)}
                                     maxLength={255}
