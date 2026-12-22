@@ -72,7 +72,6 @@ public class TournamentDrawService {
         return DrawOutcome.GENERATED;
     }
 
-    // Se guarda de la última ronda a la primera para conocer el ID real del siguiente partido
     private void saveBracket(long tournamentId, int capacity, List<Long> shuffledParticipants) {
         Inscription tournament = inscriptionRepository.getReferenceById(tournamentId);
         List<Integer> matchCounts = new ArrayList<>();
