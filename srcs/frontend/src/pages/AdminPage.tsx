@@ -44,6 +44,10 @@ function AdminPage(){
                     fetch('/user/me', { headers }),
                     fetch('/user/admin/users', { headers }),
                 ]);
+                if (currentUserResponse.status === 401 || usersResponse.status === 401) {
+                    logout();
+                    return;
+                }
                 if (!currentUserResponse.ok || !usersResponse.ok) {
                     throw new Error(t('manage.errors.loadUsersFailed'));
                 }

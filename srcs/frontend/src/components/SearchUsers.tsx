@@ -171,7 +171,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                 },
             });
             if (!response.ok) {
-                throw new Error(t('friends.errors.sendError'));
+                throw new Error(t('friends.errors.cancelError'));
             }
             setAddFriends(previous => {
             const next = new Set(previous);

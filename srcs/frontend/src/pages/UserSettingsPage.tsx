@@ -90,6 +90,7 @@ export default function UserSettingsPage() {
                 });
                 if (!response.ok) {
                     if (response.status === 401) {
+                        logout();
                         throw new Error(t('errors.unauthorized'));
                     }
                     throw new Error(t('errors.loadUserFailed'));
@@ -359,6 +360,7 @@ export default function UserSettingsPage() {
                                     onChange={(event: ChangeEvent<HTMLInputElement>) => setName(event.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
                                     disabled={!user || isLoading}
+                                    maxLength={100}
                                     required
                                 />
                             </div>
@@ -373,6 +375,8 @@ export default function UserSettingsPage() {
                                     onChange={(event: ChangeEvent<HTMLInputElement>) => setUsername(event.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
                                     disabled={!user || isLoading}
+                                    minLength={3}
+                                    maxLength={30}
                                     required
                                 />
                             </div>

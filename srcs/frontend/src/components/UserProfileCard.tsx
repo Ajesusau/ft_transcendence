@@ -73,6 +73,7 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                     setIsLoading(false);
                     //const errorData = await response.json();
                     if (response.status == 401){
+                        logout();
                         //throw new Error(errorData.message);
                         throw new Error(t('errors.sessionExpired'));
                     }

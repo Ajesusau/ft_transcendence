@@ -92,6 +92,7 @@ export default function RegisterForm() {
                         placeholder={t('register.namePlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                        maxLength={100}
                         required
                     />
                 </div>
@@ -108,6 +109,8 @@ export default function RegisterForm() {
                         placeholder={t('register.usernamePlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                        minLength={3}
+                        maxLength={30}
                         required
                     />
                 </div>
@@ -140,6 +143,8 @@ export default function RegisterForm() {
                         placeholder={t('loginRegister.passwordPlaceholder')}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                         className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                        minLength={8}
+                        maxLength={100}
                         required
                     />
                 </div>

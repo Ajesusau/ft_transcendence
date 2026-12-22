@@ -187,7 +187,10 @@
       "searchError": "Couldn't search users. Please try again",
       "sendError": "Couldn't send the friend request. Please try again",
       "loadRequestsError": "Couldn't load friend requests. Please try again",
-      "loadProfilesError": "Couldn't load user profiles. Please try again"
+      "loadProfilesError": "Couldn't load user profiles. Please try again",
+      "acceptError": "Couldn't accept the friend request. Please try again",
+      "declineError": "Couldn't decline the friend request. Please try again",
+      "cancelError": "Couldn't cancel the friend request. Please try again"
     }
   },
   "manage": {
@@ -229,7 +232,8 @@
     "errors": {
       "loadProfiles": "Error loading profiles",
       "missingUser": "User not specified",
-      "userNotFound": "User not found"
+      "userNotFound": "User not found",
+      "notFriends": "You can only chat with your friends"
     }
   },
   "presence": {
@@ -271,6 +275,7 @@
       "joinFailed": "Could not complete the registration.",
       "joinConflict": "You are already registered or the tournament is full.",
       "joinClosed": "Registration is closed.",
+      "leaveFailed": "Could not leave the tournament.",
       "closeRoundConflict": "Could not close the round: check for ties or missing points, or whether the round can no longer be closed.",
       "savePointsFailed": "Could not save the points. Reload the page and try again.",
       "connection": "Connection error.",

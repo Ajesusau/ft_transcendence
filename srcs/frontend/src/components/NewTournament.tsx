@@ -103,6 +103,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                             value={name}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
+                            maxLength={50}
                             required
                         />
                     </div>
@@ -120,6 +121,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                             value={description}
                             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
+                            maxLength={250}
                             required
                         />
                     </div>
@@ -135,6 +137,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                             value={location}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
+                            maxLength={100}
                             required
                         />
                     </div>

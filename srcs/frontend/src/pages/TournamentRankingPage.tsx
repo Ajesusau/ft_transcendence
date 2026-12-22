@@ -91,15 +91,17 @@ async function leaveTournament(
     id: number,
     token: string | null,
     logout: () => void,
-): Promise<boolean> {
+): Promise<{ ok: boolean; message?: string }> {
     try {
         const response = await authenticatedFetch(`/tournament/inscription/${id}/leave`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
         }, token, logout);
-        return response.ok;
+        if (response.ok) return { ok: true };
+        const errorKey = response.status === 400 ? 'errors.joinClosed' : 'errors.leaveFailed';
+        return { ok: false, message: tr(errorKey) };
     } catch {
-        return false;
+        return { ok: false, message: tr('errors.connection') };
     }
 }
 
@@ -579,7 +581,7 @@ export default function TournamentRankingPage() {
     };
 
     const handleSaveEdition = async () => {
-        if (!editForm.name.trim() || !editForm.location.trim() || !editForm.inscriptionEventTime || !editForm.initEventTime) {
+        if (!editForm.name.trim() || !editForm.description.trim() || !editForm.location.trim() || !editForm.inscriptionEventTime || !editForm.initEventTime) {
             alert(tr('errors.fillRequired'));
             return;
         }
@@ -714,10 +716,12 @@ const handleEnroll = async () => {
 const handleUnsubscribe = async () => {
     if (!tournament || !inscrit) return;
     setLoadingInscrit(true);
-    const ok = await leaveTournament(tournamentId, token, logout);
-    if (ok) {
+    const result = await leaveTournament(tournamentId, token, logout);
+    if (result.ok) {
         setInscrit(false);
         setReloadTick((tick) => tick + 1);
+    } else {
+        alert(result.message);
     }
     setLoadingInscrit(false);
 };
@@ -817,6 +821,7 @@ useEffect(() => {
                                         <input
                                             type="text"
                                             value={editForm.name}
+                                            maxLength={50}
                                             onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                                             className="w-full border border-black rounded bg-white p-2 text-black"
                                             dir={editForm.name ? 'auto' : i18n.dir()}

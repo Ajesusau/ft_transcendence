@@ -187,7 +187,10 @@
       "searchError": "No se pudieron buscar usuarios. Inténtalo de nuevo",
       "sendError": "No se pudo enviar la solicitud de amistad. Inténtalo de nuevo",
       "loadRequestsError": "No se pudieron cargar las solicitudes de amistad. Inténtalo de nuevo",
-      "loadProfilesError": "No se pudieron cargar los perfiles de usuario. Inténtalo de nuevo"
+      "loadProfilesError": "No se pudieron cargar los perfiles de usuario. Inténtalo de nuevo",
+      "acceptError": "No se pudo aceptar la solicitud de amistad. Inténtalo de nuevo",
+      "declineError": "No se pudo rechazar la solicitud de amistad. Inténtalo de nuevo",
+      "cancelError": "No se pudo cancelar la solicitud de amistad. Inténtalo de nuevo"
     }
   },
   "manage": {
@@ -229,7 +232,8 @@
     "errors": {
       "loadProfiles": "Error al cargar los perfiles",
       "missingUser": "Usuario no especificado",
-      "userNotFound": "Usuario no encontrado"
+      "userNotFound": "Usuario no encontrado",
+      "notFriends": "Solo puedes chatear con tus amigos"
     }
   },
   "presence": {
@@ -271,6 +275,7 @@
       "joinFailed": "No se pudo completar la inscripción.",
       "joinConflict": "Ya estás inscrito o el torneo está completo.",
       "joinClosed": "La inscripción está cerrada.",
+      "leaveFailed": "No se pudo abandonar el torneo.",
       "closeRoundConflict": "No se pudo cerrar la fase: revisa si hay empates o puntos sin introducir, o si la fase ya no se puede cerrar.",
       "savePointsFailed": "No se pudieron guardar los puntos. Recarga la página e inténtalo de nuevo.",
       "connection": "Error de conexión.",
