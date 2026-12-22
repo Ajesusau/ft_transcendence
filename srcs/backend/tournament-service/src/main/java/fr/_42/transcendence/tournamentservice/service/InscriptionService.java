@@ -7,6 +7,7 @@ import java.util.List;
 import jakarta.transaction.Transactional;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import fr._42.transcendence.tournamentservice.dto.InscriptionDto;
@@ -71,7 +72,7 @@ public class InscriptionService {
 	{
 		if (id == null)
 			throw new InvalidData("Tournament null id");
-		Inscription		Tour = tournamentRepository.findById(id).orElseThrow(()-> new InscriptionNotFoundException("Cannot join tournament:does not exist"));
+		Inscription		Tour = tournamentRepository.findWithLockById(id).orElseThrow(()-> new InscriptionNotFoundException("Cannot join tournament:does not exist"));
 
 		if (Tour.getCapacity() >= Inscription.MAX_CAPACITY)
 			throw new CapacityIsFullException("Capacity of tournament complete");
@@ -94,7 +95,7 @@ public class InscriptionService {
 	@Transactional 
 	public void	petitionLeave(Long userId, Long id)
 	{
-		Inscription tour = tournamentRepository.findById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
+		Inscription tour = tournamentRepository.findWithLockById(id).orElseThrow(() -> new InscriptionNotFoundException("Tournament not found"));
 
 		if (Instant.now().isAfter(tour.getInscriptionEventFinalTime()))
 			throw new InscriptionClosedException("Cannot leave tournament: inscription is closed");
@@ -139,6 +140,8 @@ public class InscriptionService {
 
 	public List<InscriptionDto>	getMyTournament(Long userId)
 	{
+		if (userId == null)
+			throw new InvalidData("Invalid user id");
 		return tournamentUsersRepository.findByUserId(userId)
 			.stream()
 			.map(InscriptionUsers::getTournament)

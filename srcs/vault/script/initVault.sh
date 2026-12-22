@@ -1,5 +1,6 @@
 #!/bin/sh
 set -e
+rm -f /tmp/vault-ready
 
 # Unseal keys stored in a SEPARATE volume (isolated from vault data)
 KEY_FILE="/vault/keys/keys.json"
@@ -100,6 +101,7 @@ EOF
 	printf '%s\n' "$ROLE_ID" > "/vault/approle/${service}/role_id"
 	chmod 600 "/vault/approle/${service}/role_id"
 done
+touch /tmp/vault-ready
 
 wait $VAULT_PID
 

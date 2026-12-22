@@ -22,7 +22,7 @@ class GlobalExceptionHandler {
 		String message = ex.getBindingResult().getFieldErrors().stream()
 				.findFirst()
 				.map(err -> err.getField() + ": " + err.getDefaultMessage())
-				.orElse("Datos inválidos");
+				.orElse("Invalid data");
 
 		return ResponseEntity.badRequest().body(Map.of(
 				"error", "VALIDATION_ERROR",
@@ -35,7 +35,7 @@ class GlobalExceptionHandler {
 	{
 		return ResponseEntity.badRequest().body(Map.of(
 				"error", "MISSING_PARAMETER",
-				"message", "Falta el parámetro obligatorio: " + ex.getParameterName()
+				"message", "Missing required parameter: " + ex.getParameterName()
 		));
 	}
 
@@ -44,7 +44,7 @@ class GlobalExceptionHandler {
 	{
 		return ResponseEntity.badRequest().body(Map.of(
 				"error", "INVALID_REQUEST_BODY",
-				"message", "Cuerpo de la petición inválido o mal formado"
+				"message", "Invalid or malformed request body"
 		));
 	}
 
@@ -100,7 +100,7 @@ class GlobalExceptionHandler {
 	{
 		return ResponseEntity.badRequest().body(Map.of(
 				"error", "INVALID_PARAMETER",
-				"message", "Valor inválido para el parámetro: " + ex.getName()
+				"message", "Invalid value for parameter: " + ex.getName()
 		));
 	}
 
@@ -109,7 +109,7 @@ class GlobalExceptionHandler {
 	{
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
 				"error", "DATA_CONFLICT",
-				"message", "La operación entra en conflicto con datos existentes"
+				"message", "The operation conflicts with existing data"
 		));
 	}
 
@@ -118,7 +118,7 @@ class GlobalExceptionHandler {
 	{
 		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
 					"error", "SERVICE_UNAVAILABLE",
-					"message", "No se pudo verificar el usuario"
+					"message", "Could not verify user"
 					));
 	}
 

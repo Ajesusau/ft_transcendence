@@ -11,7 +11,7 @@ type DeleteAccountProps = {
 };
 
 export default function DeleteAccount({ isOpen, onClose, onSuccess, onFail, expectedUsername }: DeleteAccountProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [username, setUsername] = useState<string>('');
@@ -29,7 +29,7 @@ export default function DeleteAccount({ isOpen, onClose, onSuccess, onFail, expe
 
         if (expectedUsername && username !== expectedUsername) {
             setUsername('');
-            setErrorMessage('Username does not match');
+            setErrorMessage(t('errors.usernameMismatch'));
             return;
         }
 
@@ -46,18 +46,20 @@ export default function DeleteAccount({ isOpen, onClose, onSuccess, onFail, expe
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
                 if (response.status === 401) {
-                    throw new Error('Invalid Credentials');
+                    throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || 'Failed to delete user');
+                if (response.status === 403) {
+                    throw new Error(t('settingsPage.errors.lastAdminDelete'));
+                }
+                throw new Error(t('settingsPage.errors.deleteAccountFailed'));
             }
             setUsername('');
             logout();
             onSuccess?.();
         }
         catch (error) {
-            const message = error instanceof Error ? error.message : 'Connection error';
+            const message = error instanceof Error ? error.message : t('errors.connectionError');
             onFail?.(message);
         }
         finally {
@@ -94,7 +96,7 @@ export default function DeleteAccount({ isOpen, onClose, onSuccess, onFail, expe
                     <input
                         id="username"
                         type="text"
-                        dir="auto"
+                        dir={username ? 'auto' : i18n.dir()}
                         value={username}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
                         className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"

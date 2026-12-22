@@ -36,9 +36,8 @@ public class AdminController {
     }
 
     @PatchMapping("/users/{id}")
-    public ResponseEntity<AdminUserDataResponse> updateUser(Principal principal,@PathVariable Long id, @Valid @RequestBody AdminUserUpdateRequest request) {
-        Long adminId = Long.parseLong(principal.getName());
-        AdminUserDataResponse user = userService.adminUpdateUserData(adminId, id, request);
+    public ResponseEntity<AdminUserDataResponse> updateUser(@PathVariable Long id, @Valid @RequestBody AdminUserUpdateRequest request) {
+        AdminUserDataResponse user = userService.adminUpdateUserData(id, request);
         return ResponseEntity.ok(user);
     }
 
@@ -60,5 +59,18 @@ public class AdminController {
     public ResponseEntity<Void> disableUser2fa(@PathVariable Long id){
         twoFactorService.adminFac2Disable(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/users/{id}/privileges")
+    public ResponseEntity<AdminUserDataResponse> grantAdminPrivileges(@PathVariable Long id) {
+        AdminUserDataResponse user = userService.adminGrantPrivileges(id);
+        return ResponseEntity.ok(user);
+    }
+
+    @DeleteMapping("/users/{id}/privileges")
+    public ResponseEntity<AdminUserDataResponse> revokeAdminPrivileges(Principal principal, @PathVariable Long id) {
+        Long adminId = Long.parseLong(principal.getName());
+        AdminUserDataResponse user = userService.adminRevokePrivileges(adminId, id);
+        return ResponseEntity.ok(user);
     }
 }

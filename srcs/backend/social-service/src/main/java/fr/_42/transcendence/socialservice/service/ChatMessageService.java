@@ -33,7 +33,7 @@ public class ChatMessageService {
 
     public List<ChatMessageResponse> getChatMessages(Long userId, Long otherId) {
         if (!friendshipService.areFriends(userId, otherId)) {
-            throw new NotFriendsException("Solo puedes chatear con tus amigos");
+            throw new NotFriendsException("You can only chat with your friends");
         }
         return chatMessagesRepository
                 .findBySenderIdAndRecipientIdOrSenderIdAndRecipientIdOrderByCreatedAtAsc(
@@ -46,10 +46,10 @@ public class ChatMessageService {
     @Transactional
     public ChatMessageResponse saveMessage(Long userId, ChatMessageRequest request) {
         if (userId.equals(request.recipientId())) {
-            throw new InvalidData("No puedes enviarte mensajes a ti mismo");
+            throw new InvalidData("You cannot send messages to yourself");
         }
         if (!friendshipService.areFriends(userId, request.recipientId())) {
-            throw new NotFriendsException("Solo puedes chatear con tus amigos");
+            throw new NotFriendsException("You can only chat with your friends");
         }
         ChatMessage message = new ChatMessage();
         message.setSenderId(userId);

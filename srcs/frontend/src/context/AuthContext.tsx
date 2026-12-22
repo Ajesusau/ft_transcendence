@@ -1,5 +1,3 @@
-// Guarda el token, los datos del usuario y la función de logout
-
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 
 interface AuthContextType {
@@ -29,7 +27,6 @@ export function getRoleFromToken(token: string | null): string | null {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-    // Inicializa desde localStorage para sobrevivir recargas de página
     const [token, setToken] = useState<string | null>(
         () => localStorage.getItem('token')
     );
@@ -67,9 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     logout();
                 }
             })
-            .catch(() => {
-                // Opcional: si hay error de red no borras el token, o sí según prefieras
-            })
+            .catch(() => {})
             .finally(() => {
                 if (!controller.signal.aborted && !invalidated) {
                     setCheckedToken(token);

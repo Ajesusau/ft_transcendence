@@ -12,15 +12,31 @@
     "tournaments": "Tournaments",
     "friends": "Friends",
     "manage": "Management",
-    "friends": "Friends",
-    "chat": "Chat"
+    "chat": "Chat",
+    "continue": "Continue"
   },
   "errors": {
     "incorrectEmailOrPassword": "Incorrect email or password",
     "connectionError": "Connection error",
     "unequalPasswords": "Passwords do not match",
     "oauthFailed": "Could not sign in with 42. Please try again.",
-    "oauthEmailExists": "An account with this email already exists. Please sign in with your password."
+    "oauthEmailExists": "An account with this email already exists. Please sign in with your password.",
+    "unauthorized": "Unauthorized",
+    "sessionExpired": "Unauthorized, token invalid or expired.",
+    "notAuthenticated": "You are not authenticated. Please sign in again.",
+    "invalidCredentials": "Invalid credentials",
+    "authenticationError": "Authentication error",
+    "loadingError": "Loading error",
+    "emailExists": "This email already exists",
+    "emailOrUsernameExists": "This email or username is already in use",
+    "registerFailed": "Could not create account. Please check your details.",
+    "forbiddenOperation": "You do not have permission to perform this action",
+    "incorrectEmail": "Incorrect email",
+    "resetPasswordFailed": "Error resetting password",
+    "usernameMismatch": "Username does not match",
+    "loadUserFailed": "Failed to load user data",
+    "loadAvatarFailed": "Failed to load avatar",
+    "logoutFailed": "Log out failed"
   },
   "login": {
     "title": "Welcome back",
@@ -32,8 +48,8 @@
   },
   "register": {
     "title": "Create Account",
-    "namePlaceholder": "Choose your username",
-    "usernamePlaceholder": "Enter your name",
+    "namePlaceholder": "Enter your name",
+    "usernamePlaceholder": "Choose your username",
     "42Oauth": "Sign up with "
   },
   "loginRegister": {
@@ -53,6 +69,7 @@
     "repeatPassword": "Repeat your new password:"
   },
   "footer": {
+    "copyright": "Copyright.",
     "allRightsReserved": "All rights reserved.",
     "termsService": "Terms of Service",
     "privacyPolicy": "Privacy Policy"
@@ -64,6 +81,7 @@
     "arabic": "Arabic"
   },
   "settingsDropdown": {
+    "adminBadge": "ADMIN",
     "editProfile": "Edit Profile",
     "logout": "Log Out"
   },
@@ -81,7 +99,7 @@
     "disable": "Disable",
     "export": "Export Data",
     "exportSubtitle": "Get all your profile data",
-    "exportDescription": "Export data send you an email with all your profile metadata",
+    "exportDescription": "Export data sends you an email with all your profile metadata",
     "exportButton": "Export my data",
     "danger": "Danger Zone",
     "deleteSubtitle": "Delete your account",
@@ -91,7 +109,26 @@
     "deleteConfirmation": "Are you sure you want to delete your account?",
     "deleteConfirmationButton": "Confirm Deletion",
     "changeAvatar": "Change Avatar",
-    "deleteAvatar": "Remove Avatar"
+    "deleteAvatar": "Remove Avatar",
+    "messages": {
+      "profileUpdated": "Profile updated successfully",
+      "passwordChanged": "Password changed successfully",
+      "avatarChanged": "Avatar changed successfully",
+      "avatarDeleted": "Avatar deleted successfully",
+      "exportSent": "Export email sent"
+    },
+    "errors": {
+      "updateProfileFailed": "Failed to update profile",
+      "updatePasswordFailed": "Failed to update password",
+      "emptyNewPassword": "New password cannot be empty",
+      "invalidAvatarType": "Only JPEG, PNG or WebP images are allowed",
+      "avatarTooLarge": "Image must be smaller than 10MB",
+      "changeAvatarFailed": "Failed to change avatar",
+      "deleteAvatarFailed": "Failed to delete avatar",
+      "exportFailed": "Failed to export user data",
+      "deleteAccountFailed": "Failed to delete user",
+      "lastAdminDelete": "You cannot delete the last administrator account"
+    }
   },
   "twoFA": {
     "enableTitle": "Enable two-factor authentication",
@@ -99,7 +136,16 @@
     "scanQR": "Scan the QR code below",
     "enterCode": "Enter the code from your two-factor authenticator app",
     "enableButton": "Enable 2FA",
-    "disableButton": "Disable 2FA"
+    "disableButton": "Disable 2FA",
+    "confirmAccount": "Confirm your account",
+    "sendCode": "We sent a code to your 2FA authenticator app",
+    "errors": {
+      "sessionExpired": "Your 2FA session expired. Please sign in again.",
+      "qrGenerateFailed": "Could not generate QR code. Please try again.",
+      "incompleteCode": "Enter the 6-digit code",
+      "invalidCode": "Invalid or expired code. Please try again with a fresh code.",
+      "failed": "Two-factor authentication failed. Please try again."
+    }
   },
   "tournaments": {
     "registered": "Your Tournaments",
@@ -108,11 +154,14 @@
     "inscription-end": "Inscription Finish Date",
     "date": "Tournament Init Date",
     "players": "Players",
-    "blank": "Any tournament registered",
+    "blank": "No tournament registered",
     "save": "Save Tournament",
     "new-text": "Provide all information related to the tournament",
     "description": "Description",
-    "location": "Location"
+    "location": "Location",
+    "errors": {
+      "createFailed": "Failed to create tournament"
+    }
   },
   "friends": {
     "yourFriends": "Your Friends",
@@ -129,28 +178,53 @@
     "sending": "Sending...",
     "deleteRequest": "Delete Request",
     "alreadyFriend": "Already friends",
+    "userProfile": {
+      "tournaments": "Tournaments your friend has signed up for:"
+    },
     "errors": {
       "loadError": "Couldn't load your friends. Please try again",
       "removeError": "Couldn't remove this friend. Please try again",
       "searchError": "Couldn't search users. Please try again",
-      "sendError": "Couldn't send the friend request. Please try again"
+      "sendError": "Couldn't send the friend request. Please try again",
+      "loadRequestsError": "Couldn't load friend requests. Please try again",
+      "loadProfilesError": "Couldn't load user profiles. Please try again",
+      "acceptError": "Couldn't accept the friend request. Please try again",
+      "declineError": "Couldn't decline the friend request. Please try again",
+      "cancelError": "Couldn't cancel the friend request. Please try again"
     }
   },
   "manage": {
     "title": "Users Management",
+    "noUsers": "No user registered",
     "edit": "Edit or Delete User",
     "settings": {
       "title": "Manage User Settings",
       "profile": "Update User Profile",
+      "profileDescription": "Change user profile data.",
       "update": "Update",
       "deleteAvatar": "Remove User Avatar",
       "deleteAvatarDescription": "When a user's avatar photo is removed, a default one will be assigned.",
+      "changeRole": "Change Role",
+      "changeRoleDescription": "Give or remove admin user permissions.",
+      "addAdmin": "Add Admin",
+      "removeAdmin": "Remove Admin",
       "twoFA": "Disable two-factor user authentication.",
       "deleteTitle": "Delete Account",
-      "deleteDescription": "Once you delete this account, all of his information will be lost."
+      "deleteDescription": "Once you delete this account, all of their information will be lost."
+    },
+    "messages": {
+      "twoFADisabled": "2FA disabled successfully"
+    },
+    "errors": {
+      "loadUsersFailed": "Failed to load users",
+      "missingUserId": "Missing user ID",
+      "updateRoleFailed": "Failed to update role",
+      "lastAdminRole": "You cannot remove administrator permissions from the last administrator",
+      "disable2FAFailed": "Failed to disable 2FA"
     }
   },
   "chat": {
+    "me": "me",
     "noConversations": "You don't have any conversations yet",
     "noMessages": "No messages yet",
     "placeholder": "Type a message...",
@@ -158,7 +232,138 @@
     "errors": {
       "loadProfiles": "Error loading profiles",
       "missingUser": "User not specified",
-      "userNotFound": "User not found"
+      "userNotFound": "User not found",
+      "notFriends": "You can only chat with your friends"
     }
+  },
+  "presence": {
+    "online": "Online",
+    "afk": "Away",
+    "offline": "Offline"
+  },
+  "tournamentRanking": {
+    "loading": "Loading tournament...",
+    "invalidId": "The tournament identifier is not valid.",
+    "notFound": "Tournament not found.",
+    "cancelled": "Tournament cancelled: the participant quota was not filled.",
+    "description": "Description",
+    "location": "Location",
+    "tournamentDate": "Tournament date",
+    "inscriptionStart": "Registration start",
+    "inscriptionEnd": "Registration end",
+    "participants": "Participants",
+    "namePlaceholder": "Name",
+    "descriptionPlaceholder": "Description",
+    "locationPlaceholder": "Location",
+    "points": "Points",
+    "tbd": "To be determined",
+    "bracketTitle": "Elimination bracket",
+    "ranking": "Ranking",
+    "join": "Join",
+    "leave": "Leave",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "saving": "Saving…",
+    "savePoints": "Save points",
+    "editPoints": "Edit points",
+    "closing": "Closing…",
+    "closeRound": "Close round ({{round}})",
+    "errors": {
+      "closeRoundHttp": "Could not close the round (HTTP {{status}}).",
+      "joinFailed": "Could not complete the registration.",
+      "joinConflict": "You are already registered or the tournament is full.",
+      "joinClosed": "Registration is closed.",
+      "leaveFailed": "Could not leave the tournament.",
+      "closeRoundConflict": "Could not close the round: check for ties or missing points, or whether the round can no longer be closed.",
+      "savePointsFailed": "Could not save the points. Reload the page and try again.",
+      "connection": "Connection error.",
+      "unauthorized": "Unauthorized.",
+      "updateFailed": "Could not update the tournament.",
+      "deleteFailed": "Could not delete the tournament.",
+      "checkInscriptionHttp": "Could not check the registration (HTTP {{status}}).",
+      "checkInscriptionFailed": "Could not check the registration.",
+      "loadFailed": "Could not load the tournament. Please try again later.",
+      "loadConfigHttp": "Could not load the tournament data (HTTP {{status}}).",
+      "loadConfigFailed": "Could not load the tournament data.",
+      "fillRequired": "Fill in name, location and dates.",
+      "confirmDelete": "Are you sure you want to delete this tournament? This action cannot be undone.",
+      "invalidPoints": "Enter an integer greater than or equal to 0.",
+      "closedMatches": "Closed matches: {{count}}.",
+      "tie": "Tie: adjust the points to resolve the match.",
+      "pointsPending": "Points are still missing for one or both participants.",
+      "pendingMatches": "Matches that could not be resolved.",
+      "closeConnection": "Connection error while closing the round.",
+      "closeFailed": "Could not close the round.",
+      "usernamesHttp": "Could not load the participant names (HTTP {{status}}).",
+      "usernamesInvalid": "The usernames response is not valid.",
+      "usernamesMissing": "Names were not found for some participants.",
+      "usernamesFailed": "Could not load the participant names."
+    }
+  },
+  "privacyPolicy": {
+    "back": "Back",
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated:",
+    "s1Title": "1. Introduction",
+    "s1Body": "Transcendencitos is committed to protecting your personal information. This Privacy Policy explains what data we collect, how we use and secure it, and how you can exercise your GDPR rights on the platform.",
+    "s2Title": "2. Data We Collect",
+    "s2AccountLabel": "Account and security data:",
+    "s2AccountText": "name, username, email address, BCrypt-hashed password (for local accounts), optional profile avatar image (JPEG, PNG, or WebP), account role (USER or ADMIN), and an encrypted TOTP secret if two-factor authentication (2FA) is enabled.",
+    "s2ActivityLabel": "Tournament and social data:",
+    "s2ActivityText": "tournament registrations, single-elimination bracket matchups, round points, and rankings, as well as friend requests and connections, persistent 1-on-1 chat messages between friends, and real-time presence status (Online, Away, or Offline).",
+    "s2TechnicalLabel": "Technical and browser storage data:",
+    "s2TechnicalText": "your JWT authentication token (token) and selected interface language (transcendencitos-language) stored in browser localStorage, plus a temporary 5-minute CSRF cookie (oauth42_state) used exclusively during 42 Intra OAuth 2.0 login.",
+    "s2OauthLabel": "42 Intra OAuth data:",
+    "s2OauthText": "if you sign in with 42, we receive your 42 user ID, login, full name, public email address, and profile image (if available) from the 42 API.",
+    "s3Title": "3. How We Use Your Data",
+    "s3Item1": "To create, manage, and protect your account (including optional TOTP 2FA and password recovery).",
+    "s3Item2": "To authenticate your HTTP requests and real-time WebSocket connections securely.",
+    "s3Item3": "To manage tournament registrations, automated single-elimination brackets, round scores, and rankings.",
+    "s3Item4": "To enable social features such as username search, friendships, online presence indicators, and direct chat between friends.",
+    "s3Item5": "To send transactional emails triggered by your account actions (password reset links valid for 15 minutes, GDPR data exports, and account deletion confirmations).",
+    "s4Title": "4. Data Storage and Security",
+    "s4Body": "Data is stored in PostgreSQL across isolated backend microservices, while Redis handles token revocation blacklists, short-lived OAuth and password-reset tokens, and live user presence. All external traffic is encrypted over HTTPS/TLS behind an Nginx reverse proxy hardened with OWASP ModSecurity WAF, and service secrets are isolated in HashiCorp Vault. Passwords are never stored in plain text (they are hashed with BCrypt), 2FA secrets are encrypted at rest, and JWT tokens have limited expiry and are revoked upon logout, password or role changes, or account deletion.",
+    "s5Title": "5. Data Sharing",
+    "s5Body": "We never sell or share your personal data with third parties for marketing or advertising. Other authenticated users can view your public profile (name, username, and avatar), your presence status if you are friends, and tournament registrations, brackets, and rankings. External data exchange occurs solely with 42 Intra when you initiate OAuth 2.0 sign-in and with the configured SMTP mail server to deliver transactional account emails.",
+    "s6Title": "6. Your Rights (GDPR)",
+    "s6Intro": "You can exercise your personal data rights directly from User Settings:",
+    "s6AccessLabel": "Access and data portability:",
+    "s6AccessText": "request an export of your personal data delivered to your email address, including user-data.json (profile, friendships, chat messages, tournament enrollments, and standings) and your avatar image if uploaded.",
+    "s6RectifyLabel": "Rectification:",
+    "s6RectifyText": "update your name, username, email address, password, avatar image, and 2FA configuration at any time.",
+    "s6EraseLabel": "Erasure:",
+    "s6EraseText": "permanently delete your account after confirming your username; the platform sends a final data export, cascades deletion across all microservices, revokes active tokens, and sends a confirmation email.",
+    "s7Title": "7. Local Storage and Cookies",
+    "s7Body": "We store your JWT authentication token (token) and interface language preference (transcendencitos-language) in your browser's localStorage so your session and language persist across page reloads until you log out or the token expires. During 42 Intra OAuth 2.0 login, a strictly necessary HttpOnly, Secure, SameSite=Lax cookie (oauth42_state) is set for up to 5 minutes solely to prevent CSRF attacks and is cleared immediately on callback. We do not use tracking cookies or third-party analytics services.",
+    "s8Title": "8. Contact",
+    "s8Body": "This platform is an educational project developed as part of the 42 School curriculum (ft_transcendence). For any privacy-related questions, please contact the development team through the school's internal channels."
+  },
+  "termsOfService": {
+    "back": "Back",
+    "title": "Terms of Service",
+    "lastUpdated": "Last updated:",
+    "s1Title": "1. Acceptance of Terms",
+    "s1Body": "By accessing or using Transcendencitos, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, you may not use the platform.",
+    "s2Title": "2. Description of Service",
+    "s2Body": "Transcendencitos is a sports and tennis tournament management and community platform developed as part of the 42 School curriculum (ft_transcendence). It allows users to create accounts (locally or via 42 Intra OAuth 2.0), enable two-factor authentication (2FA), manage profiles and friendships, chat in real time, and participate in tournaments with automated brackets and rankings.",
+    "s3Title": "3. User Accounts",
+    "s3Body": "You must create an account to access the platform's authenticated features. You are responsible for keeping your password, 2FA authenticator, and authentication tokens confidential, and for all activity performed under your account. You agree to provide accurate and up-to-date registration details.",
+    "s4Title": "4. Acceptable Use",
+    "s4Intro": "You agree not to:",
+    "s4Item1": "Use the platform for any unlawful or unauthorized purpose.",
+    "s4Item2": "Attempt to gain unauthorized access to other users' accounts, administrator tools, or platform services.",
+    "s4Item3": "Harass, abuse, impersonate, or harm other users in profiles, friend requests, or chat messages.",
+    "s4Item4": "Use automated scripts, scrapers, or bots to interact with the platform or disrupt tournaments.",
+    "s4Item5": "Exploit bugs or security vulnerabilities instead of reporting them to the development team.",
+    "s5Title": "5. Intellectual Property",
+    "s5Body": "All content and source code on this platform were developed for educational purposes under the 42 School project guidelines. No commercial use is intended.",
+    "s6Title": "6. Termination and Moderation",
+    "s6Body": "Administrators may moderate user profiles, avatars, or accounts and suspend or delete accounts that violate these Terms of Service. You may also permanently delete your own account at any time from User Settings.",
+    "s7Title": "7. Disclaimer of Warranties",
+    "s7Body": "The platform is provided \"as is\" without warranties of any kind. We do not guarantee uninterrupted, error-free, or permanently available operation of the service.",
+    "s8Title": "8. Changes to Terms",
+    "s8Body": "We reserve the right to update these Terms of Service at any time. Continued use of the platform after changes are posted constitutes your acceptance of the updated terms."
   }
 }

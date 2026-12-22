@@ -1,11 +1,25 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
+import UserProfileCard from "./UserProfileCard.tsx";
 import type { Friend, FriendId } from "../types/friend.ts";
 import type { UserProfile } from "../types/user.ts";
+import { usePresence } from '../hooks/usePresence';
+import type { PresenceStatus } from '../types/presence';
 
 const BASE_AVATAR = '/user_image.jpeg';
+
+const STATUS_COLOR: Record<PresenceStatus, string> = {
+    ONLINE: 'bg-green-500',
+    AFK: 'bg-yellow-400',
+    OFFLINE: 'bg-gray-400',
+};
+
+const STATUS_LABEL: Record<PresenceStatus, string> = {
+    ONLINE: 'presence.online',
+    AFK: 'presence.afk',
+    OFFLINE: 'presence.offline',
+};
 
 type FriendsListProps = {
     refreshVersion: number;
@@ -14,16 +28,17 @@ type FriendsListProps = {
 
 export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsListProps) {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { token, logout } = useAuth();
     const [friends, setFriends] = useState<Friend[]>([]);
+    const [selectedProfile, setSelectedProfile] = useState<Friend | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isRemoving, setIsRemoving] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [removeErrorMessage, setRemoveErrorMessage] = useState('');
+	const presence = usePresence(friends.map(friend => friend.userId));
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
-        if (!token) throw new Error('No hay sesión activa');
+        if (!token) throw new Error(t('errors.unauthorized'));
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: {
@@ -31,10 +46,10 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
             },
         })
         if (!response.ok) {
-            throw new Error('Failed to load avatar');
+            throw new Error(t('errors.loadAvatarFailed'));
         }
         return URL.createObjectURL(await response.blob());
-    }, [token]);
+    }, [token, t]);
 
     const loadFriends = useCallback(async () => {
         setIsLoading(true);
@@ -54,7 +69,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                     if (response.status === 401) {
                         logout();
                         //throw new Error(errorData.message);
-                        throw new Error('Unathorized, token invalid or expired.');
+                        throw new Error(t('errors.sessionExpired'));
                     }
                     throw new Error(t('friends.errors.loadError'));
                 }
@@ -73,11 +88,11 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                     body: JSON.stringify(ids.map(friend => friend.userId)),
                 });
                 if (!friendProfile.ok) {
-                    throw new Error('/user/batch no devolvió una lista de perfiles');
+                    throw new Error(t('friends.errors.loadProfilesError'));
                 }
                 const profiles: UserProfile[] = await friendProfile.json();
                 if (!Array.isArray(profiles)) {
-                    throw new Error('/user/batch no devolvió una lista de perfiles');
+                    throw new Error(t('friends.errors.loadProfilesError'));
                 }
                 const friendsWithAvatars = await Promise.all(
                     profiles.map(async ({ id, name, username, avatarUrl }) => {
@@ -99,7 +114,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
             else {
                 setIsLoading(false);
                 logout();
-                throw new Error('Unathorized');
+                throw new Error(t('errors.unauthorized'));
             }
         }
         catch (error) {
@@ -174,35 +189,43 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
 
                 <ul className="grid grid-cols-1 gap-3">
 
-                    {friends.map(friend => (
+                    {friends.map(friend => {
+						const status: PresenceStatus = presence[friend.userId]?.status ?? 'OFFLINE';
+						return(
                             <li
                                 key={friend.userId}
-                                className="flex items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-3">
+                                className="flex flex-col md:flex-row items-center gap-3 rounded-lg border-2 border-[#0059E4] bg-white/80 p-3">
 
-                                <img
-                                    src={friend.avatarUrl}
-                                    alt=''
-                                    className="h-14 w-14 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
-                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedProfile(friend)}
+                                    className="relative shrink-0 cursor-pointer rounded-full object-cover focus:outline-2 focus:outline-offset-2 focus:outline-[#0059E4]"
+                                >
+                                    <img
+                                        src={friend.avatarUrl}
+                                        alt=""
+                                        className="h-14 w-14 rounded-full border-2 border-[#0059E4] object-cover"
+                                    />
+                                    <span
+                                        className={`absolute bottom-0 end-0 h-4 w-4 rounded-full border-2 border-white ${STATUS_COLOR[status]}`}
+                                        title={t(STATUS_LABEL[status])}
+                                        aria-label={t(STATUS_LABEL[status])}
+                                    />
+                                </button>
 
-                                <div className="min-w-0 flex-1">
-                                    <p dir="auto" className="truncate font-bold text-[#0059E4]">
-                                        {friend.name}
+                                <div className="min-w-0 flex-1 text-center md:text-start">
+                                    <p className="truncate font-bold text-[#0059E4]">
+                                        <bdi>{friend.name}</bdi>
                                     </p>
-                                    <p dir="auto" className="truncate text-sm text-slate-700">
-                                        @{friend.username}
+                                    <p className="truncate text-sm text-slate-700">
+                                        <bdi dir="ltr">@{friend.username}</bdi>
+                                    </p>
+                                    <p className="truncate text-xs text-slate-600">
+                                        {t(STATUS_LABEL[status])}
                                     </p>
                                 </div>
 
                                 <div className="flex shrink-0 items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => navigate(`/chat/${encodeURIComponent(friend.username)}`)}
-                                        className="shrink-0 rounded border border-lime-600 px-2 py-1 text-sm text-lime-700 hover:bg-lime-100 cursor-pointer"
-                                    >
-                                        {t('common.chat', 'Chat')}
-                                    </button>
-
                                     <button
                                         type="button"
                                         onClick={() => removeFriend(friend.userId)}
@@ -214,10 +237,16 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                 </div>
 
                             </li>
-                        )
-                    )}
+						);
+                    })}
                 </ul>
             )}
+
+            <UserProfileCard
+                profile={selectedProfile}
+                onClose={() => setSelectedProfile(null)}
+            />
+
         </div>
     )
 }

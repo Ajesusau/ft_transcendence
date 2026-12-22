@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import './assets/index.css'
 import './i18n'
 import { AuthProvider } from './context/AuthContext'
@@ -21,12 +21,15 @@ import AdminPage from "./pages/AdminPage.tsx"
 import UserSettingsPage from "./pages/UserSettingsPage.tsx";
 import ChatPage from "./pages/ChatPage.tsx";
 import { WebSocketProvider } from './context/WebSocketContext';
+import TournamentRankingPage from './pages/TournamentRankingPage.tsx';
+import PresenceReporter from './components/PresenceReporter.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
       <BrowserRouter>
           <AuthProvider>
 		  	<WebSocketProvider>
+				<PresenceReporter/>
 				  <Routes>
 					  {/* Public */}
 					  <Route path="/" element={<LoginForm />} />
@@ -44,11 +47,13 @@ createRoot(document.getElementById('root')!).render(
 						  <Route path="/tournaments" element={<TournamentsPage />} />
 						  <Route path="/friends" element={<FriendsPage />} />
 						  <Route path="/chat/:username" element={<ChatPage />} />
+						  <Route path="/tournament-ranking/:id" element={<TournamentRankingPage />} />
                       </Route>
 					  <Route element={<ProtectedRoute requireAdmin />}>
 						  <Route path="/manage" element={<AdminPage />} />
 						  <Route path="/settings/:id" element={<UserSettingsPage />} />
 					  </Route>
+					  <Route path="*" element={<Navigate to="/" replace />} />
 				  </Routes>
 			  </WebSocketProvider>
           </AuthProvider>

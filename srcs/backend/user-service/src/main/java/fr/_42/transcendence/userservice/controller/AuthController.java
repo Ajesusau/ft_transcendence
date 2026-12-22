@@ -44,7 +44,7 @@ class AuthController {
     public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterRequest request){
         authService.registerUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
-                "mensaje", "Registrado correctamente"
+                "message", "Registered successfully"
         ));
     }
 
@@ -57,7 +57,7 @@ class AuthController {
     @PostMapping("/verify-2fa")
     public ResponseEntity<?> userVerify2fa(Principal principal, @RequestHeader("Authorization") String authHeader, @Valid @RequestBody TwoFactorRequest request){
         if (!authHeader.startsWith("Bearer "))
-            throw new InvalidCredentialsException("Token invalido");
+            throw new InvalidCredentialsException("Invalid token");
         Long userId = Long.parseLong(principal.getName());
         String token = authHeader.substring(7);
         LoginResponse response = authService.loginVerify2fa(userId, request.code(), token);
@@ -70,7 +70,7 @@ class AuthController {
             String token = authHeader.substring(7);
             authService.logoutUser(token);
         }
-        return ResponseEntity.ok(Map.of("mensaje", "Sesión cerrada correctamente"));
+        return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
 
     @GetMapping("/42/callback")

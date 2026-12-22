@@ -12,7 +12,7 @@ final class AuthErrors {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(
-                "{\"error\": \"INVALID_CREDENTIALS\", \"message\": \"El token es inválido o ha expirado.\"}");
+                "{\"error\": \"INVALID_CREDENTIALS\", \"message\": \"Token is invalid or has expired.\"}");
     }
 
     static void forbidden(HttpServletResponse response) throws IOException {
@@ -20,6 +20,6 @@ final class AuthErrors {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(
-                "{\"error\": \"FORBIDDEN\", \"message\": \"No tienes permiso para esta operación.\"}");
+                "{\"error\": \"FORBIDDEN\", \"message\": \"You do not have permission for this operation.\"}");
     }
 }

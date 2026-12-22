@@ -74,6 +74,11 @@ public class JwtChannelInterceptor implements ChannelInterceptor
 		else if (StompCommand.SEND.equals(accessor.getCommand())
 				&& (accessor.getDestination() == null || !accessor.getDestination().startsWith("/app/")))
 			throw new MessagingException("Forbidden destination");
+		else if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())
+				&& (accessor.getDestination() == null
+					|| !List.of("/user/queue/messages", "/user/queue/friendships", "/topic/presence", "/topic/tournaments")
+							.contains(accessor.getDestination())))
+			throw new MessagingException("Forbidden destination");
 		return message;
 	}
 }

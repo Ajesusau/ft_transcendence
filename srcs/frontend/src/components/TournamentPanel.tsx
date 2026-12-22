@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from "react-i18next";
-import type { Tournament } from "../types/tournament"
+import type { Tournament } from "../types/tournament.ts"
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 
 function TournamentPanel(){
@@ -15,7 +15,7 @@ function TournamentPanel(){
         async function loadTournaments() {
             try {
                 if (token) {
-                    const response = await fetch('/tournament/inscription/get-mine', {
+                    const response = await fetch('/tournament/inscription/me', {
                         method: 'GET',
                         headers: {
                             'Authorization': `Bearer ${token}`,
@@ -25,12 +25,13 @@ function TournamentPanel(){
                         setIsLoading(false);
                         //const errorData = await response.json();
                         if (response.status == 401){
+                            logout();
                             //throw new Error(errorData.message);
-                            throw new Error('Unathorized, token invalid or expired.');
+                            throw new Error(t('errors.sessionExpired'));
                         }
                         else{
                             //throw new Error(errorData.message);
-                            throw new Error('Loading error');
+                            throw new Error(t('errors.loadingError'));
                         }
                     }
                     const data: Tournament[] = await response.json();
@@ -43,14 +44,14 @@ function TournamentPanel(){
                 }
             }
             catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
             finally {
                 setIsLoading(false);
             }
         }
         loadTournaments();
-    }, [token, logout]);
+    }, [token, logout, t]);
 
     return (
         <div className="p-2 flex flex-1 flex-col items-center justify-center font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
@@ -70,7 +71,7 @@ function TournamentPanel(){
                 </p>
             )}
 
-            <ul className="w-full m-2 space-y-1 overflow-y-auto max-h-[50vh]">
+            <ul className="m-2 space-y-1 overflow-y-auto max-h-[50vh]">
                 {tournaments.length === 0 ? (
                     <p className="m-2 text-sm text-[#0059E4] text-center">
                         {!isLoading && t('tournaments.blank')}
@@ -79,15 +80,17 @@ function TournamentPanel(){
                     tournaments.map((tournament) => (
                         <li
                             key={tournament.id}
-                            className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
+                            className="px-2 py-1 flex w-max flex-nowrap items-center text-sm text-[#0059E4] hover:bg-white/40 rounded"
                         >
-                            <span dir="auto" className="font-semibold">
-                                {tournament.name} <TfiLayoutLineSolid className="m-2"/>
+                            <span className="font-semibold">
+                                · <bdi>{tournament.name}</bdi>
                             </span>
-                            <span dir="auto" className="font-semibold">
-                                {tournament.location} <TfiLayoutLineSolid className="m-2"/>
+                            <TfiLayoutLineSolid className="m-2"/>
+                            <span className="font-semibold">
+                                <bdi>{tournament.location}</bdi>
                             </span>
-                            <span dir="ltr" className="text-xs ms-2 opacity-70">
+                            <TfiLayoutLineSolid className="m-2"/>
+                            <span className="text-xs ms-2 opacity-70">
                                 {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
                             </span>
                         </li>

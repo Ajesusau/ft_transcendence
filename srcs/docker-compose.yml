@@ -96,9 +96,10 @@ services:
     container_name: nginx_id
     restart: always
     environment:
-      - MODSECURITY_RULE_ENGINE=On
+      - MODSEC_RULE_ENGINE=On
+      - ALLOWED_METHODS=GET HEAD POST OPTIONS PUT DELETE PATCH
     ports:
-      - "443:443"
+      - "8443:443"
     networks:
       - transcendence-net
     healthcheck:
@@ -127,7 +128,7 @@ services:
     networks:
       - transcendence-net
     healthcheck:
-      test: ["CMD-SHELL", "test -f /vault/approle/user-service/role_id && test -f /vault/approle/social-service/role_id && test -f /vault/approle/tournament-service/role_id && test -f /vault/approle/websockets-service/role_id"]
+      test: ["CMD-SHELL", "test -f /tmp/vault-ready && vault status > /dev/null 2>&1"]
       interval: 5s
       timeout: 3s
       retries: 15

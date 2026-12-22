@@ -23,15 +23,14 @@ export function WebSocketProvider({ children }: { children: ReactNode })
 			heartbeatOutgoing: 10000,
 			onConnect: () => setClient(stomp),
 			onWebSocketClose: () => setClient((current) => (current === stomp ? null : current)),
-			onStompError: async (frame) => {
-			console.error('STOMP error:', frame.headers['message']);
+			onStompError: async () => {
 			try{
 				const out = await fetch('/user/me', { headers: { Authorization: `Bearer ${token}` } });
 				if (cancelled) return ;
 				if (out.status === 401 || out.status === 403) logout();
 			}
 			catch {
-				console.error('Could not verify session');
+				// ignore network error while verifying session
 			}
 			},});
 	stomp.activate();

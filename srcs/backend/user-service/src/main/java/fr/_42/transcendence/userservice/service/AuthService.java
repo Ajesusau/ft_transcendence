@@ -58,7 +58,7 @@ public class AuthService {
     public LoginResponse checkCredentials(String email, String password){
         User user = this.userRepository.findByEmail(email);
         if (user == null || user.getPassword() == null || !passwordEncoder.matches(password, user.getPassword()))
-            throw new InvalidCredentialsException("Credenciales invalidas");
+            throw new InvalidCredentialsException("Invalid credentials");
         return loginUser(user);
     }
 
@@ -66,25 +66,25 @@ public class AuthService {
         String token;
         if(user.isTwoFactorEnabled()){
             token = jwtUtils.generate2faToken(user.getId());
-            return new LoginResponse("2FA_REQUIRED", token, "Introduce tu código de 6 dígitos");
+            return new LoginResponse("2FA_REQUIRED", token, "Enter your 6-digit code");
         } else {
             token = jwtUtils.generateJwToken(user.getId(), user.getRole().name());
-            return new LoginResponse("COMPLETED", token, "Logueado correctamente");
+            return new LoginResponse("COMPLETED", token, "Logged in successfully");
         }
     }
 
     public LoginResponse loginVerify2fa(Long userId, int code, String fac2Token){
         User user = this.userRepository.findById(userId)
-                .orElseThrow(() -> new InvalidCredentialsException("Credenciales invalidas"));
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials"));
         if (!user.isTwoFactorEnabled() || user.getTwoFactorSecret() == null)
-            throw new InvalidCredentialsException("2FA no activado");
+            throw new InvalidCredentialsException("2FA is not enabled");
         String secret = encryptionService.textDecrypt(user.getTwoFactorSecret());
         if (!twoFactorService.fac2Verify(secret, code))
-            throw new InvalidCredentialsException("2fa no valido");
+            throw new InvalidCredentialsException("Invalid 2FA code");
         long remainingTime = jwtUtils.getRemainingTime(fac2Token);
         blacklistService.blacklistToken(fac2Token, remainingTime);
         String token = jwtUtils.generateJwToken(user.getId(), user.getRole().name());
-        return new LoginResponse("COMPLETED", token, "Logueado correctamente");
+        return new LoginResponse("COMPLETED", token, "Logged in successfully");
     }
 
     public void  logoutUser (String token){
@@ -105,10 +105,10 @@ public class AuthService {
     public void resetPassword(String token, String password){
         Object value = redisTemplate.opsForValue().getAndDelete("reset:" + token);
         if(value == null)
-            throw new InvalidCredentialsException("Token invalido");
+            throw new InvalidCredentialsException("Invalid token");
         String userId = value.toString();
         User user = userRepository.findById(Long.parseLong(userId))
-                .orElseThrow(() -> new InvalidCredentialsException("Usuario no encontrado"));
+                .orElseThrow(() -> new InvalidCredentialsException("User not found"));
         user.setPassword(passwordEncoder.encode(password));
         userRepository.save(user);
         blacklistService.revokeUserTokens(user.getId());

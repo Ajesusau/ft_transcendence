@@ -28,7 +28,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
         }
 
         if (!token) {
-            setErrorMessage('You are not authenticated. Please sign in again.');
+            setErrorMessage(t('errors.notAuthenticated'));
             return;
         }
 
@@ -44,17 +44,17 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
                 });
 
                 if (!response.ok) {
-                    throw new Error('Could not generate QR code. Please try again.');
+                    throw new Error(t('twoFA.errors.qrGenerateFailed'));
                 }
 
                 const data = await response.json();
                 setQrUri(data.QrUri);
             } catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
         };
         generateQr();
-    }, [isOpen, token, mode]);
+    }, [isOpen, token, mode, t]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -70,7 +70,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
     }, [isOpen, onClose]);
 
     const handleCodeChange = (value: string, index: number) => {
-        if (!/^\d?$/.test(value)) return; // Solo nums
+        if (!/^\d?$/.test(value)) return;
         const newCode = [...code];
         newCode[index] = value;
         setCode(newCode);
@@ -88,7 +88,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!token) {
-            setErrorMessage('You are not authenticated. Please sign in again.');
+            setErrorMessage(t('errors.notAuthenticated'));
             return;
         }
         setIsLoading(true);
@@ -98,7 +98,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
 
         const fullCode = code.join('');
         if (fullCode.length !== 6) {
-            setErrorMessage('Enter the 6-digit code');
+            setErrorMessage(t('twoFA.errors.incompleteCode'));
             setIsLoading(false);
             return;
         }
@@ -115,10 +115,10 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
             if (!response.ok) {
                 setCode(Array(6).fill(''));
                 if (response.status === 401){
-                    throw new Error('Invalid or expired code. Please try again with a fresh code.');
+                    throw new Error(t('twoFA.errors.invalidCode'));
                 }
                 else{
-                    throw new Error(`Two-factor authentication failed. Please try again.`);
+                    throw new Error(t('twoFA.errors.failed'));
                 }
             }
             setQrUri(null);
@@ -126,7 +126,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
             onSuccess?.();
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Authentication error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.authenticationError'));
         }
         finally {
             setIsLoading(false);
@@ -199,7 +199,7 @@ export default function Enable2FA({ isOpen, mode, onClose, onSuccess }: Enable2F
                     disabled={isLoading}
                     className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600"
                 >
-                    {isLoading ? 'Loading...' : mode === 'enable' ? t('twoFA.enableButton') : t('twoFA.disableButton')}
+                    {isLoading ? t('common.loading') : mode === 'enable' ? t('twoFA.enableButton') : t('twoFA.disableButton')}
                 </button>
 
                 <button

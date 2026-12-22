@@ -1,59 +1,56 @@
+# Global Architecture and Standards - ft_transcendence
 
-# Arquitectura Global y Estándares - ft_transcendence
-
-Este documento define la estructura técnica del monorepo, el ecosistema de microservicios y los estándares de desarrollo para el proyecto `ft_transcendence`.
+This document defines the technical structure of the monorepo, the microservices ecosystem, and the development standards for the `ft_transcendence` project.
 
 ---
 
-## 1. Macro-Arquitectura (El Monorepo)
+## 1. Macro-Architecture (The Monorepo)
 
-El proyecto utiliza una arquitectura de microservicios backend desarrollados en Java (Spring Boot) y un frontend en TypeScript. Todo el ecosistema está contenerizado y orquestado mediante Docker Compose.
+The project uses a backend microservices architecture developed in Java (Spring Boot) and a frontend in TypeScript. The entire ecosystem is containerized and orchestrated using Docker Compose.
 
 ```text
 ft_transcendence/
-├── docker-compose.yml       # Orquestador principal de todos los contenedores
-├── .env                     # Variables de entorno globales (NO subir a Git)
-├── frontend/                # Aplicación cliente (TypeScript)
+├── docker-compose.yml       # Main orchestrator for all containers
+├── .env                     # Global environment variables (DO NOT commit to Git)
+├── frontend/                # Client application (TypeScript)
 │   └── Dockerfile
-└── backend/                 # Ecosistema de Microservicios (Spring Boot)
-    ├── user-service/        # Gestión de identidades, perfiles y autenticación (JWT)
-    ├── chat-service/        # Mensajería en tiempo real
-    ├── tournament-service/  # Lógica de emparejamiento, partidas y torneos
-    └── community-service/   # Foros, amigos y bloqueos
-
-
-
----
-
-##  2. Ecosistema de Base de Datos
-
-* **Motor:** PostgreSQL.
-* **Aislamiento:** Cada microservicio es dueño exclusivo de sus datos. El `user-service` no puede leer directamente la base de datos del `chat-service`. Si necesitan datos de otro módulo, deben comunicarse mediante peticiones de red (API REST o mensajería).
-* **ORM:** Se utiliza Spring Data JPA (Hibernate) con `ddl-auto=update` para la generación automática del esquema en entornos de desarrollo.
-* **Seguridad:** Las credenciales de base de datos nunca se escriben en el código. Se inyectan mediante el archivo `.env`/`vault` hacia el `application.properties` de cada servicio.
-
----
-
-##  3. Arquitectura Interna de cada Microservicio
-
-Todo microservicio en la carpeta `/backend` debe respetar un **Diseño por Capas (Layered Architecture)** para garantizar la separación de responsabilidades y evitar el código espagueti.
-
-```text
-src/main/java/com/ft_transcendence/nombre_microservicio/
-├── config/       # Ajustes globales (Seguridad, CORS, JWT, WebSockets)
-├── controller/   # API REST: Puertas de entrada HTTP (@RestController)
-├── dto/          # Data Transfer Objects: Moldes para enviar/recibir datos del frontend
-├── entity/       # Modelos exactos de la tabla en PostgreSQL (@Entity)
-├── exception/    # Interceptores de errores globales (@ControllerAdvice)
-├── repository/   # Interfaces de conexión a la BBDD (JpaRepository)
-└── service/      # Cerebro: Lógica de negocio y reglas del juego (@Service)
-
+└── backend/                 # Microservices ecosystem (Spring Boot)
+    ├── user-service/        # Identity management, profiles, and authentication (JWT)
+    ├── chat-service/        # Real-time messaging
+    ├── tournament-service/  # Matchmaking logic, matches, and tournaments
+    └── community-service/   # Forums, friends, and blocks
 ```
 
-### Reglas Estrictas de Flujo
+---
 
-1. **Flujo unidireccional:** `Controller` ➔ `Service` ➔ `Repository`.
-2. **Cero saltos:** Un `Controller` jamás debe invocar a un `Repository`.
-3. **Encapsulamiento DTO:** Nunca se debe devolver una `Entity` completa al frontend. Siempre se deben filtrar los datos a través de un `DTO` (ej. enviar `UserResponseDto` en lugar de `User` para no exponer contraseñas encriptadas).
+## 2. Database Ecosystem
+
+* **Engine:** PostgreSQL.
+* **Isolation:** Each microservice exclusively owns its own data. `user-service` cannot directly read the `chat-service` database. If a service needs data from another module, it must communicate over the network (REST API or messaging).
+* **ORM:** Spring Data JPA (Hibernate) is used with `ddl-auto=update` for automatic schema generation in development environments.
+* **Security:** Database credentials are never hardcoded in the source code. They are injected via `.env` / Vault into each service's `application.properties`.
+
+---
+
+## 3. Internal Microservice Architecture
+
+Every microservice inside `/backend` must follow a **Layered Architecture** to guarantee separation of concerns and avoid spaghetti code.
+
+```text
+src/main/java/com/ft_transcendence/<microservice_name>/
+├── config/       # Global settings (Security, CORS, JWT, WebSockets)
+├── controller/   # REST API: HTTP entry points (@RestController)
+├── dto/          # Data Transfer Objects: Models for sending/receiving data from the frontend
+├── entity/       # Exact table models in PostgreSQL (@Entity)
+├── exception/    # Global error interceptors (@ControllerAdvice)
+├── repository/   # Database connection interfaces (JpaRepository)
+└── service/      # Core brain: Business logic and domain rules (@Service)
+```
+
+### Strict Flow Rules
+
+1. **Unidirectional flow:** `Controller` ➔ `Service` ➔ `Repository`.
+2. **No layer skipping:** A `Controller` must never call a `Repository` directly.
+3. **DTO encapsulation:** Never return a full `Entity` to the frontend. Always filter data through a `DTO` (e.g., return `UserResponseDto` instead of `User` to avoid exposing encrypted passwords).
 
 ---

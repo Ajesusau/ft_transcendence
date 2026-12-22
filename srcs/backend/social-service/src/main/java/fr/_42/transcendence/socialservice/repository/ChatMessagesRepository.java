@@ -12,8 +12,9 @@ public interface ChatMessagesRepository extends JpaRepository<ChatMessage, Long>
     List<ChatMessage> findBySenderIdAndRecipientIdOrSenderIdAndRecipientIdOrderByCreatedAtAsc(
             Long sender1, Long recipient1, Long sender2, Long recipient2
     );
-
     Optional<ChatMessage> findFirstBySenderIdAndRecipientIdOrSenderIdAndRecipientIdOrderByCreatedAtDesc(
             Long sender1, Long recipient1, Long sender2, Long recipient2
     );
+    List<ChatMessage> findBySenderIdOrRecipientIdOrderByCreatedAtAsc(Long senderId, Long recipientId);
+    void deleteBySenderIdOrRecipientId(Long senderId, Long recipientId);
 }

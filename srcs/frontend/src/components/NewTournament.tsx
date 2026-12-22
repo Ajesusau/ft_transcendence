@@ -9,7 +9,7 @@ type NewTourProps = {
 };
 
 export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
@@ -23,7 +23,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!token) {
-            setErrorMessage('You are not authenticated. Please sign in again.');
+            setErrorMessage(t('errors.notAuthenticated'));
             logout();
             return;
         }
@@ -47,12 +47,11 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
             });
             if (!response.ok) {
                 setIsLoading(false);
-                const errorData = await response.json();
                 if (response.status === 401){
                     logout();
-                    throw new Error('Invalid or expired code. Please try again with a fresh code.');
+                    throw new Error(t('errors.sessionExpired'));
                 }
-                throw new Error(errorData?.message || 'Failed to create tournament');
+                throw new Error(t('tournaments.errors.createFailed'));
             }
             setName('');
             setDescription('');
@@ -64,7 +63,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
             onSuccess?.();
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Authentication error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.authenticationError'));
         }
         finally {
             setIsLoading(false);
@@ -94,58 +93,62 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                 >
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="name" className="text-xs font-medium text-start">
+                        <label htmlFor="name" className="block text-xs font-medium text-start">
                             {t('common.name')}
                         </label>
                         <input
                             id="name"
                             type="text"
-                            dir="auto"
+                            dir={name ? 'auto' : i18n.dir()}
                             value={name}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
+                            maxLength={50}
                             required
                         />
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="description" className="text-xs font-medium text-start">
+                        <label htmlFor="description" className="block text-xs font-medium text-start">
                             {t('tournaments.description')}
                         </label>
                         <textarea
                             id="description"
                             name="description"
-                            dir="auto"
+                            dir={description ? 'auto' : i18n.dir()}
                             rows={10}
                             cols={30}
                             value={description}
                             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
+                            maxLength={250}
                             required
                         />
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="location" className="text-xs font-medium text-start">
+                        <label htmlFor="location" className="block text-xs font-medium text-start">
                             {t('tournaments.location')}
                         </label>
                         <input
                             id="location"
                             type="text"
-                            dir="auto"
+                            dir={location ? 'auto' : i18n.dir()}
                             value={location}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
                             className="p-2 w-full bg-white border border-black rounded-sm text-start text-xs"
+                            maxLength={100}
                             required
                         />
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="inscription" className="text-xs font-medium text-start">
+                        <label htmlFor="inscription" className="block text-xs font-medium text-start">
                             {t('tournaments.inscription-end')}
                         </label>
                         <input
                             id="inscription"
+                            dir="ltr"
                             type="datetime-local"
                             value={inscription}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInscription(e.target.value)}
@@ -155,11 +158,12 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                     </div>
 
                     <div className="mb-2 w-full">
-                        <label htmlFor="init" className="text-xs font-medium text-start">
+                        <label htmlFor="init" className="block text-xs font-medium text-start">
                             {t('tournaments.date')}
                         </label>
                         <input
                             id="init"
+                            dir="ltr"
                             type="datetime-local"
                             value={init}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInit(e.target.value)}
@@ -185,7 +189,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                             type="button"
                             onClick={onClose}
                             className="p-2 m-2 rounded-sm bg-red-500 text-sm font-semibold text-gray-200 hover:bg-gray-400 hover:text-[#0059E4]">
-                            Cancel
+                            {t('common.cancel')}
                         </button>
                     </div>
 

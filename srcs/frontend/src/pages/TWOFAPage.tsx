@@ -1,5 +1,6 @@
 import React,{ useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
 import { useAuth } from '../hooks/useAuth';
 import Footer from '../components/Footer.tsx';
 import Language from "../components/Language.tsx";
@@ -7,7 +8,7 @@ import { PiAvocadoFill } from "react-icons/pi";
 import { MdArrowForward } from "react-icons/md";
 
 export default function TWOFAPage() {
-
+    const { t } = useTranslation();
     const { login } = useAuth();
     const [code, setCode] = useState<string[]>(Array(6).fill(''));
     const location = useLocation();
@@ -21,13 +22,13 @@ export default function TWOFAPage() {
         if (!tempToken) {
             navigate('/', {
                 replace: true,
-                state: { error: 'Your 2FA session expired. Please sign in again.' }
+                state: { errorKey: 'twoFA.errors.sessionExpired' }
             });
         }
     }, [tempToken, navigate]);
 
     const handleCodeChange = (value: string, index: number) => {
-        if (!/^\d?$/.test(value)) return; // Solo nums
+        if (!/^\d?$/.test(value)) return;
         const newCode = [...code];
         newCode[index] = value;
         setCode(newCode);
@@ -45,7 +46,7 @@ export default function TWOFAPage() {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!tempToken) {
-            setErrorMessage('Your 2FA session expired. Please sign in again.');
+            setErrorMessage(t('twoFA.errors.sessionExpired'));
             return;
         }
         setIsLoading(true);
@@ -67,10 +68,10 @@ export default function TWOFAPage() {
                 //const errorData = await response.json();
                 //throw new Error(errorData.message);
                 if (response.status === 401){
-                    throw new Error('Invalid Credentials');
+                    throw new Error(t('errors.invalidCredentials'));
                 }
                 else{
-                    throw new Error('Unauthorized');
+                    throw new Error(t('errors.unauthorized'));
                 }
             }
             const data = await response.json();
@@ -79,7 +80,7 @@ export default function TWOFAPage() {
             navigate('/home');
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -88,7 +89,7 @@ export default function TWOFAPage() {
 
     return (
         <div className="flex flex-col min-h-screen">
-            <div className="bg-custom flex-1">
+            <div className="bg-custom flex-1 relative">
 
                 <div className="absolute top-4 end-6 z-50 border-none rounded-lg bg-neutral-800/70">
                     <div className="hidden md:flex text-xs">
@@ -111,10 +112,10 @@ export default function TWOFAPage() {
 
                     <div>
                         <h1 className="m-2 text-2xl text-center text-white font-bold">
-                            Confirm your account
+                            {t('twoFA.confirmAccount')}
                         </h1>
                         <p className="m-2 text-center text-white text-sm">
-                            We sent a code to your 2FA authenticator app
+                            {t('twoFA.sendCode')}
                         </p>
                     </div>
 
@@ -149,7 +150,7 @@ export default function TWOFAPage() {
                         type="submit"
                         disabled={isLoading}
                         className="button-custom bg-lime-600/80 text-gray-200 hover:bg-gray-300 hover:text-lime-600">
-                        {isLoading ? 'Loading...' : 'Continue'}
+                        {isLoading ? t('common.loading') : t('common.continue')}
                         <MdArrowForward className="ms-2 text-white text-xl rtl:rotate-180"/>
                     </button>
 

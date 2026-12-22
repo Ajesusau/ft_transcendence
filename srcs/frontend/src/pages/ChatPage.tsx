@@ -53,14 +53,14 @@ function ChatPage() {
     const messagesListRef = useRef<HTMLUListElement | null>(null);
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
-        if (!token) throw new Error('No hay sesión activa');
+        if (!token) throw new Error(t('errors.unauthorized'));
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: { Authorization: `Bearer ${token}` },
         });
-        if (!response.ok) throw new Error('Failed to load avatar');
+        if (!response.ok) throw new Error(t('errors.loadAvatarFailed'));
         return URL.createObjectURL(await response.blob());
-    }, [token]);
+    }, [token, t]);
 
     useEffect(() => {
         let cancelled = false;
@@ -71,10 +71,10 @@ function ChatPage() {
             try {
                 if (!token) {
                     logout();
-                    throw new Error('Unauthorized');
+                    throw new Error(t('errors.unauthorized'));
                 }
                 if (!username) {
-                    throw new Error(t('chat.errors.missingUser', 'Usuario no especificado'));
+                    throw new Error(t('chat.errors.missingUser'));
                 }
 
                 const [meResponse, searchResponse] = await Promise.all([
@@ -88,7 +88,7 @@ function ChatPage() {
 
                 if (meResponse.status === 401 || searchResponse.status === 401) {
                     logout();
-                    throw new Error('Unauthorized');
+                    throw new Error(t('errors.unauthorized'));
                 }
                 if (!meResponse.ok || !searchResponse.ok) {
                     throw new Error(t('errors.connectionError'));
@@ -101,7 +101,7 @@ function ChatPage() {
                     profiles.find(profile => profile.username.toLowerCase() === username.toLowerCase());
 
                 if (!otherUser) {
-                    throw new Error(t('chat.errors.userNotFound', 'Usuario no encontrado'));
+                    throw new Error(t('chat.errors.userNotFound'));
                 }
 
                 const avatarPromise = otherUser.avatarUrl
@@ -117,7 +117,10 @@ function ChatPage() {
 
                 if (messagesResponse.status === 401) {
                     logout();
-                    throw new Error('Unauthorized');
+                    throw new Error(t('errors.unauthorized'));
+                }
+                if (messagesResponse.status === 403) {
+                    throw new Error(t('chat.errors.notFriends'));
                 }
                 if (!messagesResponse.ok) {
                     throw new Error(t('errors.connectionError'));
@@ -139,11 +142,13 @@ function ChatPage() {
                     setOtherAvatar(resolvedAvatar);
                     setMessages(items);
                 }
-            } catch (error) {
+            }
+            catch (error) {
                 if (!cancelled) {
                     setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
                 }
-            } finally {
+            }
+            finally {
                 if (!cancelled) setIsLoading(false);
             }
         }
@@ -166,7 +171,7 @@ function ChatPage() {
                       ...prev,
                       {
                           id: msg.id,
-                          username: isOwn ? (myUsername || 'me') : (username || ''),
+                          username: isOwn ? (myUsername || t('chat.me')) : (username || ''),
                           content: msg.content,
                           createdAt: msg.createdAt,
                           isOwn,
@@ -208,7 +213,10 @@ function ChatPage() {
 
             if (response.status === 401) {
                 logout();
-                throw new Error('Unauthorized');
+                throw new Error(t('errors.unauthorized'));
+            }
+            if (response.status === 403) {
+                throw new Error(t('chat.errors.notFriends'));
             }
             if (!response.ok) {
                 throw new Error(t('errors.connectionError'));
@@ -222,7 +230,7 @@ function ChatPage() {
                           ...prev,
                           {
                               id: saved.id,
-                              username: myUsername || 'me',
+                              username: myUsername || t('chat.me'),
                               content: saved.content,
                               createdAt: saved.createdAt,
                               isOwn: true,
@@ -230,9 +238,11 @@ function ChatPage() {
                       ],
             );
             setNewMessage('');
-        } catch (error) {
+        }
+        catch (error) {
             setSendErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
-        } finally {
+        }
+        finally {
             setIsSending(false);
         }
     }
@@ -243,11 +253,11 @@ function ChatPage() {
             <main className="p-8 flex flex-1 min-h-0 items-stretch justify-center font-mono">
                 <div className="p-4 w-full md:w-1/2 min-h-0 flex flex-col border-4 border-[#0059E4] rounded-lg bg-[#AFCEFA]">
                     <h1 className="m-2 shrink-0 text-center text-[#0059E4] text-2xl md:text-4xl font-bold text-shadow-[#0059E4]/30 text-shadow-lg">
-                        {t('common.chat', 'Chat')}
+                        {t('common.chat')}
                     </h1>
 
-                    <div className="p-2 flex min-h-0 flex-1">
-                        <div className="p-3 w-full min-h-0 flex flex-1 flex-col rounded-lg border-2 border-[#0059E4] bg-white/70">
+                    <div className="p-2 flex min-w-0 min-h-0 flex-1">
+                        <div className="p-3 w-full min-w-0 min-h-0 flex flex-1 flex-col rounded-lg border-2 border-[#0059E4] bg-white/70">
                             {username && (
                                 <div className="m-2 shrink-0 flex items-center justify-center gap-2 min-h-10">
                                     <img
@@ -255,7 +265,7 @@ function ChatPage() {
                                         alt=""
                                         className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                     />
-                                    <h2 dir="auto" className="truncate font-bold text-[#0059E4]">
+                                    <h2 dir="ltr" className="truncate font-bold text-[#0059E4]">
                                         @{username}
                                     </h2>
                                 </div>
@@ -276,12 +286,12 @@ function ChatPage() {
                             {!isLoading && !errorMessage && (
                                 messages.length === 0 ? (
                                     <p className="m-2 flex-1 flex items-center justify-center text-sm text-[#0059E4] text-center">
-                                        {t('chat.noMessages', 'No hay mensajes todavía')}
+                                        {t('chat.noMessages')}
                                     </p>
                                 ) : (
                                     <ul
                                         ref={messagesListRef}
-                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto pe-1"
+                                        className="w-full flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto overflow-x-hidden pe-1"
                                     >
                                         {messages.map(msg => (
                                             <li
@@ -293,16 +303,16 @@ function ChatPage() {
                                                 }`}
                                             >
                                                 <div className="min-w-0 flex flex-col">
-                                                    <p dir="auto" className={`truncate font-bold text-sm ${
+                                                    <p className={`truncate font-bold text-sm ${
                                                         msg.isOwn ? 'text-[#0059E4]' : 'text-lime-700'
                                                     }`}>
-                                                        @{msg.username}
+                                                        <bdi dir="ltr">@{msg.username}</bdi>
                                                     </p>
-                                                    <div className="mt-1 flex items-end justify-between gap-3">
-                                                        <p dir="auto" className="text-xs text-slate-700 break-words">
+                                                    <div className="mt-1 flex min-w-0 items-end justify-between gap-3">
+                                                        <p dir="auto" className="min-w-0 text-xs text-slate-700 wrap-anywhere">
                                                             {msg.content}
                                                         </p>
-                                                        <span dir="ltr" className="shrink-0 text-[10px] text-slate-500">
+                                                        <span className="shrink-0 text-[10px] text-slate-500">
                                                             {formatMessageTime(msg.createdAt, i18n.language)}
                                                         </span>
                                                     </div>
@@ -322,10 +332,11 @@ function ChatPage() {
                             <form onSubmit={handleSendMessage} className="mt-auto pt-3 shrink-0 flex items-center gap-2">
                                 <input
                                     type="text"
+                                    dir={newMessage ? 'auto' : i18n.dir()}
                                     value={newMessage}
                                     onChange={event => setNewMessage(event.target.value)}
                                     maxLength={255}
-                                    placeholder={t('chat.placeholder', 'Escribe un mensaje...')}
+                                    placeholder={t('chat.placeholder')}
                                     className="p-2 flex-1 min-w-0 rounded border border-[#0059E4] bg-white outline-none focus:ring-2 focus:ring-[#0059E4]"
                                 />
                                 <button
@@ -333,7 +344,7 @@ function ChatPage() {
                                     disabled={isSending || !newMessage.trim() || otherUserId === null}
                                     className="shrink-0 rounded border border-[#0059E4] bg-white px-4 py-2 text-sm font-bold text-[#0059E4] hover:bg-blue-50 disabled:opacity-50 cursor-pointer"
                                 >
-                                    {isSending ? t('common.loading') : t('chat.send', 'Enviar')}
+                                    {isSending ? t('common.loading') : t('chat.send')}
                                 </button>
                             </form>
                         </div>

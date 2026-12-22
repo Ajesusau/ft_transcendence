@@ -12,11 +12,9 @@ type SearchUsersProps = {
 };
 
 export default function SearchUsers({ friendIds, refreshVersion, onFriendshipChanged }: SearchUsersProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState(true);
-    //const [isAdding, setIsAdding] = useState(false);
-    //const [isRemoving, setIsRemoving] = useState(false);
     const [pendindUsersIds, setPendindUsersIds] = useState<Set<number>>(() => new Set());
     const [errorMessage, setErrorMessage] = useState('');
     const [addErrorMessage, setAddErrorMessage] = useState('');
@@ -26,7 +24,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
     const [addFriends, setAddFriends] = useState<Set<number>>(() => new Set());
 
     const convertImage = useCallback(async (imageUrl: string): Promise<string> => {
-        if (!token) throw new Error('No hay sesión activa');
+        if (!token) throw new Error(t('errors.unauthorized'));
         const path = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
         const response = await fetch(path, {
             headers: {
@@ -34,10 +32,10 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
             },
         })
         if (!response.ok) {
-            throw new Error('Failed to load avatar');
+            throw new Error(t('errors.loadAvatarFailed'));
         }
         return URL.createObjectURL(await response.blob());
-    }, [token]);
+    }, [token, t]);
 
     useEffect(() => {
         if (!token) {
@@ -173,7 +171,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                 },
             });
             if (!response.ok) {
-                throw new Error(t('friends.errors.sendError'));
+                throw new Error(t('friends.errors.cancelError'));
             }
             setAddFriends(previous => {
             const next = new Set(previous);
@@ -204,7 +202,7 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
             <input
                 id="friend-search"
                 type="search"
-                dir="auto"
+                dir={searchUsername ? 'auto' : i18n.dir()}
                 value={searchUsername}
                 onChange={event => setSearchUsername(event.target.value)}
                 placeholder={t('friends.searchPlaceholder')}
@@ -250,11 +248,11 @@ export default function SearchUsers({ friendIds, refreshVersion, onFriendshipCha
                                 />
 
                                 <div className="min-w-0 flex-1">
-                                    <p dir="auto" className="truncate font-bold text-[#0059E4]">
-                                        {user.name}
+                                    <p className="truncate font-bold text-[#0059E4]">
+                                        <bdi>{user.name}</bdi>
                                     </p>
-                                    <p dir="auto" className="truncate text-sm text-slate-700">
-                                        @{user.username}
+                                    <p className="truncate text-sm text-slate-700">
+                                        <bdi dir="ltr">@{user.username}</bdi>
                                     </p>
                                 </div>
 

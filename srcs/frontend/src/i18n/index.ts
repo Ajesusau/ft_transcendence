@@ -7,7 +7,7 @@ import ar from './locales/ar.json';
 export const supportedLanguages = ['es', 'en', 'ar'] as const;
 export type SupportedLanguage = (typeof supportedLanguages)[number];
 
-export const defaultLanguage: SupportedLanguage = 'es';
+export const defaultLanguage: SupportedLanguage = 'en';
 export const languageStorageKey = 'transcendencitos-language';
 export const rtlLanguages = ['ar'] as const;
 

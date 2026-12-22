@@ -9,8 +9,8 @@ import DeleteAccount from "../components/DeleteAccount.tsx";
 const BASE_AVATAR = "/user_image.jpeg";
 
 export default function SettingsPage() {
-    const { t } = useTranslation();
-    const { token } = useAuth();
+    const { t, i18n } = useTranslation();
+    const { token, logout } = useAuth();
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const [name, setName] = useState<string>('');
@@ -47,11 +47,11 @@ export default function SettingsPage() {
             },
         })
         if (!response.ok) {
-            throw new Error('Failed to load avatar');
+            throw new Error(t('errors.loadAvatarFailed'));
         }
         const blob = await response.blob();
         return URL.createObjectURL(blob);
-    }, [token]);
+    }, [token, t]);
 
     useEffect(() => {
         if (!token) return;
@@ -66,7 +66,11 @@ export default function SettingsPage() {
                     signal: controller.signal,
                 });
                 if (!response.ok) {
-                    throw new Error('Failed to load user data');
+                    if (response.status === 401) {
+                        logout();
+                        return;
+                    }
+                    throw new Error(t('errors.loadUserFailed'));
                 }
                 const data = await response.json();
                 setName(data.name ?? '');
@@ -89,12 +93,12 @@ export default function SettingsPage() {
             }
             catch (error) {
                 if (error instanceof DOMException && error.name === 'AbortError') return;
-                setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorProfileMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
         };
         getUserData();
         return () => controller.abort();
-    }, [token, convertImage]);
+    }, [token, logout, convertImage, t]);
 
     const handleProfileSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -113,18 +117,24 @@ export default function SettingsPage() {
                 body: JSON.stringify({ name, username, email }),
             });
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData?.message || 'Failed to update profile');
+                if (response.status === 401) {
+                    logout();
+                    throw new Error(t('errors.invalidCredentials'));
+                }
+                if (response.status === 409) {
+                    throw new Error(t('errors.emailOrUsernameExists'));
+                }
+                throw new Error(t('settingsPage.errors.updateProfileFailed'));
             }
             const data = await response.json();
             setName(data.name ?? '');
             setUsername(data.username ?? '');
             setExpectedUsername(data.username ?? '');
             setEmail(data.email ?? '');
-            setProfileMessage('Profile updated successfully');
+            setProfileMessage(t('settingsPage.messages.profileUpdated'));
         }
         catch (error) {
-            setErrorProfileMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorProfileMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -149,18 +159,19 @@ export default function SettingsPage() {
                     body: JSON.stringify({ currentPassword, newPassword }),
                 });
                 if (!response.ok) {
-                    const errorData = await response.json();
                     if (response.status === 401) {
-                        throw new Error('Invalid Credentials');
+                        throw new Error(t('errors.invalidCredentials'));
                     }
-                    throw new Error(errorData?.message || 'Failed to update password');
+                    throw new Error(t('settingsPage.errors.updatePasswordFailed'));
                 }
                 setCurrentPassword('');
                 setNewPassword('');
                 setPasswordMessage('Password changed successfully');
+                logout();
+                setPasswordMessage(t('settingsPage.messages.passwordChanged'));
             }
             catch (error) {
-                setErrorPasswordMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorPasswordMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
             finally {
                 setCurrentPassword('');
@@ -170,7 +181,7 @@ export default function SettingsPage() {
         }
         else {
             setIsLoading(false);
-            setErrorPasswordMessage('New Password cannot be empty');
+            setErrorPasswordMessage(t('settingsPage.errors.emptyNewPassword'));
         }
     };
 
@@ -187,11 +198,11 @@ export default function SettingsPage() {
         setErrorAvatarMessage('');
 
         if (!ALLOWED_TYPES.includes(file.type)) {
-            setErrorAvatarMessage('Only JPEG, PNG or WebP images are allowed');
+            setErrorAvatarMessage(t('settingsPage.errors.invalidAvatarType'));
             return;
         }
         if (file.size > MAX_SIZE_BYTES) {
-            setErrorAvatarMessage('Image must be smaller than 10MB');
+            setErrorAvatarMessage(t('settingsPage.errors.avatarTooLarge'));
             return;
         }
 
@@ -210,11 +221,11 @@ export default function SettingsPage() {
             });
 
             if (!response.ok) {
-                const errorData = await response.json().catch(() => null);
                 if (response.status === 401) {
-                    throw new Error('Invalid Credentials');
+                    logout();
+                    throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || 'Failed to change avatar');
+                throw new Error(t('settingsPage.errors.changeAvatarFailed'));
             }
             const newAvatarPath = await response.text();
             const objectUrl = await convertImage(newAvatarPath);
@@ -222,10 +233,10 @@ export default function SettingsPage() {
                 if (prev.startsWith('blob:')) URL.revokeObjectURL(prev);
                 return objectUrl;
             });
-            setAvatarMessage('Avatar changed successfully');
+            setAvatarMessage(t('settingsPage.messages.avatarChanged'));
         }
         catch (error) {
-            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorAvatarMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -245,17 +256,17 @@ export default function SettingsPage() {
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
                 if (response.status === 401) {
-                    throw new Error('Invalid Credentials');
+                    logout();
+                    throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || 'Failed to delete avatar');
+                throw new Error(t('settingsPage.errors.deleteAvatarFailed'));
             }
             setAvatarUrl(BASE_AVATAR);
-            setAvatarMessage('Avatar deleted successfully');
+            setAvatarMessage(t('settingsPage.messages.avatarDeleted'));
         }
         catch (error) {
-            setErrorAvatarMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorAvatarMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -275,16 +286,16 @@ export default function SettingsPage() {
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
                 if (response.status === 401) {
-                    throw new Error('Invalid Credentials');
+                    logout();
+                    throw new Error(t('errors.invalidCredentials'));
                 }
-                throw new Error(errorData?.message || 'Failed to export user data');
+                throw new Error(t('settingsPage.errors.exportFailed'));
             }
-            setExportMessage('Export email sent');
+            setExportMessage(t('settingsPage.messages.exportSent'));
         }
         catch (error) {
-            setErrorExportMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorExportMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             setIsLoading(false);
@@ -371,10 +382,11 @@ export default function SettingsPage() {
                                 <input
                                     id="name"
                                     type="text"
-                                    dir='auto'
+                                    dir={name ? 'auto' : i18n.dir()}
                                     value={name}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
+                                    maxLength={100}
                                     required
                                 />
                             </div>
@@ -387,10 +399,12 @@ export default function SettingsPage() {
                                 <input
                                     id="username"
                                     type="text"
-                                    dir='auto'
+                                    dir={username ? 'auto' : i18n.dir()}
                                     value={username}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
+                                    minLength={3}
+                                    maxLength={30}
                                     required
                                 />
                             </div>
@@ -469,6 +483,8 @@ export default function SettingsPage() {
                                     value={newPassword}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPassword(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
+                                    minLength={8}
+                                    maxLength={100}
                                     required
                                 />
                             </div>

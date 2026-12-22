@@ -40,7 +40,7 @@ export default function ChangePasswordPage() {
                     setIsLoading(false);
                     // const errorData = await response.json();
                     //if (response.status === 401) {
-                    throw new Error('Error resetting password');
+                    throw new Error(t('errors.resetPasswordFailed'));
                     //}
                 }
                 setPassword('');
@@ -48,7 +48,7 @@ export default function ChangePasswordPage() {
                 navigate('/');
             }
             catch (error) {
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
             finally {
                 setIsLoading(false);
@@ -99,6 +99,8 @@ export default function ChangePasswordPage() {
                             placeholder={t('loginRegister.passwordPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                             className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                            minLength={8}
+                            maxLength={100}
                             required
                         />
                     </div>
@@ -118,6 +120,8 @@ export default function ChangePasswordPage() {
                             placeholder={t('loginRegister.passwordPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRepeatPassword(e.target.value)}
                             className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                            minLength={8}
+                            maxLength={100}
                             required
                         />
                     </div>

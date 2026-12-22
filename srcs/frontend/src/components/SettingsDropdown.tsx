@@ -27,11 +27,11 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
             },
         })
         if (!response.ok) {
-            throw new Error('Failed to load avatar');
+            throw new Error(t('errors.loadAvatarFailed'));
         }
         const blob = await response.blob();
         return URL.createObjectURL(blob);
-    }, [token]);
+    }, [token, t]);
 
     useEffect(() => {
         if (!isOpen || !token) return;
@@ -48,7 +48,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     signal: controller.signal,
                 });
                 if (!response.ok) {
-                    throw new Error('Failed to load user data');
+                    throw new Error(t('errors.loadUserFailed'));
                 }
                 const data = await response.json();
                 let avatarUrl = BASE_AVATAR;
@@ -68,19 +68,19 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     username: data.username,
                     email: data.email,
                     avatarUrl,
-                    twoFactor: data.twoFactor
+                    twoFactor: data.twoFactor,
+                    role: data.role
                 });
             }
             catch (error) {
                 if (error instanceof DOMException && error.name === 'AbortError') return;
-                setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+                setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
             }
         }
         loadUserData();
         return () => controller.abort();
-    }, [isOpen, token, convertImage]);
+    }, [isOpen, token, convertImage, t]);
 
-    // Close menu clicking outside the box
     useEffect(() => {
         if (!isOpen) return;
         function handleClickOutside(event: PointerEvent) {
@@ -108,16 +108,16 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     },
                 });
                 if (!response.ok) {
-                    throw new Error('Log out Failed');
+                    throw new Error(t('errors.logoutFailed'));
                 }
                 navigate('/');
             }
             else {
-                throw new Error('Unathorized');
+                throw new Error(t('errors.unauthorized'));
             }
         }
         catch (error) {
-            setErrorMessage(error instanceof Error ? error.message : 'Connection error');
+            setErrorMessage(error instanceof Error ? error.message : t('errors.connectionError'));
         }
         finally {
             logout();
@@ -149,6 +149,12 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     alt=''
                     className="m-2 w-15 h-15 rounded-full object-cover"
                 />
+
+                {user?.role === "ADMIN" && (
+                    <div className="m-2 px-2 py-1 rounded border border-black bg-lime-600 text-black text-xs font-bold">
+                        {t('settingsDropdown.adminBadge')}
+                    </div>
+                )}
 
                 <h1 dir="auto" className="text-m font-semibold">
                     {user?.username}
