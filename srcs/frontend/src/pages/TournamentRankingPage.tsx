@@ -22,7 +22,7 @@ import type {
 
 const REFRESH_INTERVAL_MS = 30000;
 
-const tr = (key: string, options?: TOptions): string =>
+const tr = (key: string, options?: Omit<TOptions, 'context'> & { context?: string }): string =>
     String(i18n.t(`tournamentRanking.${key}`, options));
 
 const formatDate = (iso: string): string =>
