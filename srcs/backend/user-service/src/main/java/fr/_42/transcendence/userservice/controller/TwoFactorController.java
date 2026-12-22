@@ -30,14 +30,14 @@ class TwoFactorController {
     public ResponseEntity<?> fac2Enable (Principal principal,@Valid @RequestBody TwoFactorRequest request){
         Long userId = Long.parseLong(principal.getName());
         twoFactorService.fac2Enable(userId, request.code());
-        return ResponseEntity.ok(Map.of("mensaje", "2fa activado correctamente"));
+        return ResponseEntity.ok(Map.of("message", "2FA enabled successfully"));
     }
 
     @PostMapping("/disable")
     public ResponseEntity<?> fac2Disable (Principal principal,@Valid  @RequestBody TwoFactorRequest request){
         Long userId = Long.parseLong(principal.getName());
         twoFactorService.fac2Disable(userId, request.code());
-        return ResponseEntity.ok(Map.of("mensaje", "2fa desactivado correctamente"));
+        return ResponseEntity.ok(Map.of("message", "2FA disabled successfully"));
     }
 
 }

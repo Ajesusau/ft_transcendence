@@ -59,7 +59,7 @@ public class EmailService {
 
             mailSender.send(message);
         } catch (MessagingException | JsonProcessingException | MailException e) {
-            throw new EmailSendException("No se pudo enviar el correo con la exportación de datos");
+            throw new EmailSendException("Could not send the data export email");
         }
     }
 
@@ -76,7 +76,7 @@ public class EmailService {
             );
             mailSender.send(message);
         } catch (MailException e) {
-            throw new EmailSendException("No se pudo enviar el correo de confirmación de borrado");
+            throw new EmailSendException("Could not send the account deletion confirmation email");
         }
     }
 
@@ -92,7 +92,7 @@ public class EmailService {
             );
             mailSender.send(message);
         } catch (MailException e) {
-            throw new EmailSendException("No se pudo enviar el correo de recuperación de contraseña");
+            throw new EmailSendException("Could not send the password reset email");
         }
     }
 }

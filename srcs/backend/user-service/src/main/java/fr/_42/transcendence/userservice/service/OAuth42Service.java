@@ -62,20 +62,20 @@ public class OAuth42Service {
 
     public void validateAndConsumeState(String state, String cookieState) {
         if (state == null || state.isBlank() || cookieState == null || cookieState.isBlank()) {
-            throw new InvalidCredentialsException("State OAuth invalido");
+            throw new InvalidCredentialsException("Invalid OAuth state");
         }
         boolean matches = MessageDigest.isEqual(
                 state.getBytes(StandardCharsets.UTF_8),
                 cookieState.getBytes(StandardCharsets.UTF_8)
         );
         if (!matches || !Boolean.TRUE.equals(redisTemplate.delete("oauth_state:" + state))) {
-            throw new InvalidCredentialsException("State OAuth invalido o expirado");
+            throw new InvalidCredentialsException("Invalid or expired OAuth state");
         }
     }
 
     public String login42(String code){
         if (code == null || code.isBlank()) {
-            throw new InvalidCredentialsException("Codigo OAuth invalido");
+            throw new InvalidCredentialsException("Invalid OAuth code");
         }
         String accessToken;
         Map<String, Object> userData;
@@ -83,10 +83,10 @@ public class OAuth42Service {
             accessToken = request42Token(code);
             userData = request42UserData(accessToken);
         } catch (RestClientException e){
-            throw new Intra42UnavailableException("Error al autenticar con 42");
+            throw new Intra42UnavailableException("Failed to authenticate with 42");
         }
         if (!(userData.get("id") instanceof Number idNumber)) {
-            throw new IncompleteProfileException("Perfil de 42 incompleto");
+            throw new IncompleteProfileException("Incomplete 42 profile");
         }
         Long intra42Id = idNumber.longValue();
 
@@ -103,7 +103,7 @@ public class OAuth42Service {
     public LoginResponse exchange42oauthcode(String ticket){
         Object value = redisTemplate.opsForValue().getAndDelete("oauth:" + ticket);
         if(value == null)
-            throw new InvalidCredentialsException("Token invalido");
+            throw new InvalidCredentialsException("Invalid token");
         String userId = value.toString();
         User user = userService.findById(Long.parseLong(userId));
         return authService.loginUser(user);
@@ -114,10 +114,10 @@ public class OAuth42Service {
         String username = (String) userData.get("login");
 
         if(email == null || email.isBlank() || username == null || username.isBlank()){
-            throw new IncompleteProfileException("Perfil de 42 incompleto");
+            throw new IncompleteProfileException("Incomplete 42 profile");
         }
         if (userService.existsByEmail(email)) {
-            throw new UserAlreadyExistsException("El correo ya está registrado");
+            throw new UserAlreadyExistsException("Email is already registered");
         }
 
         username = generateUsernameAvailable(username);
@@ -181,7 +181,7 @@ public class OAuth42Service {
                 .body(Map.class);
 
         if (userData == null || userData.isEmpty()) {
-            throw new Intra42UnavailableException("Error al autenticar con 42");
+            throw new Intra42UnavailableException("Failed to authenticate with 42");
         }
         return userData;
     }
@@ -211,12 +211,12 @@ public class OAuth42Service {
                 .body(Map.class);
 
         if (response == null) {
-            throw new Intra42UnavailableException("Error al autenticar con 42");
+            throw new Intra42UnavailableException("Failed to authenticate with 42");
         }
 
         String accessToken = (String) response.get("access_token");
         if (accessToken == null || accessToken.isBlank()) {
-            throw new Intra42UnavailableException("Error al autenticar con 42");
+            throw new Intra42UnavailableException("Failed to authenticate with 42");
         }
         return accessToken;
     }

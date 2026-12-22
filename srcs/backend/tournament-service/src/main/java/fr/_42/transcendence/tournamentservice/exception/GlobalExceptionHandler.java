@@ -19,7 +19,7 @@ class GlobalExceptionHandler {
 		String message = ex.getBindingResult().getFieldErrors().stream()
 				.findFirst()
 				.map(err -> err.getField() + ": " + err.getDefaultMessage())
-				.orElse("Datos inválidos");
+				.orElse("Invalid data");
 
 		return ResponseEntity.badRequest().body(Map.of(
 				"error", "VALIDATION_ERROR",
@@ -32,7 +32,7 @@ class GlobalExceptionHandler {
 	{
 		return ResponseEntity.badRequest().body(Map.of(
 				"error", "MISSING_PARAMETER",
-				"message", "Falta el parámetro obligatorio: " + ex.getParameterName()
+				"message", "Missing required parameter: " + ex.getParameterName()
 		));
 	}
 
@@ -41,7 +41,7 @@ class GlobalExceptionHandler {
 	{
 		return ResponseEntity.badRequest().body(Map.of(
 				"error", "INVALID_REQUEST_BODY",
-				"message", "Cuerpo de la petición inválido o mal formado"
+				"message", "Invalid or malformed request body"
 		));
 	}
 
@@ -49,7 +49,7 @@ class GlobalExceptionHandler {
 	public ResponseEntity<Map<String, String>> handleTournametNotFoundException(RuntimeException ex)
 	{
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
-					"error", "Tournament error",
+					"error", "TOURNAMENT_NOT_FOUND",
 					"message", ex.getMessage()
 					));
 	}
@@ -59,7 +59,7 @@ class GlobalExceptionHandler {
 	public ResponseEntity<Map<String, String>> handleUserIsAlreadyJoinException(RuntimeException ex)
 	{
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-					"error", "Join tournament error",
+					"error", "TOURNAMENT_JOIN_CONFLICT",
 					"message", ex.getMessage()
 					));
 	}
@@ -70,7 +70,7 @@ class GlobalExceptionHandler {
 	public ResponseEntity<Map<String, String>>	handleTournamentAlreadyStartedException(RuntimeException ex)
 	{
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
-					"error","Tournament data error",
+					"error", "INVALID_TOURNAMENT_DATA",
 					"message", ex.getMessage()
 					));
 	}

@@ -18,7 +18,7 @@ class GlobalExceptionHandler {
         String message = ex.getBindingResult().getFieldErrors().stream()
                 .findFirst()
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
-                .orElse("Datos inválidos");
+                .orElse("Invalid data");
 
         return ResponseEntity.badRequest().body(Map.of(
                 "error", "VALIDATION_ERROR",
@@ -37,7 +37,7 @@ class GlobalExceptionHandler {
     @ExceptionHandler(FileUploadFailedException.class)
     public ResponseEntity<Map<String, String>> handleUserAlreadyExists(FileUploadFailedException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "error", "Can not upload that file",
+                "error", "FILE_UPLOAD_FAILED",
                 "message", ex.getMessage()
         ));
     }
@@ -53,7 +53,7 @@ class GlobalExceptionHandler {
 	@ExceptionHandler(FileNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleUserAlreadyExists(FileNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
-                "error", "File Not found",
+                "error", "FILE_NOT_FOUND",
                 "message", ex.getMessage()
         ));
     }
@@ -87,7 +87,7 @@ class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleMissingParam(MissingServletRequestParameterException ex) {
         return ResponseEntity.badRequest().body(Map.of(
                 "error", "MISSING_PARAMETER",
-                "message", "Falta el parámetro obligatorio: " + ex.getParameterName()
+                "message", "Missing required parameter: " + ex.getParameterName()
         ));
     }
 
@@ -95,7 +95,7 @@ class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleUnreadableBody(HttpMessageNotReadableException ex) {
         return ResponseEntity.badRequest().body(Map.of(
                 "error", "INVALID_REQUEST_BODY",
-                "message", "Cuerpo de la petición inválido o mal formado"
+                "message", "Invalid or malformed request body"
         ));
     }
 
