@@ -865,6 +865,7 @@ useEffect(() => {
                                             <input
                                                 type="datetime-local"
                                                 dir="ltr"
+                                                max="9999-12-31T23:59"
                                                 value={editForm.initEventTime}
                                                 onChange={(e) => setEditForm({ ...editForm, initEventTime: e.target.value })}
                                                 className="border border-black rounded bg-white p-2 text-black"
@@ -885,6 +886,7 @@ useEffect(() => {
                                             <input
                                                 type="datetime-local"
                                                 dir="ltr"
+                                                max="9999-12-31T23:59"
                                                 value={editForm.inscriptionEventTime}
                                                 onChange={(e) => setEditForm({ ...editForm, inscriptionEventTime: e.target.value })}
                                                 className="border border-black rounded bg-white p-2 text-black"
