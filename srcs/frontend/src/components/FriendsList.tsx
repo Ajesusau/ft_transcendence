@@ -207,7 +207,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                         className="h-14 w-14 rounded-full border-2 border-[#0059E4] object-cover"
                                     />
                                     <span
-                                        className={`absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-white ${STATUS_COLOR[status]}`}
+                                        className={`absolute bottom-0 end-0 h-4 w-4 rounded-full border-2 border-white ${STATUS_COLOR[status]}`}
                                         title={t(STATUS_LABEL[status])}
                                         aria-label={t(STATUS_LABEL[status])}
                                     />
@@ -217,7 +217,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                     <p dir="auto" className="truncate font-bold text-[#0059E4]">
                                         {friend.name}
                                     </p>
-                                    <p dir="auto" className="truncate text-sm text-slate-700">
+                                    <p dir="ltr" className="truncate text-sm text-slate-700">
                                         @{friend.username}
                                     </p>
                                     <p className="truncate text-xs text-slate-600">

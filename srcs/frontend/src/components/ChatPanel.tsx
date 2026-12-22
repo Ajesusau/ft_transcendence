@@ -190,7 +190,7 @@ function ChatPanel() {
                                     <p dir="auto" className="truncate font-bold text-[#0059E4] text-sm">
                                         {friend.name}
                                     </p>
-                                    <p dir="auto" className="truncate text-xs text-slate-700">
+                                    <p dir="ltr" className="truncate text-xs text-slate-700">
                                         @{friend.username}
                                     </p>
                                     <div className="mt-1 flex items-end justify-between gap-2">

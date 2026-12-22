@@ -146,6 +146,7 @@ export default function NewTournament({ isOpen, onClose, onSuccess }: NewTourPro
                         </label>
                         <input
                             id="inscription"
+                            dir="ltr"
                             type="datetime-local"
                             value={inscription}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInscription(e.target.value)}
