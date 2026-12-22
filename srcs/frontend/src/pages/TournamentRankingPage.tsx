@@ -579,7 +579,7 @@ export default function TournamentRankingPage() {
     };
 
     const handleSaveEdition = async () => {
-        if (!editForm.name.trim() || !editForm.location.trim() || !editForm.inscriptionEventTime || !editForm.initEventTime) {
+        if (!editForm.name.trim() || !editForm.description.trim() || !editForm.location.trim() || !editForm.inscriptionEventTime || !editForm.initEventTime) {
             alert(tr('errors.fillRequired'));
             return;
         }
@@ -817,6 +817,7 @@ useEffect(() => {
                                         <input
                                             type="text"
                                             value={editForm.name}
+                                            maxLength={50}
                                             onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                                             className="w-full border border-black rounded bg-white p-2 text-black"
                                             dir={editForm.name ? 'auto' : i18n.dir()}

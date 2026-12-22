@@ -99,6 +99,8 @@ export default function ChangePasswordPage() {
                             placeholder={t('loginRegister.passwordPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                             className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                            minLength={8}
+                            maxLength={100}
                             required
                         />
                     </div>
@@ -118,6 +120,8 @@ export default function ChangePasswordPage() {
                             placeholder={t('loginRegister.passwordPlaceholder')}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRepeatPassword(e.target.value)}
                             className="p-2 w-full bg-none border border-white rounded-sm text-center text-xs text-gray-200"
+                            minLength={8}
+                            maxLength={100}
                             required
                         />
                     </div>

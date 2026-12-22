@@ -376,6 +376,7 @@ export default function SettingsPage() {
                                     value={name}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
+                                    maxLength={100}
                                     required
                                 />
                             </div>
@@ -392,6 +393,8 @@ export default function SettingsPage() {
                                     value={username}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
+                                    minLength={3}
+                                    maxLength={30}
                                     required
                                 />
                             </div>
@@ -470,6 +473,8 @@ export default function SettingsPage() {
                                     value={newPassword}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPassword(e.target.value)}
                                     className="p-2 w-full bg-white border border-black rounded-sm text-center text-xs"
+                                    minLength={8}
+                                    maxLength={100}
                                     required
                                 />
                             </div>
