@@ -13,6 +13,12 @@ export default defineConfig({
       'frontend',
       'localhost'
     ],
-  }
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 5173,
+    strictPort: true,
+    allowedHosts: true,
+  },
 })
 
