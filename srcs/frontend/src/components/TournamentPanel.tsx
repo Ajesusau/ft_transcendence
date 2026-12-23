@@ -54,7 +54,7 @@ function TournamentPanel(){
     }, [token, logout, t]);
 
     return (
-        <div className="p-2 flex flex-1 flex-col items-center justify-center font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
+        <div className="p-2 min-w-0 flex flex-1 flex-col items-center justify-center font-mono rounded-lg border-3 border-[#0059E4] bg-[#AFCEFA]/50">
             <div className="m-2 items-center text-center text-[#0059E4] text-xl font-bold text-shadow-[#0059E4]/40 text-shadow-lg">
                 {t('tournaments.registered')}
             </div>
@@ -71,7 +71,7 @@ function TournamentPanel(){
                 </p>
             )}
 
-            <ul className="m-2 space-y-1 overflow-y-auto max-h-[50vh]">
+            <ul className="m-2 w-full min-w-0 space-y-1 overflow-y-auto max-h-[50vh]">
                 {tournaments.length === 0 ? (
                     <p className="m-2 text-sm text-[#0059E4] text-center">
                         {!isLoading && t('tournaments.blank')}
@@ -80,17 +80,17 @@ function TournamentPanel(){
                     tournaments.map((tournament) => (
                         <li
                             key={tournament.id}
-                            className="px-2 py-1 flex w-max flex-nowrap items-center text-sm text-[#0059E4] hover:bg-white/40 rounded"
+                            className="px-2 py-1 flex w-full min-w-0 flex-wrap items-center text-sm text-[#0059E4] hover:bg-white/40 rounded"
                         >
-                            <span className="font-semibold">
+                            <span className="min-w-0 max-w-full wrap-anywhere font-semibold">
                                 · <bdi>{tournament.name}</bdi>
                             </span>
-                            <TfiLayoutLineSolid className="m-2"/>
-                            <span className="font-semibold">
+                            <TfiLayoutLineSolid className="m-2 shrink-0"/>
+                            <span className="min-w-0 max-w-full wrap-anywhere font-semibold">
                                 <bdi>{tournament.location}</bdi>
                             </span>
-                            <TfiLayoutLineSolid className="m-2"/>
-                            <span className="text-xs ms-2 opacity-70">
+                            <TfiLayoutLineSolid className="m-2 shrink-0"/>
+                            <span className="text-xs ms-2 opacity-70 shrink-0">
                                 {new Date(tournament.initEventTime).toLocaleDateString(i18n.language)}
                             </span>
                         </li>

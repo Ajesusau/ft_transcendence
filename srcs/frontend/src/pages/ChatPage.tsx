@@ -259,7 +259,7 @@ function ChatPage() {
                     <div className="p-2 flex min-w-0 min-h-0 flex-1">
                         <div className="p-3 w-full min-w-0 min-h-0 flex flex-1 flex-col rounded-lg border-2 border-[#0059E4] bg-white/70">
                             {username && (
-                                <div className="m-2 shrink-0 flex items-center justify-center gap-2 min-h-10">
+                                <div className="m-2 min-w-0 max-w-full shrink-0 flex items-center justify-center gap-2 min-h-10">
                                     <img
                                         src={otherAvatar}
                                         alt=""
@@ -296,7 +296,7 @@ function ChatPage() {
                                         {messages.map(msg => (
                                             <li
                                                 key={msg.id}
-                                                className={`w-fit max-w-[75%] rounded-lg border-2 p-2 ${
+                                                className={`w-fit min-w-0 max-w-[75%] rounded-lg border-2 p-2 ${
                                                     msg.isOwn
                                                         ? 'self-end border-[#0059E4] bg-white/80'
                                                         : 'self-start border-lime-600 bg-lime-100/80'

@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@layer base {
+    body {
+        overflow-wrap: break-word;
+    }
+}
+
 @layer components {
 
     .bg-custom {

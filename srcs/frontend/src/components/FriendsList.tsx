@@ -213,7 +213,7 @@ export default function FriendsList({ refreshVersion, friendsLoaded }: FriendsLi
                                     />
                                 </button>
 
-                                <div className="min-w-0 flex-1 text-center md:text-start">
+                                <div className="w-full min-w-0 flex-1 text-center md:text-start">
                                     <p className="truncate font-bold text-[#0059E4]">
                                         <bdi>{friend.name}</bdi>
                                     </p>
