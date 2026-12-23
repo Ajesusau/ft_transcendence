@@ -815,7 +815,7 @@ useEffect(() => {
                             <section className="grid flex-1 grid-cols-1 border-b-4 border-[#0059E4] min-[761px]:[grid-template-columns:minmax(260px,0.8fr)_minmax(0,1.2fr)]">
                                 <div className="tournament-details relative flex min-w-0 flex-col gap-[0.8rem] border-b-2 border-[#0059E4] p-4 min-[761px]:border-b-0 min-[761px]:border-e-2 min-[761px]:p-6">
                                     {!editingTournament ? (
-                                        <h1 className="mb-2 break-words font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">
+                                        <h1 className="mb-2 wrap-anywhere font-bold leading-[1.1] text-[#0059E4] text-shadow-[#0059E4]/30 text-shadow-lg [font-size:clamp(1.8rem,3vw,3rem)]">
                                             <bdi>{tournament.name}</bdi>
                                         </h1>
                                     ) : (
@@ -831,7 +831,7 @@ useEffect(() => {
                                     )}
 
                                     {!editingTournament ? (
-                                        <p className="m-0 leading-[1.5]"><strong>{tr('description')}:</strong> <bdi>{tournament.description}</bdi></p>
+                                        <p className="m-0 leading-[1.5] wrap-anywhere"><strong>{tr('description')}:</strong> <bdi>{tournament.description}</bdi></p>
                                     ) : (
                                         <textarea
                                             value={editForm.description}
@@ -844,7 +844,7 @@ useEffect(() => {
                                     )}
 
                                     {!editingTournament ? (
-                                        <p className="m-0 leading-[1.5]"><strong>{tr('location')}:</strong> <bdi>{tournament.location}</bdi></p>
+                                        <p className="m-0 leading-[1.5] wrap-anywhere"><strong>{tr('location')}:</strong> <bdi>{tournament.location}</bdi></p>
                                     ) : (
                                         <input
                                             type="text"
@@ -1010,7 +1010,7 @@ useEffect(() => {
                                                     <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem] text-center font-semibold">
                                                         {hasBracket ? entry.rank : '-'}
                                                     </td>
-                                                    <td className="border-b border-black px-3 py-[0.6rem]">
+                                                    <td className="border-b border-black px-3 py-[0.6rem] wrap-anywhere">
                                                         <bdi>{usernames[Number(entry.id)] ?? entry.id}</bdi>
                                                     </td>
                                                     <td className="w-[1%] whitespace-nowrap border-b border-black px-3 py-[0.6rem]">

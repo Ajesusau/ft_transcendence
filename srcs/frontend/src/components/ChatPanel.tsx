@@ -194,7 +194,7 @@ function ChatPanel() {
                                         <bdi dir="ltr">@{friend.username}</bdi>
                                     </p>
                                     <div className="mt-1 flex min-w-0 items-end justify-between gap-2">
-                                        <p className="truncate text-xs text-slate-600">
+                                        <p className="min-w-0 flex-1 truncate text-xs text-slate-600">
                                             <bdi>{friend.lastMessage}</bdi>
                                         </p>
                                         <span className="shrink-0 text-[10px] text-slate-500">

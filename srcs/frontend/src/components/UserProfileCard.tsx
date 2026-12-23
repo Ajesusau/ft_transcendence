@@ -134,10 +134,10 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                         />
                     </div>
 
-                    <h2 dir="auto" className="m-2 text-xl font-bold text-[#0059E4]">
+                    <h2 dir="auto" className="m-2 max-w-full wrap-anywhere text-xl font-bold text-[#0059E4]">
                         {profile.name}
                     </h2>
-                    <p dir="ltr" className="text-sm text-slate-700">
+                    <p dir="ltr" className="max-w-full break-all text-sm text-slate-700">
                         @{profile.username}
                     </p>
                     <button
@@ -172,7 +172,7 @@ function UserProfileCard({ profile, onClose }: UserProfileProps) {
                             tournaments.map((tournament) => (
                                 <li
                                     key={tournament.id}
-                                    className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded"
+                                    className="px-2 py-1 text-sm text-[#0059E4] hover:bg-white/40 rounded wrap-anywhere"
                                 >
                                     <span className="font-semibold">
                                         · <bdi>{tournament.name}</bdi>

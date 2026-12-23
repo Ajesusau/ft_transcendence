@@ -142,7 +142,7 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                 </button>
             </div>
 
-            <div className="mx-8 mb-8 flex flex-col items-center justify-center">
+            <div className="mx-8 mb-8 min-w-0 flex flex-col items-center justify-center">
 
                 <img
                     src={user?.avatarUrl ?? BASE_AVATAR}
@@ -156,10 +156,10 @@ function SettingsDropdown({ isOpen, onClose, anchorRef }: SettingsModalProps) {
                     </div>
                 )}
 
-                <h1 dir="auto" className="text-m font-semibold">
+                <h1 dir="auto" className="max-w-full text-center text-m font-semibold wrap-anywhere">
                     {user?.username}
                 </h1>
-                <p dir="ltr" className="mb-2 text-sm">
+                <p dir="ltr" className="max-w-full text-center mb-2 text-sm break-all">
                     {user?.email}
                 </p>
 

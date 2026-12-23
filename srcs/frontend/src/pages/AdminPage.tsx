@@ -121,19 +121,19 @@ function AdminPage(){
                                         key={user.id}
                                         className="p-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border-2 border-[#0059E4] bg-white/80">
 
-                                        <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:text-start">
+                                        <div className="flex w-full min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:text-start">
                                             <img
                                                 src={user.avatarUrl}
                                                 alt=''
                                                 className="h-15 w-15 shrink-0 rounded-full border-2 border-[#0059E4] object-cover"
                                             />
 
-                                            <div className="flex min-w-0 flex-col">
-                                                <p className="font-bold text-[#0059E4]">
+                                            <div className="flex w-full min-w-0 flex-col">
+                                                <p className="font-bold text-[#0059E4] wrap-anywhere">
                                                     <bdi>{user.name}</bdi>
                                                 </p>
 
-                                                <p className="text-sm text-slate-700">
+                                                <p className="break-all text-sm text-slate-700">
                                                     <bdi dir="ltr">@{user.username}</bdi>
                                                 </p>
 

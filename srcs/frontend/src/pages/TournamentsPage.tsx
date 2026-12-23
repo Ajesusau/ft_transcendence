@@ -123,18 +123,18 @@ function TournamentPanel(){
                                         key={tournament.id}
                                         className="border-t border-black hover:bg-white/40"
                                     >
-                                        <td className="px-2 py-1 text-center text-xs md:text-lg font-semibold border-e border-black">
+                                        <td className="max-w-xs px-2 py-1 text-center text-xs md:text-lg font-semibold border-e border-black wrap-anywhere">
 
                                             <button
                                                 type="button"
                                                 dir="auto"
                                                 onClick={() => navigate(`/tournament-ranking/${tournament.id}`)}
-                                                className="hover:text-lime-600">
+                                                className="max-w-full wrap-anywhere hover:text-lime-600">
                                                 {tournament.name}
                                             </button>
 
                                         </td>
-                                        <td dir="auto" className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
+                                        <td dir="auto" className="max-w-xs px-2 py-1 text-center text-xs md:text-lg border-e border-black wrap-anywhere">
                                             {tournament.location}
                                         </td>
                                         <td className="px-2 py-1 text-center text-xs md:text-lg border-e border-black">
